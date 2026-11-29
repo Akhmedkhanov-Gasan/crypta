@@ -40,6 +40,10 @@ class ApplicationEventGate:
             if game_state.floor.presentation_act == 3
             else DEFAULT_MOVEMENT_PROFILE
         )
+        if current_act == 3 and game_state.player.health <= 0:
+            self.movement_state.reset_held_movement()
+            self.movement_state.cancel_auto_move()
+            return EventGateResult(False, movement_profile)
         from acts.act_three.enemies.lantern_warden.encounter import cinematic_active
 
         if app_runtime.game_started and not app_runtime.menu_open and not self.dev_console.is_open:

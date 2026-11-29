@@ -24,6 +24,7 @@ def _shared_enemy_turn(game_state, turn, enemy_id, prelude, postlude):
         turn.player_position_before_action,
         turn.rogue_ability_activated,
         enemy_turn_handlers=ACT_THREE_ENEMY_TURN_HANDLERS,
+        goblin_summoning_enabled=True,
         selected_enemy_id=enemy_id,
         run_prelude=prelude,
         run_postlude=postlude,

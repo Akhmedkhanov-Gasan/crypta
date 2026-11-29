@@ -8,7 +8,7 @@ from acts.act_three.presentation.wait import clear_wait_feedback, record_wait_fe
 from acts.act_three.turns import resume_barrage_turn
 from acts.act_three.items.use import advance_regeneration
 from acts.act_three.trader_catalog import FIRE_BOMB_TICK
-from acts.act_two.consumables import advance_fire_zones
+from acts.act_three.items.fire_scorches import advance_fire_zones
 from acts.act_two.enemies.oracle.behavior import resolve_oracle_hit_reaction
 from acts.act_two.player_actions import resolve_act_two_action_request
 from acts.act_two.traps import advance_spike_traps

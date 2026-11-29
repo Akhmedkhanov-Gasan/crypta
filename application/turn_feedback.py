@@ -2,6 +2,9 @@ import pygame
 
 from game.events import GameEventType
 from acts.act_three.level_feedback import start_level_up_effect
+from acts.act_three.presentation.enemies.goblin_events import record_goblin_summon_feedback
+from acts.act_three.presentation.blood.feedback import record_blood_feedback
+from acts.act_three.presentation.items.consumable_feedback import record_consumable_feedback
 
 from acts.act_three.presentation.assassin import record_shadow_reflex_feedback
 from acts.act_three.presentation.combat_effects import (
@@ -108,6 +111,8 @@ def _record_player_feedback(
 
 
 def _record_enemy_feedback(game_state, started_at):
+    if game_state.floor.presentation_act == 3:
+        record_goblin_summon_feedback(game_state, started_at)
     events = game_state.events
     moved_enemy_names = {
         event.actor
@@ -194,6 +199,7 @@ def _play_turn_sounds(
         act_three_sounds.play_events(
             game_state.events,
             game_state.player,
+            game_state.floor,
         )
 
 
@@ -208,9 +214,13 @@ def present_turn_feedback(
     act_three_sounds,
 ):
     record_enemy_hit_feedback(game_state, started_at)
+    if current_act == 3:
+        record_consumable_feedback(game_state, started_at)
     record_enemy_death_feedback(game_state, started_at)
     record_player_hit_feedback(game_state, started_at)
     record_player_death_feedback(game_state, started_at)
+    if current_act == 3:
+        record_blood_feedback(game_state, started_at)
     record_shadow_reflex_feedback(game_state, started_at)
 
     levels_gained = sum(

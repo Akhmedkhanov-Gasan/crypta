@@ -8,6 +8,7 @@ from acts.act_two.consumables import (
 )
 from acts.act_two.settings import FIRE_BOMB_FLIGHT_MS, FIRE_FRAME_MS
 from presentation.layout import MAP_OFFSET_X, MAP_OFFSET_Y
+from presentation.item_flight import item_arc_point
 from settings import TILE_SIZE
 
 
@@ -22,18 +23,7 @@ def _cell_center(position):
 
 
 def _arc_point(origin, target, progress):
-    origin_x, origin_y = _cell_center(origin)
-    target_x, target_y = _cell_center(target)
-    distance = math.hypot(target_x - origin_x, target_y - origin_y)
-    arc_height = max(30, min(82, round(distance * 0.28)))
-    return (
-        round(origin_x + (target_x - origin_x) * progress),
-        round(
-            origin_y
-            + (target_y - origin_y) * progress
-            - 4 * arc_height * progress * (1 - progress)
-        ),
-    )
+    return item_arc_point(_cell_center(origin), _cell_center(target), progress)
 
 
 def _draw_dashed_trajectory(screen, origin, target):

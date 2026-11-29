@@ -52,6 +52,12 @@ from acts.act_three.presentation.world.enemies import (
 from acts.act_three.presentation.npcs import draw_world_npcs
 from acts.act_three.presentation.urn_effects import draw_urn_effect
 from acts.act_three.presentation.world.consumables import draw_consumable_cells
+from acts.act_three.presentation.items.stoneflesh import stoneflesh_sprite
+from acts.act_three.presentation.items.fire_scorches import draw_fire_scorches
+from acts.act_three.presentation.items.consumable_effects import (
+    draw_consumable_effects,
+    draw_player_consumable_status,
+)
 from acts.act_three.presentation.world.environment_objects import draw_breakable_environment_objects
 from acts.act_three.presentation.world.loot import draw_loot_drops
 from acts.act_three.presentation.world.chests import draw_chests
@@ -179,6 +185,7 @@ from presentation.control_effects import draw_player_control_effects
 from acts.act_three.presentation.enemies.telegraphs import (
     draw_enemy_attack_directions,
 )
+from acts.act_three.presentation.blood.renderer import draw_blood_sprays
 from acts.act_three.presentation.animation import (
     _stable_text_seed,
 )
@@ -247,6 +254,8 @@ def _draw_act_three_world(
     fonts,
     assets,
     current_time,
+    *,
+    hide_player=False,
 ):
     context = create_world_render_context(
         game_state,
@@ -268,7 +277,8 @@ def _draw_act_three_world(
     teleport_origin = context.teleport_origin
     transition_started_at = context.transition_started_at
 
-    draw_world_terrain(context)
+    draw_world_terrain(context, game_state, current_time, hide_player=hide_player)
+    draw_fire_scorches(context, assets)
     draw_trial_layer(context, "ground")
     draw_trial_layer(context, "back")
     draw_piercing_layer(context, "ground")
@@ -293,7 +303,7 @@ def _draw_act_three_world(
         current_time,
     )
 
-    draw_consumable_cells(context, game_state, assets)
+    draw_consumable_cells(context, game_state, assets, current_time)
     draw_world_ores(context, assets)
     draw_breakable_environment_objects(context, current_time)
     draw_chests(context, assets["act_three_chest_frames"], current_time)
@@ -475,6 +485,11 @@ def _draw_act_three_world(
         current_time,
         ACT_THREE_TILE_SIZE,
     )
+
+    if game_state.player.health > 0:
+        player_sprite = stoneflesh_sprite(player_sprite, game_state.player.act_two.stoneflesh_hits)
+    if hide_player:
+        player_sprite = pygame.Surface(player_sprite.get_size(), pygame.SRCALPHA)
 
     if (
         player_death_elapsed is None
@@ -777,7 +792,7 @@ def _draw_act_three_world(
 
     if (
         player_subclass == "berserker"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_berserker_death_echoes(
             view_surface,
@@ -788,7 +803,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "paladin"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_paladin_death_echoes(
             view_surface,
@@ -799,7 +814,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "assassin"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_assassin_death_echoes(
             view_surface,
@@ -810,7 +825,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "archer"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_archer_death_echoes(
             view_surface,
@@ -821,7 +836,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "warlock"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_warlock_death_echoes(
             view_surface,
@@ -832,7 +847,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "summoner"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_summoner_death_echoes(
             view_surface,
@@ -856,7 +871,7 @@ def _draw_act_three_world(
 
     if (
         player_subclass == "berserker"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_berserker_death_impact(
             view_surface,
@@ -866,7 +881,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "paladin"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_paladin_death_impact(
             view_surface,
@@ -876,7 +891,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "assassin"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_assassin_death_impact(
             view_surface,
@@ -886,7 +901,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "archer"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_archer_death_impact(
             view_surface,
@@ -896,7 +911,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "warlock"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_warlock_death_impact(
             view_surface,
@@ -906,7 +921,7 @@ def _draw_act_three_world(
         )
     elif (
         player_subclass == "summoner"
-        and player_death_elapsed is not None
+        and player_death_elapsed is not None and not hide_player
     ):
         _draw_summoner_death_impact(
             view_surface,
@@ -1572,6 +1587,10 @@ def _draw_act_three_world(
             ),
         )
 
+    if not hide_player:
+        draw_player_consumable_status(view_surface, game_state.player, player_effect_position, current_time)
+    draw_consumable_effects(context, game_state, assets, current_time, player_effect_position)
+
     draw_trial_layer(context, "front")
     draw_piercing_layer(context, "front")
 
@@ -1689,6 +1708,7 @@ def _draw_act_three_world(
     lantern_focus = camera_focus(floor, current_time)
     if lantern_focus is not None:
         visibility_position = _view_position(lantern_focus[0], lantern_focus[1], camera_x, camera_y)
+    draw_blood_sprays(context, game_state, current_time, hide_player=hide_player)
     draw_enemy_attack_directions(context, current_time)
     _draw_fog_of_war(
         view_surface,
@@ -1756,3 +1776,4 @@ def _draw_act_three_world(
     )
 
     screen.blit(view_surface, viewport)
+    return (camera_x, camera_y), player_position

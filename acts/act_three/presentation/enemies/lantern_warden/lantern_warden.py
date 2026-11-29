@@ -14,6 +14,7 @@ from acts.act_three.presentation.enemies.lantern_warden.lantern_warden_effects i
     draw_warden_presence,
 )
 from acts.act_three.presentation.lighting import draw_actor_shadow
+from acts.act_three.presentation.items.binding_chains import draw_binding_chains
 from acts.act_three.presentation.primitives import _draw_health_bar
 from presentation.layout import ACT_THREE_TILE_SIZE
 from settings import HEALTH_BAR_COLOR
@@ -308,6 +309,8 @@ def draw_lantern_warden(
         current_time,
         action,
     )
+    if enemy.binding_turns > 0:
+        draw_binding_chains(context.view_surface, position, sprite_size, sprite_size, current_time)
     _draw_health_bar(
         context.view_surface,
         position[0] + tile_size // 2,

@@ -186,6 +186,13 @@ def damage_player(
     if damage > 0 and player.act_three.ironblood_guard:
         damage = ceil(damage / 2)
         player.act_three.ironblood_guard = False
+        if game_state.floor.presentation_act == 3:
+            game_state.emit(GameEvent(
+                type=GameEventType.ABILITY,
+                actor="hero",
+                destination=(game_state.floor.player_column, game_state.floor.player_row),
+                data={"kind": "ironblood_absorb"},
+            ))
     previous_health = player.health
     rage_protected = (
         player.subclass == "berserker"
@@ -207,6 +214,13 @@ def damage_player(
     damage_dealt = previous_health - player.health
     if stoneflesh_applied and damage_dealt > 0:
         player.act_two.stoneflesh_hits -= 1
+        if game_state.floor.presentation_act == 3:
+            game_state.emit(GameEvent(
+                type=GameEventType.ABILITY,
+                actor="hero",
+                destination=(game_state.floor.player_column, game_state.floor.player_row),
+                data={"kind": "stoneflesh_absorb"},
+            ))
         if player.act_two.stoneflesh_hits == 0:
             add_log_message(
                 game_state.combat_log,

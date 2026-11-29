@@ -44,7 +44,11 @@ def handle_dialogue_event(game_state, event, current_time):
         scene.started_at -= delta
         game_state.player.death_animation_started_at -= delta
     elif track == "act_three_death":
-        game_state.player.death_animation_started_at = current_time - target
+        scene = game_state.act_three.death_scene
+        if scene is None:
+            return False
+        scene["elapsed"] = target
+        scene["updated_at"] = current_time
     elif track in ("lantern_entry", "lantern_awakening"):
         encounter = game_state.floor.lantern_encounter
         if encounter is None:

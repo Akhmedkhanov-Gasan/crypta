@@ -68,7 +68,7 @@ def old_man_sprite(act):
     path = (
         ASSET_ROOT / "act_2/npcs/old_man/standing/standing_00.png"
         if act == 2 else
-        ASSET_ROOT / "act_3/npcs/old_man/appearance/appearance_05.png"
+        ASSET_ROOT / "act_3/npcs/old_man/idle_left/idle_left_01.png"
     )
     image = resources.load_image(str(path)).convert_alpha()
     if act == 2:
@@ -88,7 +88,7 @@ def old_man_facing(direction):
 
 @lru_cache(maxsize=3)
 def old_man_frames(animation):
-    folder = ASSET_ROOT / "ui/act_3/awakening/old_man" / animation
+    folder = ASSET_ROOT / "act_3/npcs/old_man" / animation
     paths = resources.glob_resources(folder, "*.png")
     if len(paths) != 8:
         raise ValueError(f"Expected eight old man frames: {folder}")

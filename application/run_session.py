@@ -165,6 +165,9 @@ class RunSession:
             from acts.act_three.abilities.summoner_lifecycle import restore_summoner_state
 
             restore_summoner_state(state)
+            from acts.act_three.presentation.blood.state import restore_blood_visuals
+
+            restore_blood_visuals(state)
             self.saved = saved
             self.error = ""
         except Exception as error:

@@ -8,6 +8,8 @@ from acts.act_three.items.drops import DROP_ITEM_IDS
 from acts.act_three.items.inventory import ORE_ITEM_NAMES
 from acts.act_three.trader_catalog import TRADER_ITEMS, TRADER_SELL_ITEMS
 from acts.act_three.presentation.items.special import load_special_item_assets
+from acts.act_three.presentation.items.ground_fire import FLAME_VARIANTS, load_ground_fire_variants
+from acts.act_three.presentation.items.fire_scorches import load_fire_scorches
 from presentation.layout import ASSET_ROOT
 
 
@@ -17,6 +19,7 @@ _BELT_ROOT = _CONSUMABLE_ROOT / "belt"
 _GROUND_ROOT = _CONSUMABLE_ROOT / "on_ground"
 _DROP_ROOT = _ITEM_ROOT / "ground_drops"
 _ORIGINAL_ROOT = _CONSUMABLE_ROOT / "original"
+_EFFECT_ROOT = _ITEM_ROOT / "effects"
 _ART_FILENAMES = {
     "fire_bomb": "fire_bomb2.png",
     "scroll_of_arcane_impulse": "scroll_of_impulse.png",
@@ -98,6 +101,22 @@ def load_act_three_consumable_assets():
     drop_sprites.update(special_ground)
 
     return {
+        "act_three_fire_scorch_sprites": load_fire_scorches(_EFFECT_ROOT / "fire_scorches"),
+        "act_three_ground_fire_variants": load_ground_fire_variants(_EFFECT_ROOT / "fire_ground"),
+        "act_three_flame_tongue_variants": load_ground_fire_variants(
+            _EFFECT_ROOT / "fire_tongues", names=FLAME_VARIANTS, opacity=190,
+        ),
+        "act_three_consumable_effect_frames": {
+            name: tuple(
+                resources.load_image(_EFFECT_ROOT / name / f"{index:02}.png").convert_alpha()
+                for index in range(8)
+            )
+            for name in ("fire_impact", "blast_charge")
+        },
+        "act_three_spring_trap_frames": {
+            name: resources.load_image(_EFFECT_ROOT / "spring_trap" / f"{name}.png").convert_alpha()
+            for name in ("open", "closed")
+        },
         "act_three_chest_frames": load_chest_frames(),
         "act_three_special_item_sprites": special_icons,
         "act_three_consumable_belt_sprites": belt_sprites,

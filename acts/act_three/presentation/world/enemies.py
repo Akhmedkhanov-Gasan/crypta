@@ -8,9 +8,14 @@ from acts.act_three.presentation.enemies.priest_ghost import (
     draw_priest_ghost_attack_effects,
     draw_priest_ghost_rebirth_effect,
 )
+from acts.act_three.presentation.enemies.goblin_summoning import (
+    draw_goblin_summoning,
+    emerging_goblin_sprite,
+)
 from acts.act_three.presentation.stun_effect import (
     draw_act_three_enemy_stun,
 )
+from acts.act_three.presentation.items.binding_chains import draw_binding_chains
 from logic import get_enemy_occupied_positions
 from acts.act_three.presentation.actors import (
     _draw_enemy_movement_effects,
@@ -181,6 +186,17 @@ def draw_world_enemies(
                 enemy,
                 current_time,
             )
+            stun_started_at = stun_visuals.get(id(enemy))
+            if enemy.health > 0 and stun_started_at is not None:
+                world_position = _enemy_world_position(enemy, current_time, ACT_THREE_TILE_SIZE)
+                draw_act_three_enemy_stun(
+                    context.view_surface,
+                    (world_position[0] - context.camera_x, world_position[1] - context.camera_y),
+                    ACT_THREE_TILE_SIZE * enemy.footprint_width,
+                    current_time,
+                    stun_started_at,
+                    fonts["sidebar_numbers"],
+                )
             continue
 
         enemy_world_position = _enemy_world_position(
@@ -199,6 +215,12 @@ def draw_world_enemies(
             current_time,
             floor.visual_seed,
         )
+        if enemy.type == "goblin":
+            enemy_sprite = emerging_goblin_sprite(enemy_sprite, enemy, current_time)
+            draw_goblin_summoning(
+                context.view_surface, enemy, enemy_position, current_time,
+                ACT_THREE_TILE_SIZE, fonts["sidebar_numbers"],
+            )
         _draw_enemy_movement_effects(
             context.view_surface,
             assets,
@@ -244,6 +266,18 @@ def draw_world_enemies(
             fonts["sidebar_numbers"],
         )
         stun_started_at = stun_visuals.get(id(enemy))
+        if enemy.type == "goblin":
+            draw_goblin_summoning(
+                context.view_surface, enemy, enemy_position, current_time,
+                ACT_THREE_TILE_SIZE, fonts["sidebar_numbers"], foreground=True,
+            )
+        if enemy.health > 0 and enemy.binding_turns > 0:
+            draw_binding_chains(
+                context.view_surface, enemy_position,
+                ACT_THREE_TILE_SIZE * enemy.footprint_width,
+                ACT_THREE_TILE_SIZE * enemy.footprint_height,
+                current_time,
+            )
         rune_trial = floor.rune_trial
         if rune_trial is not None and enemy.health > 0 and enemy in rune_trial["enemies"]:
             from acts.act_three.presentation.rune_trial import draw_runebound_aura

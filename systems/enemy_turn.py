@@ -413,6 +413,12 @@ def resolve_enemy_turn(
                 enemy.summon_animation_started_at = -1
                 continue
 
+            if game_state.floor.presentation_act == 3:
+                from acts.act_three.enemies.goblin_summoning import advance_goblin_summon
+
+                advance_goblin_summon(game_state, enemy, hazard_costs)
+                continue
+
             if enemy.summon_windup_turns_remaining > 0:
                 enemy.summon_windup_turns_remaining -= 1
                 continue

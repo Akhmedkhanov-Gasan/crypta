@@ -67,6 +67,16 @@ class GameplayRenderer:
         )
         overlay_target = game_surface
 
+        if current_act == 3 and game_state.player.health <= 0:
+            game_surface.set_clip(None)
+            draw_act_three_gameplay(
+                game_surface, game_state, self.act_three_fonts,
+                self.act_three_gameplay_assets, current_time, mouse_position,
+            )
+            present_game(screen, game_surface)
+            clock.tick(FPS)
+            return
+
         if current_act == 1:
             update_act_one_view(act_one_camera, game_state, current_time)
             draw_act_one_gameplay(

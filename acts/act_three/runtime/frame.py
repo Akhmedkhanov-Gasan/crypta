@@ -15,6 +15,12 @@ from systems.player_abilities import resolve_assassin_ultimate
 
 
 def advance_act_three_frame(game_state, current_act, current_time, sounds):
+    if current_act == 3 and game_state.player.health <= 0:
+        sounds.goblin.stop()
+        from acts.act_three.death import advance_death_scene
+
+        advance_death_scene(game_state, current_time)
+        return
     from acts.act_three.awakening.runtime import advance_awakening, begin_awakening
 
     if game_state.act_three_transition_open and game_state.act_three.awakening is None:
@@ -48,18 +54,6 @@ def advance_act_three_frame(game_state, current_act, current_time, sounds):
         from acts.act_three.trials.safety import maintain_safety
 
         maintain_safety(game_state)
-        if game_state.player.health <= 0 and game_state.player.death_animation_started_at >= 0:
-            from game.dialogue import hold_dialogue
-            from acts.act_three.presentation.renderer import (
-                _OLD_MAN_DIALOGUE_START_MS, _OLD_MAN_DEFEAT_MESSAGE_START_MS, _OLD_MAN_LINES,
-            )
-
-            if game_state.player.subclass in _OLD_MAN_LINES:
-                elapsed = max(0, current_time - game_state.player.death_animation_started_at)
-                held = hold_dialogue(game_state, "act_three_death", elapsed, (
-                    (_OLD_MAN_DIALOGUE_START_MS, _OLD_MAN_DEFEAT_MESSAGE_START_MS, _OLD_MAN_LINES[game_state.player.subclass]),
-                ))
-                game_state.player.death_animation_started_at += elapsed - held
         advance_trial_frame(game_state, current_time)
         advance_piercing_trial(game_state, current_time)
         from acts.act_three.trials.berserker import advance_frame as advance_crushing_trial
@@ -77,7 +71,7 @@ def advance_act_three_frame(game_state, current_act, current_time, sounds):
         advance_npc_dialog(game_state, current_time)
         advance_mining(game_state, current_time)
         sounds.environment.update_mining(game_state, current_time)
-        sounds.update(game_state.player, current_time)
+        sounds.update(game_state.player, current_time, game_state.floor)
 
     if game_state.player.ultimate_animation_active:
         from acts.act_three.abilities.killing_spree_runes import advance_killing_spree

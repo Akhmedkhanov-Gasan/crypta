@@ -426,12 +426,14 @@ def resolve_goblin_summon(
     game_state: GameState,
     summoner: EnemyState,
     hazard_costs: dict[tuple[int, int], int],
+    spawn_positions: list[tuple[int, int]] | None = None,
 ) -> None:
-    spawn_positions = _goblin_summon_positions(
-        game_state,
-        summoner,
-        hazard_costs,
-    )
+    if spawn_positions is None:
+        spawn_positions = _goblin_summon_positions(
+            game_state,
+            summoner,
+            hazard_costs,
+        )
     summoner.behavior_state = EnemyBehaviorState.CHASING
     summoner.summon_windup_turns_remaining = 0
     summoner.summon_animation_started_at = -1

@@ -106,6 +106,25 @@ class ApplicationModalController:
             release_held_movement(self.movement_state, event.key)
             return ModalEventResult(True, state)
 
+        death_menu_requested = False
+        if (
+            current_act == 3
+            and game_state.player.health <= 0
+            and not app_runtime.menu_open
+            and event.type not in (pygame.QUIT, pygame.VIDEORESIZE)
+        ):
+            from acts.act_three.death import handle_death_event
+
+            self._stop_movement()
+            action = handle_death_event(
+                event, game_state, pygame.time.get_ticks(),
+                self._event_position(event), self.game_surface.get_size(),
+            )
+            if action != "menu":
+                return ModalEventResult(True, state)
+            app_runtime.menu_open = True
+            death_menu_requested = True
+
         if (
             current_act == 3
             and not app_runtime.menu_open
@@ -129,7 +148,6 @@ class ApplicationModalController:
             self._stop_movement()
             return ModalEventResult(True, state)
 
-        death_menu_requested = False
         if (
             not app_runtime.menu_open
             and current_act == 1

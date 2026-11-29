@@ -43,7 +43,7 @@ def hold_dialogue(game_state, track, elapsed, timeline):
             interval = (
                 78 if track == "act_one_intro"
                 else 32 if track == "act_two_choice"
-                else 34 if track == "act_two_awakening" or track.startswith("act_three_awakening:")
+                else 34 if track in ("act_two_awakening", "act_three_death") or track.startswith("act_three_awakening:")
                 else 0
             )
             state.typing_end = start + len(text) * interval

@@ -41,6 +41,32 @@ TARGETED_ITEMS = frozenset((*TARGETED_SCROLLS, FIRE_BOMB, "flash_bomb", "blast_c
 CROSS_OFFSETS = ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1))
 
 
+def consumable_area_cells(floor, item_id, target):
+    if item_id in (FIRE_BOMB, "flash_bomb"):
+        return tuple(fire_bomb_zone_cells(floor.map, target))
+    if item_id == "blast_charge":
+        return (target, *(
+            (target[0] + dx, target[1] + dy)
+            for dx, dy in CROSS_OFFSETS[1:]
+            if can_player_move_between(
+                floor.map, *target, target[0] + dx, target[1] + dy, floor.barriers,
+            )
+        ))
+    return (target,)
+
+
+def _emit_consumable_use(game_state, item_id, target=None):
+    floor = game_state.floor
+    origin = floor.player_column, floor.player_row
+    game_state.emit(GameEvent(
+        type=GameEventType.ABILITY,
+        actor="hero",
+        origin=origin,
+        destination=target if target is not None else origin,
+        data={"kind": "consumable_used", "item": item_id},
+    ))
+
+
 def belt_item(player, slot):
     slots = player.act_two.consumable_slots
     return slots[slot] if slot is not None and 0 <= slot < len(slots) else None
@@ -156,7 +182,14 @@ def trigger_spring_trap(game_state, enemy, current_time):
     triggered = traps.intersection(get_enemy_occupied_positions(enemy))
     if not triggered:
         return
-    traps.remove(min(triggered))
+    position = min(triggered)
+    traps.remove(position)
+    game_state.emit(GameEvent(
+        type=GameEventType.ENVIRONMENT,
+        actor=enemy.name,
+        destination=position,
+        data={"kind": "spring_trap_trigger"},
+    ))
     _damage_enemy(game_state, enemy, SPRING_TRAP_DAMAGE, "spring_trap")
     if enemy.health > 0:
         apply_act_three_enemy_stun(game_state, enemy, 1, current_time)
@@ -167,14 +200,7 @@ def _use_area_item(game_state, item_id, target, current_time):
     if item_id == "spring_trap":
         floor.act_three_spring_traps.add(target)
         return
-    if item_id == "flash_bomb":
-        cells = set(fire_bomb_zone_cells(floor.map, target))
-    else:
-        cells = {target}
-        for dx, dy in CROSS_OFFSETS[1:]:
-            cell = (target[0] + dx, target[1] + dy)
-            if can_player_move_between(floor.map, *target, *cell, floor.barriers):
-                cells.add(cell)
+    cells = set(consumable_area_cells(floor, item_id, target))
     for enemy in tuple(floor.enemies):
         if enemy.health <= 0 or cells.isdisjoint(get_enemy_occupied_positions(enemy)):
             continue
@@ -211,11 +237,19 @@ def use_belt_item(game_state, slot, target, current_time):
         player.potion_effect_started_at = current_time
         return True
     if item_id in SCROLLS:
-        return use_scroll(
+        used = use_scroll(
             game_state, slot, target, current_time,
             healing_amount=HEALING_SCROLL_HEALING if player.act_three.inventory_unlocked else 8,
             impulse_damage=ARCANE_IMPULSE_DAMAGE if player.act_three.inventory_unlocked else 5,
         )
+        if used:
+            if item_id == "scroll_of_binding":
+                enemy = enemy_at_scroll_target(game_state, target)
+                enemy.heal_target = None
+                if enemy.behavior_state is EnemyBehaviorState.PREPARING_HEAL:
+                    enemy.behavior_state = EnemyBehaviorState.CHASING
+            _emit_consumable_use(game_state, item_id, target)
+        return used
     if item_id == FIRE_BOMB:
         return throw_fire_bomb(
             game_state, slot, target, current_time,
@@ -243,4 +277,5 @@ def use_belt_item(game_state, slot, target, current_time):
         add_log_message(game_state.combat_log, f"Used {TRADER_ITEMS[item_id].name}.", category="ability")
     remove_act_two_consumable(player, slot)
     game_state.run_stats.consumables_used += 1
+    _emit_consumable_use(game_state, item_id, target)
     return True

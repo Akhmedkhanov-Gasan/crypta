@@ -25,7 +25,7 @@ SPEAKER_COLORS = {
 @lru_cache(maxsize=32)
 def dialogue_portrait(speaker_id):
     if speaker_id == "old_man":
-        paths = (ASSET_ROOT / "ui/act_3/awakening/old_man/portrait_old_man.png",)
+        paths = (ASSET_ROOT / "act_3/npcs/old_man/portrait_old_man.png",)
     elif speaker_id == "sealed_urn":
         paths = (ASSET_ROOT / "act_3/npcs/trader/quest/portrait.png",)
     elif speaker_id in SPEAKER_COLORS:

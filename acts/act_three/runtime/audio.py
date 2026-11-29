@@ -15,8 +15,12 @@ class ActThreeAudioRuntime:
         self._last_update = None
         self._paused = False
         self._player = None
+        self._goblin = None
 
     def reset(self):
+        if self._goblin is not None:
+            self._goblin.pause(False)
+            self._goblin.stop()
         if self._playlist is not None:
             self._playlist.stop()
         if self._ambience is not None:
@@ -31,6 +35,8 @@ class ActThreeAudioRuntime:
 
     def set_paused(self, paused, current_time):
         if self._paused != paused:
+            if self._goblin is not None:
+                self._goblin.pause(paused)
             if self._playlist is not None:
                 self._playlist.pause(paused)
             if self._ambience is not None:
@@ -54,8 +60,19 @@ class ActThreeAudioRuntime:
                 self.reset()
             return act_one_music_attempted
 
+        self._goblin = sounds.goblin
+        if game_state.player.health <= 0:
+            if self._playlist is not None:
+                self._playlist.pause(True)
+            if self._ambience is not None:
+                self._ambience.pause(True)
+            if self._torch is not None:
+                self._torch.pause(True)
+            return act_one_music_attempted
+
         if self._player is not None and self._player is not game_state.player:
             self.reset()
+        self._goblin = sounds.goblin
         if not self.music_attempted:
             self.music_attempted = True
             self._player = game_state.player

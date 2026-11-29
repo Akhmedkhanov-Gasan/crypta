@@ -333,6 +333,7 @@ class FloorState(AttributeMapping):
         default_factory=list
     )
     act_three_spring_traps: set[tuple[int, int]] = field(default_factory=set)
+    act_three_fire_scorches: dict[tuple[int, int], int] = field(default_factory=dict)
     act_three_ores: list[dict[str, Any]] = field(
         default_factory=list
     )

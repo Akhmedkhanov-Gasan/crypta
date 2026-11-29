@@ -1,6 +1,7 @@
 from acts.act_three.presentation.environment_grading import (
     draw_environment_grading,
 )
+from acts.act_three.presentation.blood.renderer import draw_blood_ground
 from acts.act_three.presentation.tile_layers import (
     draw_tile_layer_shadows,
     draw_tile_layers,
@@ -8,7 +9,7 @@ from acts.act_three.presentation.tile_layers import (
 )
 
 
-def draw_world_terrain(context):
+def draw_world_terrain(context, game_state, current_time, *, hide_player=False):
     floor = context.floor
     tile_assets = context.tile_assets
 
@@ -33,6 +34,7 @@ def draw_world_terrain(context):
         context.camera_x,
         context.camera_y,
     )
+    draw_blood_ground(context, game_state, current_time, hide_player=hide_player)
     from acts.act_three.presentation.trials.berserker import draw_layer as draw_crushing_layer
 
     draw_crushing_layer(context, "ground")

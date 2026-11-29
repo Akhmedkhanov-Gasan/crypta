@@ -1156,18 +1156,6 @@ def load_act_three_gameplay_assets():
         _load_pixel_scaled_image,
     )
 
-    old_man_appearance_directory = (
-        act_directory / "npcs" / "old_man" / "appearance"
-    )
-    for frame_index in range(6):
-        assets[f"old_man_appearance_{frame_index}"] = (
-            _load_pixel_scaled_image(
-                old_man_appearance_directory
-                / f"appearance_{frame_index:02d}.png",
-                (tile_size, tile_size),
-            )
-        )
-
     assets["player_archer_attack"] = assets[
         "player_archer_attack_right_0"
     ]

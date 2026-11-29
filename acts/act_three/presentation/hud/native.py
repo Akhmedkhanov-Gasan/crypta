@@ -63,7 +63,7 @@ class NativeActThreeHud:
         from acts.act_three.trials.warlock import is_spirit
 
         prepared = None
-        if not game_state.act_three_transition_open:
+        if not game_state.act_three_transition_open and game_state.player.health > 0:
             prepared = self._prepare_assets(assets, viewport.size)
             mouse = pygame.mouse.get_pos()
             mouse_position = (

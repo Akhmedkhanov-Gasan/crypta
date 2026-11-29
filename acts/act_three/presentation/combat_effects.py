@@ -254,54 +254,10 @@ def record_player_death_feedback(game_state, started_at):
         player.act_three.summoner_absorption_attack_active = False
         player.act_three.summoner_suspended_familiar = None
         player.act_three.summoner_cataclysm_aiming = False
-    death_identity = player.subclass or player.player_class
-    if death_identity not in (
-        "berserker",
-        "paladin",
-        "assassin",
-        "archer",
-        "warlock",
-        "summoner",
-        "warrior",
-        "rogue",
-        "mage",
-    ):
-        return
+    if game_state.floor.presentation_act == 3:
+        from acts.act_three.death import begin_death_scene
 
-    floor = game_state.floor
-    player_position = (floor.player_column, floor.player_row)
-    candidate_offsets = ((1, 0), (-1, 0), (0, 1), (0, -1))
-    old_man_position = None
-    for offset_x, offset_y in candidate_offsets:
-        column = player_position[0] + offset_x
-        row = player_position[1] + offset_y
-        if not (
-            0 <= row < len(floor.map)
-            and 0 <= column < len(floor.map[0])
-        ):
-            continue
-        if floor.map[row][column] in ("#", "C"):
-            continue
-        old_man_position = (column, row)
-        break
-
-    player.old_man_position = old_man_position
-    if old_man_position is None:
-        return
-
-    old_man_column, old_man_row = old_man_position
-    floor.enemies[:] = [
-        enemy
-        for enemy in floor.enemies
-        if not (
-            enemy.column
-            <= old_man_column
-            < enemy.column + enemy.footprint_width
-            and enemy.row
-            <= old_man_row
-            < enemy.row + enemy.footprint_height
-        )
-    ]
+        begin_death_scene(game_state, started_at)
 
 
 def _player_death_elapsed(player, current_time):

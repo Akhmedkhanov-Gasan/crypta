@@ -89,6 +89,11 @@ def goblin_sprite(
             )
         ]
 
+    if enemy.behavior_state is EnemyBehaviorState.PREPARING_SUMMON and enemy.stun_turns <= 0:
+        elapsed = max(0, current_time - enemy.summon_animation_started_at)
+        frame_index = (0, 1, 2, 1)[elapsed // 180 % 4]
+        return assets[f"enemy_goblin_attack_{direction}_{frame_index}"]
+
     move_elapsed = movement_elapsed(
         enemy,
         current_time,

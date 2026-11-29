@@ -341,9 +341,13 @@ class ActThreeSessionState:
     blacksmith_forge_open: bool = False
     rune_menu: RuneMenuState | None = None
     mining_effects: list[dict] = field(default_factory=list)
+    consumable_effects: list[dict] = field(default_factory=list)
+    blood_visuals: dict = field(default_factory=dict)
+    consumable_feedback_events: tuple = ()
     mining_reward: dict | None = None
     mining_warning: dict | None = None
     awakening: AwakeningScene | None = None
+    death_scene: dict | None = None
     barrage_turn: ArcherBarrageTurnState | None = None
     npc_dialog_position: tuple[int, int] | None = None
     npc_menu_from_console: str | None = None
@@ -375,6 +379,13 @@ class ActThreeSessionState:
     priest_rebirth_consumed_corpses: set[int] = field(
         default_factory=set,
     )
+
+    def __getstate__(self):
+        from acts.act_three.presentation.blood.state import snapshot_blood_visuals
+
+        state = vars(self).copy()
+        state["blood_visuals"] = snapshot_blood_visuals(self.blood_visuals)
+        return state
 
 
 ACT_THREE_PLAYER_FIELD_NAMES = frozenset(
