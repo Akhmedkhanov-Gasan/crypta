@@ -3,91 +3,131 @@ import math
 
 import pygame
 
-
-_PLATES = (
-    ((13, 20), (23, 15), (29, 24), (25, 37), (15, 34), (10, 26)),
-    ((41, 15), (51, 20), (54, 26), (49, 34), (39, 37), (35, 24)),
-    ((14, 39), (23, 35), (29, 42), (25, 53), (15, 50), (11, 44)),
-    ((41, 35), (50, 39), (53, 44), (49, 50), (39, 53), (35, 42)),
-    ((19, 53), (28, 51), (30, 59), (26, 65), (17, 63), (15, 58)),
-    ((36, 51), (45, 53), (49, 58), (47, 63), (38, 65), (34, 59)),
-)
+from acts.act_three.presentation.berserker.effect_brushes import crescent, mist, polygon, spark
 
 
-@lru_cache(maxsize=6)
-def _armor(hits):
-    layer = pygame.Surface((64, 80), pygame.SRCALPHA)
-    for index, points in enumerate(_PLATES[:hits]):
-        pygame.draw.polygon(layer, (16, 15, 17, 235), points)
-        inner = [(round(32 + (x - 32) * 0.90), y) for x, y in points]
-        pygame.draw.polygon(layer, (68 + index % 2 * 9, 65 + index % 2 * 7, 59 + index % 2 * 5, 235), inner)
-        pygame.draw.lines(layer, (145, 134, 111, 235), False, inner[:3], 2)
-        pygame.draw.lines(layer, (29, 26, 26, 245), False, inner[2:] + inner[:1], 2)
-        middle = (sum(x for x, y in points) // len(points), sum(y for x, y in points) // len(points))
-        fracture = [points[0], middle, (middle[0] - 2, middle[1] + 4), points[3]]
-        pygame.draw.lines(layer, (19, 17, 19, 245), False, fracture, 3)
-        pygame.draw.lines(layer, (114, 83, 58, 200), False, fracture, 1)
+_WARD = ((12, 20, 29), (54, 83, 101), (164, 193, 187))
+_RUNE = (177, 175, 147)
+_SIZE = (128, 144)
+_CENTER = (64, 73)
+
+
+def _point(angle, phase, swell=1.0):
+    ripple = math.sin(angle * 5 + phase * 2) * 0.55 + math.sin(angle * 9 - phase) * 0.3
+    return (
+        _CENTER[0] + math.cos(angle) * (35 * swell + ripple),
+        _CENTER[1] + math.sin(angle) * (44 * swell + ripple),
+    )
+
+
+def _rune(layer, center, angle, size, alpha, identity):
+    shapes = (
+        (((0, -1), (0, 1)), ((-0.6, -0.6), (0, -0.1), (0.6, -0.6))),
+        (((-0.5, -1), (-0.5, 1)), ((0.5, -0.8), (-0.5, -0.2), (0.5, 0.4))),
+        (((0, -1), (0, 1)), ((-0.6, 0.2), (0, 0.7), (0.6, 0.2))),
+        (((-0.5, 1), (-0.5, -0.8), (0.5, -0.2), (-0.5, 0.3)),),
+        (((-0.5, -0.8), (0.5, -0.2), (-0.5, 0.4), (0.5, 1)),),
+        (((-0.5, -1), (0.5, -0.4), (-0.5, 0.2)), ((0, 0), (0, 1))),
+    )
+    cosine, sine = math.cos(angle), math.sin(angle)
+    for stroke in shapes[identity % len(shapes)]:
+        points = [
+            (round(center[0] + (x * cosine - y * sine) * size),
+             round(center[1] + (x * sine + y * cosine) * size))
+            for x, y in stroke
+        ]
+        pygame.draw.lines(layer, (*_WARD[0], alpha), False, points, 3)
+        pygame.draw.aalines(layer, (*_RUNE, alpha), False, points)
+
+
+@lru_cache(maxsize=144)
+def _ward_layer(frame, hits, foreground):
+    layer = pygame.Surface(_SIZE, pygame.SRCALPHA)
+    phase = frame * math.tau / 48
+    strength = 0.45 + min(6, hits) / 6 * 0.55
+    start = 0 if foreground else math.pi
+    contour = [_point(index * math.tau / 96, phase) for index in range(96)]
+    if not foreground:
+        polygon(layer, contour, (*_WARD[0], 26))
+        for index in range(18):
+            angle = index * math.tau / 18
+            point = _point(angle, phase, 0.92)
+            mist(layer, point, 12, _WARD[0], 0.6 * strength)
+        for index in range(6):
+            theta = index * math.tau / 6 + 0.24
+            point = (64 + math.cos(theta) * 26, 111 + math.sin(theta) * 7)
+            if index < hits:
+                _rune(layer, point, 0, 2.7, 130, index)
+        crescent(layer, (64, 111), 30, math.sin(phase) * 0.18, 5.5, 2.4, 0.45, _WARD, flatten=0.28)
+    for index in range(9):
+        angle = start + (index + 0.5) * math.pi / 9
+        opacity = (0.36 + 0.18 * math.sin(phase + index * 1.3)) * strength
+        point = _point(angle, phase)
+        mist(layer, point, 10, _WARD[1], opacity)
+        points = [_point(angle - 0.17 + step * 0.034, phase) for step in range(11)]
+        pygame.draw.lines(layer, (*_WARD[1], round(opacity * 90)), False,
+                          [(round(x), round(y)) for x, y in points], 3)
+        pygame.draw.aalines(layer, (*_WARD[2], round(opacity * 200)), False, points)
+    for side in (-1, 1):
+        for index in range(3):
+            travel = (frame / 48 + index / 3 + (side + 1) * 0.13) % 1
+            fade = math.sin(travel * math.pi) * strength
+            x = 64 + side * (29 + math.sin(travel * 5 + phase) * 2)
+            y = 112 - travel * 75
+            if foreground:
+                mist(layer, (x, y), 7, _WARD[1], fade * 0.35)
+                spark(layer, (x, y), (side * 0.12, -0.8), _WARD[2], fade * 0.35, 2)
+            elif index == 1:
+                mist(layer, (x, y), 16, _WARD[0], fade * 0.8)
+    for index in range(3):
+        angle = start + (index + 0.5) * math.pi / 3
+        point = _point(angle, phase, 0.99)
+        _rune(layer, point, math.cos(angle) * 0.2, 3.0,
+              round((125 + math.sin(phase + index * 2) * 35) * strength), index + (3 if foreground else 0))
     return layer
 
 
-def stoneflesh_sprite(sprite, hits):
-    if hits <= 0:
-        return sprite
-    result = sprite.copy()
-    result.fill((169, 158, 143, 255), special_flags=pygame.BLEND_RGB_MULT)
-    width, height = result.get_size()
-    fractures = pygame.Surface((width, height), pygame.SRCALPHA)
-    for index in range(5):
-        x = width // 4 + index * max(1, width // 9)
-        y = max(0, height - 62 + index % 3 * 9)
-        points = [(x, y), (x - 3, y + 9), (x + 2, y + 15), (x - 2, y + 24)]
-        pygame.draw.lines(fractures, (22, 21, 22, 135), False, points, 2)
-        pygame.draw.lines(fractures, (170, 151, 119, 110), False, [(px + 1, py) for px, py in points], 1)
-    silhouette = pygame.mask.from_surface(sprite).to_surface(
-        setcolor=(255, 255, 255, 255), unsetcolor=(0, 0, 0, 0),
-    )
-    fractures.blit(silhouette, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
-    result.blit(fractures, (0, 0))
-    return result
-
-
-def draw_stoneflesh_armor(surface, position, hits, current_time):
-    if hits <= 0:
+def _blit_ward(surface, layer, bounds):
+    if bounds.width <= 0 or bounds.height <= 0:
         return
-    surface.blit(_armor(min(6, hits)), (position[0], position[1] - 10))
-    dust = pygame.Surface((80, 80), pygame.SRCALPHA)
-    for index in range(5):
-        progress = ((current_time + index * 431) % 2400) / 2400
-        x = 14 + index * 13
-        y = round(50 + progress * 19)
-        pygame.draw.rect(dust, (135, 121, 99, round(85 * (1 - progress))), (x, y, 2, 2))
-    surface.blit(dust, (position[0] - 8, position[1] - 5))
+    width = max(30, bounds.width + 14)
+    height = bounds.height + 8
+    scale_x, scale_y = width / 70, height / 88
+    fitted = pygame.transform.smoothscale(layer, (
+        max(1, round(_SIZE[0] * scale_x)), max(1, round(_SIZE[1] * scale_y)),
+    ))
+    surface.blit(fitted, (
+        round(bounds.centerx - width / 2 - 29 * scale_x),
+        round(bounds.top - 4 - 29 * scale_y),
+    ))
 
 
-def draw_stoneflesh_burst(surface, position, progress, broken=False):
-    layer = pygame.Surface((128, 128), pygame.SRCALPHA)
-    alpha = round(230 * (1 - progress) ** 0.6)
-    radius = round(18 + progress * (39 if broken else 26))
-    for index in range(12):
-        angle = index * math.tau / 12 + 0.17
-        distance = radius * (0.7 + index % 3 * 0.15)
-        x = round(64 + math.cos(angle) * distance)
-        y = round(75 + math.sin(angle) * distance * 0.4 - math.sin(progress * math.pi) * (17 if broken else 28))
-        size = 3 + index % 3
-        shard = [(x - size, y - size), (x + size - 1, y - size - 2),
-                 (x + size + 1, y + 1), (x, y + size), (x - size, y + 1)]
-        pygame.draw.polygon(layer, (54, 49, 45, alpha), shard)
-        pygame.draw.lines(layer, (176, 151, 110, alpha), False, shard[:3], 1)
-        pygame.draw.circle(layer, (103, 93, 80, alpha // 5), (x, y + 7), size + 4)
-    if not broken:
-        for index in range(8):
-            angle = index * math.tau / 8
-            points = []
-            for step in range(4):
-                distance = 9 + step * radius / 3
-                offset = math.sin(index * 7 + step * 5) * 3
-                points.append((round(64 + math.cos(angle) * distance + offset),
-                               round(82 + math.sin(angle) * distance * 0.36)))
-            pygame.draw.lines(layer, (19, 14, 15, alpha), False, points, 3)
-            pygame.draw.lines(layer, (141, 112, 77, alpha // 2), False, points, 1)
-    surface.blit(layer, (position[0] - 32, position[1] - 48))
+def draw_protection_ward(surface, bounds, hits, current_time, *, foreground=False):
+    if hits <= 0 or bounds.width <= 0 or bounds.height <= 0:
+        return
+    layer = _ward_layer(current_time // 65 % 48, min(6, hits), foreground)
+    _blit_ward(surface, layer, bounds)
+
+
+def draw_protection_burst(surface, bounds, progress, broken=False):
+    layer = pygame.Surface(_SIZE, pygame.SRCALPHA)
+    fade = (1 - progress) ** 1.4
+    phase = progress * math.tau
+    swell = 1 + progress * (0.24 if broken else 0.07)
+    for index in range(8):
+        angle = index * math.tau / 8 + 0.23
+        point = _point(angle, phase, swell)
+        mist(layer, point, 16, _WARD[1], fade * 0.85)
+        points = [_point(angle + step * 0.035, phase, swell) for step in range(12)]
+        pygame.draw.lines(layer, (*_WARD[1], round(130 * fade)), False,
+                          [(round(x), round(y)) for x, y in points], 4)
+        pygame.draw.aalines(layer, (*_WARD[2], round(235 * fade)), False, points)
+        _rune(layer, point, 0, 3.6, round(220 * fade), index)
+    for index in range(15):
+        angle = index * 2.399
+        point = _point(angle, phase, 0.78 + progress * 0.48)
+        point = (point[0], point[1] - math.sin(progress * math.pi) * (8 + index % 4 * 3))
+        mist(layer, point, 8 + index % 3 * 2, _WARD[0], fade * 0.8)
+        if index % 2:
+            spark(layer, point, (math.cos(angle) * 0.6, -0.5), _WARD[2], fade * 0.6, 3)
+    _blit_ward(surface, layer, bounds)

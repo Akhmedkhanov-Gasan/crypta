@@ -283,6 +283,9 @@ def draw_lantern_warden(
             identity_seed,
         )
 
+    if enemy.binding_turns > 0:
+        draw_binding_chains(context.view_surface, position, sprite_size, sprite_size,
+                            current_time, foreground=False)
     _draw_idle_sprite(
         context.view_surface,
         sprite,

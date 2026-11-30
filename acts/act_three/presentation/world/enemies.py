@@ -219,7 +219,7 @@ def draw_world_enemies(
             enemy_sprite = emerging_goblin_sprite(enemy_sprite, enemy, current_time)
             draw_goblin_summoning(
                 context.view_surface, enemy, enemy_position, current_time,
-                ACT_THREE_TILE_SIZE, fonts["sidebar_numbers"],
+                ACT_THREE_TILE_SIZE, fonts["world_ritual"],
             )
         _draw_enemy_movement_effects(
             context.view_surface,
@@ -257,6 +257,13 @@ def draw_world_enemies(
             )
 
 
+        if enemy.health > 0 and enemy.binding_turns > 0:
+            draw_binding_chains(
+                context.view_surface, enemy_position,
+                ACT_THREE_TILE_SIZE * enemy.footprint_width,
+                ACT_THREE_TILE_SIZE * enemy.footprint_height,
+                current_time, foreground=False,
+            )
         _draw_enemy_hit_feedback(
             context.view_surface,
             enemy_sprite,
@@ -269,7 +276,7 @@ def draw_world_enemies(
         if enemy.type == "goblin":
             draw_goblin_summoning(
                 context.view_surface, enemy, enemy_position, current_time,
-                ACT_THREE_TILE_SIZE, fonts["sidebar_numbers"], foreground=True,
+                ACT_THREE_TILE_SIZE, fonts["world_ritual"], foreground=True,
             )
         if enemy.health > 0 and enemy.binding_turns > 0:
             draw_binding_chains(

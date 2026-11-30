@@ -16,12 +16,17 @@ from acts.act_three.audio.atmosphere_settings import (
 from game.combat_log import add_log_message
 
 
+AMBIENCE_MAX_GAIN = max(AMBIENCE_GAIN_WITH_MUSIC, AMBIENCE_GAIN_WITHOUT_MUSIC)
+
+
 class DungeonAmbience:
     def __init__(self, combat_log):
         self.sounds = []
         for path in resources.glob_resources(AMBIENCE_DIRECTORY, AMBIENCE_PATTERN):
             try:
-                self.sounds.append(resources.load_sound(str(path)))
+                sound = resources.load_sound(str(path))
+                sound.set_volume(AMBIENCE_MAX_GAIN)
+                self.sounds.append(sound)
             except (OSError, pygame.error) as error:
                 add_log_message(combat_log, f"Act III ambience unavailable: {path.name}: {error}", category="system")
         self._bag = []
@@ -59,7 +64,10 @@ class DungeonAmbience:
                 self._wait = random.randint(*gap)
             else:
                 envelope = min(1.0, self._elapsed / FADE_MS, max(0, self._duration - self._elapsed) / FADE_MS)
-                self._channel.set_volume(max(0.0, min(1.0, volume)) * self._gain * envelope)
+                self._channel.set_volume(
+                    max(0.0, min(1.0, volume)) * self._gain * envelope
+                    / max(AMBIENCE_MAX_GAIN, 0.001)
+                )
             return
 
         self._wait = max(0, self._wait - elapsed_ms)
@@ -75,7 +83,8 @@ class DungeonAmbience:
         self._duration = min(round(self._sound.get_length() * 1000), random.randint(*AMBIENCE_SECTION_MS))
         self._elapsed = 0
         self._channel = pygame.mixer.Channel(0)
-        self._channel.play(self._sound, fade_ms=FADE_MS)
+        self._channel.set_volume(0.0)
+        self._channel.play(self._sound)
         self._channel.set_volume(0.0)
 
     def pause(self, paused):

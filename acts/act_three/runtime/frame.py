@@ -17,6 +17,7 @@ from systems.player_abilities import resolve_assassin_ultimate
 def advance_act_three_frame(game_state, current_act, current_time, sounds):
     if current_act == 3 and game_state.player.health <= 0:
         sounds.goblin.stop()
+        sounds.brute.stop()
         from acts.act_three.death import advance_death_scene
 
         advance_death_scene(game_state, current_time)

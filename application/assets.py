@@ -282,6 +282,7 @@ def load_act_three_fonts():
         ),
         "hud_value": hud_value_font,
         "hud_level": resources.load_font(str(hud_bold_path), 18),
+        "world_ritual": resources.load_font(str(hud_bold_path), 16),
         "sidebar_class": resources.load_font(
             str(display_path),
             19,

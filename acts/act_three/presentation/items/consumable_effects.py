@@ -6,7 +6,8 @@ from presentation.layout import ACT_THREE_TILE_SIZE
 from acts.act_three.presentation.items.throwables import (
     THROWN_EFFECT_ITEMS, THROW_FLIGHT_MS, draw_thrown_item,
 )
-from acts.act_three.presentation.items.stoneflesh import draw_stoneflesh_armor, draw_stoneflesh_burst
+from acts.act_three.presentation.items.stoneflesh import draw_protection_burst
+from acts.act_three.presentation.items.binding_chains import draw_binding_invocation
 
 
 _DURATIONS = {
@@ -71,8 +72,6 @@ def draw_player_consumable_status(surface, player, position, current_time):
         _healing(surface, position, _HEALING_COLORS["regeneration_draught"], current_time % 1400 / 1400)
     if player.act_three.ironblood_guard:
         _guard(surface, position, 0.15 + math.sin(current_time / 180) * 0.05)
-    if player.act_two.stoneflesh_hits > 0:
-        draw_stoneflesh_armor(surface, position, player.act_two.stoneflesh_hits, current_time)
 
 
 def _flash(context, effect, progress):
@@ -114,7 +113,7 @@ def _arcane_impulse(context, effect, progress):
     context.view_surface.blit(layer, (center[0] - 40, center[1] - 40))
 
 
-def draw_consumable_effects(context, game_state, assets, current_time, player_position):
+def draw_consumable_effects(context, game_state, assets, current_time, player_position, player_bounds):
     effects = game_state.act_three.consumable_effects
     effects[:] = [
         effect for effect in effects
@@ -154,7 +153,7 @@ def draw_consumable_effects(context, game_state, assets, current_time, player_po
         elif kind in ("ironblood_guard", "ironblood_absorb"):
             _guard(context.view_surface, player_position, progress, broken=kind == "ironblood_absorb")
         elif kind in ("scroll_of_stoneflesh", "stoneflesh_absorb"):
-            draw_stoneflesh_burst(context.view_surface, player_position, progress, broken=kind == "stoneflesh_absorb")
+            draw_protection_burst(context.view_surface, player_bounds, progress, broken=kind == "stoneflesh_absorb")
         elif kind == "scroll_of_binding":
             position = _cell_position(context, effect["position"])
-            _healing(context.view_surface, position, (169, 147, 106), progress)
+            draw_binding_invocation(context.view_surface, position, progress)

@@ -11,6 +11,7 @@ class TorchAmbience:
     def __init__(self):
         try:
             self.sound = resources.load_sound(str(TORCH_PATH))
+            self.sound.set_volume(TORCH_VOLUME)
         except (OSError, pygame.error):
             self.sound = None
         self._channel = None
@@ -40,8 +41,10 @@ class TorchAmbience:
             return
         if not self._owns_channel():
             self._channel = pygame.mixer.Channel(1)
-            self._channel.play(self.sound, loops=-1, fade_ms=800)
-        self._channel.set_volume(self._gain * TORCH_VOLUME * volume)
+            self._channel.set_volume(0.0)
+            self._channel.play(self.sound, loops=-1)
+            self._channel.set_volume(0.0)
+        self._channel.set_volume(self._gain * max(0.0, min(1.0, volume)))
 
     def pause(self, paused):
         if self._owns_channel():

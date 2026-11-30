@@ -52,7 +52,7 @@ from acts.act_three.presentation.world.enemies import (
 from acts.act_three.presentation.npcs import draw_world_npcs
 from acts.act_three.presentation.urn_effects import draw_urn_effect
 from acts.act_three.presentation.world.consumables import draw_consumable_cells
-from acts.act_three.presentation.items.stoneflesh import stoneflesh_sprite
+from acts.act_three.presentation.items.stoneflesh import draw_protection_ward
 from acts.act_three.presentation.items.fire_scorches import draw_fire_scorches
 from acts.act_three.presentation.items.consumable_effects import (
     draw_consumable_effects,
@@ -486,8 +486,6 @@ def _draw_act_three_world(
         ACT_THREE_TILE_SIZE,
     )
 
-    if game_state.player.health > 0:
-        player_sprite = stoneflesh_sprite(player_sprite, game_state.player.act_two.stoneflesh_hits)
     if hide_player:
         player_sprite = pygame.Surface(player_sprite.get_size(), pygame.SRCALPHA)
 
@@ -528,6 +526,9 @@ def _draw_act_three_world(
         player_position[0],
         player_position[1] + player_sprite.get_height() - ACT_THREE_TILE_SIZE,
     )
+    player_ward_bounds = player_sprite.get_bounding_rect(min_alpha=32).move(
+        round(player_position[0]), round(player_position[1]),
+    )
     draw_level_up_ground(
         view_surface, game_state.player, player_effect_position, current_time, assets,
     )
@@ -545,6 +546,9 @@ def _draw_act_three_world(
         draw_paladin_rune_effects(view_surface, game_state.player, player_effect_position,
                                   camera_x, camera_y, current_time)
 
+    if not hide_player and game_state.player.health > 0:
+        draw_protection_ward(view_surface, player_ward_bounds,
+                             game_state.player.act_two.stoneflesh_hits, current_time)
     _draw_player_hit_feedback(
         view_surface,
         player_sprite,
@@ -555,6 +559,9 @@ def _draw_act_three_world(
         current_time,
         fonts["sidebar_numbers"],
     )
+    if not hide_player and game_state.player.health > 0:
+        draw_protection_ward(view_surface, player_ward_bounds,
+                             game_state.player.act_two.stoneflesh_hits, current_time, foreground=True)
     draw_mining_feedback(
         context,
         game_state,
@@ -1589,7 +1596,7 @@ def _draw_act_three_world(
 
     if not hide_player:
         draw_player_consumable_status(view_surface, game_state.player, player_effect_position, current_time)
-    draw_consumable_effects(context, game_state, assets, current_time, player_effect_position)
+    draw_consumable_effects(context, game_state, assets, current_time, player_effect_position, player_ward_bounds)
 
     draw_trial_layer(context, "front")
     draw_piercing_layer(context, "front")

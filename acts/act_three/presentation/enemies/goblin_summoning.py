@@ -100,7 +100,7 @@ def draw_goblin_summoning(surface, enemy, position, current_time, tile_size, fon
         round(position[1] + tile_size / 2 - size / 2),
     ))
     if foreground and casting:
-        label = font.render(f"SUMMON {enemy.summon_windup_turns_remaining}", True, (181, 147, 119))
+        label = font.render(f"Summoning {enemy.summon_windup_turns_remaining}", True, (190, 170, 143))
         bounds = label.get_rect(midbottom=(round(position[0] + tile_size / 2), round(position[1] - 3)))
         backing = pygame.Surface(bounds.inflate(10, 5).size, pygame.SRCALPHA)
         pygame.draw.rect(backing, (9, 9, 12, 220), backing.get_rect(), border_radius=4)
