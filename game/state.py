@@ -164,6 +164,10 @@ class EnemyState(AttributeMapping):
     attack_windup_turns_remaining: int = 0
     selected_attack_mode: str | None = None
     last_attack_mode: str | None = None
+    penitent_direction: str = "down"
+    penitent_actions: int = 0
+    penitent_recovery: int = 0
+    penitent_blink_started_at: int = -1
     second_phase_announced: bool = False
     boss_group: bool = False
     is_active: bool = True

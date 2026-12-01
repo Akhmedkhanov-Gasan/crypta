@@ -114,6 +114,11 @@ def create_world_render_context(
     view_surface.fill((0, 0, 0))
 
     camera_x, camera_y = _camera_position(floor)
+    from acts.act_three.presentation.enemies.penitent_blade import camera_shake as penitent_shake
+
+    penitent_x, penitent_y = penitent_shake(floor, current_time)
+    camera_x += penitent_x
+    camera_y += penitent_y
     from acts.act_three.presentation.enemies.lantern_warden.encounter import camera_shake
 
     shake_x, shake_y = camera_shake(floor, current_time)

@@ -439,6 +439,10 @@ def resolve_enemy_turn(
 
             attack_targets = enemy["attack_targets"]
             attack_mode = enemy["prepared_attack_mode"]
+            if enemy.type == "the_penitent_blade":
+                from acts.act_three.enemies.penitent_blade import note_attack
+
+                note_attack(enemy, attack_mode)
             if enemy.type == "sentinel" and attack_mode == "shield_bash":
                 enemy.sentinel.recovery_turns = 1
             enemy["attack_targets"] = []

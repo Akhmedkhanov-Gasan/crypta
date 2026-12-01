@@ -11,7 +11,7 @@ ATTACK_PROFILES = {
         "miss": ("attack/miss", 0.28),
     },
     "berserker": {
-        "hit": ("attack/hit", 0.38),
-        "miss": ("attack/miss", 0.26),
+        "hit": ("attack/hit", 0.32),
+        "miss": ("attack/miss", 0.23),
     },
 }

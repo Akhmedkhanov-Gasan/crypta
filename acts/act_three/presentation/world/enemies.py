@@ -96,6 +96,7 @@ def draw_world_enemies(
         if (
             enemy.health > 0
             or enemy.type == LANTERN_WARDEN_TYPE
+            or enemy.type == "the_penitent_blade"
             or (
                 enemy.type
                 in (
@@ -179,6 +180,11 @@ def draw_world_enemies(
                     - 1
             ),
     ):
+        if enemy.type == "the_penitent_blade":
+            from acts.act_three.presentation.enemies.penitent_blade import draw_penitent
+
+            draw_penitent(context, assets, enemy, current_time)
+            continue
         if enemy.type == LANTERN_WARDEN_TYPE:
             draw_lantern_warden(
                 context,

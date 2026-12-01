@@ -2,6 +2,9 @@ from dataclasses import astuple, dataclass, field
 import random
 
 
+BLOODLESS_ENEMY_TYPES = frozenset({"priest_ghost", "sentinel"})
+
+
 @dataclass(frozen=True, slots=True)
 class BloodDecal:
     kind: str
@@ -35,6 +38,7 @@ class FloorBlood:
     seen: dict = field(default_factory=dict)
     bags: dict = field(default_factory=dict)
     last: dict = field(default_factory=dict)
+    excluded_owners: set = field(default_factory=set)
 
     def __post_init__(self):
         self.rng = random.Random(self.seed ^ 0xB100D)
@@ -49,6 +53,21 @@ class FloorBlood:
         result = bag.pop()
         self.last[kind] = result
         return result
+
+    def exclude_bloodless_enemies(self, floor):
+        excluded = {
+            enemy.name for enemy in floor.enemies
+            if enemy.type in BLOODLESS_ENEMY_TYPES
+        } - self.excluded_owners
+        if not excluded:
+            return
+        self.decals[:] = [decal for decal in self.decals if decal.owner not in excluded]
+        self.sprays[:] = [spray for spray in self.sprays if spray.owner not in excluded]
+        self.corpses = {
+            token for token in self.corpses
+            if not (isinstance(token, tuple) and token and token[0] in excluded)
+        }
+        self.excluded_owners.update(excluded)
 
     def snapshot(self):
         return {
@@ -73,6 +92,7 @@ class FloorBlood:
         result.bags = {kind: list(bag) for kind, bag in snapshot["bags"].items()}
         result.last = dict(snapshot["last"])
         result.rng.setstate(snapshot["random_state"])
+        result.exclude_bloodless_enemies(floor)
         return result
 
 
@@ -102,4 +122,5 @@ def floor_blood(game_state):
         floors[index] = FloorBlood.from_snapshot(floors[index], game_state.floor)
     if index not in floors or floors[index].identity != id(game_state.floor):
         floors[index] = FloorBlood(game_state.floor.visual_seed, id(game_state.floor))
+    floors[index].exclude_bloodless_enemies(game_state.floor)
     return floors[index]

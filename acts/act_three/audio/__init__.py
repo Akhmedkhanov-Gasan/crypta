@@ -8,6 +8,7 @@ from acts.act_three.audio.enemies.brute import BruteSoundBank
 from acts.act_three.audio.enemies.archer import ArcherSoundBank
 from acts.act_three.audio.enemies.priest import PriestSoundBank
 from acts.act_three.audio.enemies.priest_ghost import PriestGhostSoundBank
+from acts.act_three.audio.enemies.sentinel import SentinelSoundBank
 from acts.act_three.audio.player.melee import MeleeAttackSoundBank
 from acts.act_three.audio.player.warlock import WarlockSoundBank
 from game.events import GameEvent
@@ -26,6 +27,7 @@ class ActThreeSoundBank:
         archer: ArcherSoundBank,
         priest: PriestSoundBank,
         priest_ghost: PriestGhostSoundBank,
+        sentinel: SentinelSoundBank,
     ):
         self.assassin = assassin
         self.footsteps = footsteps
@@ -37,7 +39,8 @@ class ActThreeSoundBank:
         self.archer = archer
         self.priest = priest
         self.priest_ghost = priest_ghost
-        self.enemy_banks = (goblin, brute, archer, priest, priest_ghost)
+        self.sentinel = sentinel
+        self.enemy_banks = (goblin, brute, archer, priest, priest_ghost, sentinel)
         self.master_volume = 1.0
 
     @classmethod
@@ -53,6 +56,7 @@ class ActThreeSoundBank:
             archer=ArcherSoundBank.load(),
             priest=PriestSoundBank.load(),
             priest_ghost=PriestGhostSoundBank.load(),
+            sentinel=SentinelSoundBank.load(),
         )
 
     def set_master_volume(self, volume: float) -> None:

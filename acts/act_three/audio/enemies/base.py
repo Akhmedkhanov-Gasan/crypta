@@ -41,6 +41,7 @@ class EnemySoundBank:
     sound_directories = {}
     profiles = {}
     attack_delay_ms = 0
+    attack_kinds = ("attack",)
     distance_rolloff = 0.13
     voice_groups = {}
     max_voices = 2
@@ -253,11 +254,14 @@ class EnemySoundBank:
             elif event.type is GameEventType.PREPARE_ATTACK:
                 kind = "prepare"
             elif event.type is GameEventType.ATTACK:
-                kind = "attack"
+                kind = self.extra_sound_kind(event) or "attack"
             elif event.type is GameEventType.MOVE:
                 kind = self.movement_sound_kind(event)
-            elif event.type is GameEventType.HIT and (event.amount or 0) > 0 and not event.data.get("blocked", False):
-                kind, name = "hurt", event.target
+            elif event.type is GameEventType.HIT:
+                name = event.target
+                kind = self.extra_sound_kind(event)
+                if kind is None and (event.amount or 0) > 0 and not event.data.get("blocked", False):
+                    kind = "hurt"
             else:
                 kind = self.extra_sound_kind(event)
             enemy = enemies.get(name)
@@ -282,8 +286,10 @@ class EnemySoundBank:
                 "jump": enemy.movement_animation_started_at,
                 "heal": enemy.attack_animation_started_at,
                 "rebirth": enemy.summon_spawn_animation_started_at,
+                "block": enemy.hit_animation_started_at,
             }.get(kind, now)
-            if kind == "attack":
+            if kind in self.attack_kinds:
+                due_at = enemy.attack_animation_started_at
                 due_at = max(now, due_at) + self.attack_delay_ms
             if due_at > now:
                 self._pending.append((due_at, kind, enemy))

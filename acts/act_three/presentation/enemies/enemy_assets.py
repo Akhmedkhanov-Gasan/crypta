@@ -274,6 +274,9 @@ def load_enemy_animation_assets(
     enemies_directory = (
         act_directory / "enemies"
     )
+    from acts.act_three.presentation.enemies.penitent_blade import load_assets
+
+    load_assets(assets, act_directory, tile_size)
 
     _load_archer_assets(
         assets,

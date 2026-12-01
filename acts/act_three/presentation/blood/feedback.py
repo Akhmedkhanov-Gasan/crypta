@@ -1,12 +1,12 @@
 import math
 
 from acts.act_three.presentation.blood.art import FLOOR_VARIANTS, POOL_VARIANTS, SPRAY_VARIANTS
-from acts.act_three.presentation.blood.state import BloodDecal, BloodSpray, floor_blood
+from acts.act_three.presentation.blood.state import BLOODLESS_ENEMY_TYPES, BloodDecal, BloodSpray, floor_blood
 from game.events import GameEventType
 
 
-def _corporeal(enemy):
-    return enemy.type != "priest_ghost"
+def _can_bleed(enemy):
+    return enemy.type not in BLOODLESS_ENEMY_TYPES
 
 
 def _direction(origin, target, rng):
@@ -55,7 +55,7 @@ def record_blood_feedback(game_state, started_at):
                 cell = event.destination or player_cell
                 width, height = 1, 1
                 due_at = max(started_at, game_state.player.hit_animation_started_at)
-            elif enemy is not None and _corporeal(enemy):
+            elif enemy is not None and _can_bleed(enemy):
                 width, height = enemy.footprint_width, enemy.footprint_height
                 cell = (enemy.column, enemy.row) if max(width, height) > 1 else event.destination or (enemy.column, enemy.row)
                 hit_at = enemy.aftershock_hit_started_at if event.data.get("kind") == "aftershock" else enemy.hit_animation_started_at
@@ -78,11 +78,11 @@ def record_blood_feedback(game_state, started_at):
                      height - 0.24 + direction[1] * 0.05 + visuals.rng.uniform(-0.06, 0.06)),
                     visuals.variant("stain", FLOOR_VARIANTS),
                     (round(-math.degrees(math.atan2(direction[1], direction[0])) / 15) + visuals.rng.randrange(-2, 3)) % 24,
-                    scale, due_at + 170,
+                    scale, due_at + 170, event.target,
                 ))
         elif event.type is GameEventType.DEATH:
             enemy = enemies.get(event.actor)
-            if enemy is not None and _corporeal(enemy):
+            if enemy is not None and _can_bleed(enemy):
                 death_at = max(started_at, enemy.death_animation_started_at)
                 token = (enemy.name, enemy.death_animation_started_at, enemy.column, enemy.row)
                 _pool(visuals, enemy.name, token, (enemy.column, enemy.row),
