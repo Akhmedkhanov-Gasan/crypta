@@ -1,12 +1,15 @@
 from collections.abc import Iterable
 
-from acts.act_three.audio.assassin import AssassinSoundBank
-from acts.act_three.audio.footsteps import FootstepSoundBank
+from acts.act_three.audio.player.assassin import AssassinSoundBank
+from acts.act_three.audio.player.footsteps import FootstepSoundBank
 from acts.act_three.audio.environment import EnvironmentSoundBank
-from acts.act_three.audio.goblin import GoblinSoundBank
-from acts.act_three.audio.brute import BruteSoundBank
-from acts.act_three.audio.melee import MeleeAttackSoundBank
-from acts.act_three.audio.warlock import WarlockSoundBank
+from acts.act_three.audio.enemies.goblin import GoblinSoundBank
+from acts.act_three.audio.enemies.brute import BruteSoundBank
+from acts.act_three.audio.enemies.archer import ArcherSoundBank
+from acts.act_three.audio.enemies.priest import PriestSoundBank
+from acts.act_three.audio.enemies.priest_ghost import PriestGhostSoundBank
+from acts.act_three.audio.player.melee import MeleeAttackSoundBank
+from acts.act_three.audio.player.warlock import WarlockSoundBank
 from game.events import GameEvent
 
 
@@ -20,6 +23,9 @@ class ActThreeSoundBank:
         environment: EnvironmentSoundBank,
         goblin: GoblinSoundBank,
         brute: BruteSoundBank,
+        archer: ArcherSoundBank,
+        priest: PriestSoundBank,
+        priest_ghost: PriestGhostSoundBank,
     ):
         self.assassin = assassin
         self.footsteps = footsteps
@@ -28,6 +34,10 @@ class ActThreeSoundBank:
         self.environment = environment
         self.goblin = goblin
         self.brute = brute
+        self.archer = archer
+        self.priest = priest
+        self.priest_ghost = priest_ghost
+        self.enemy_banks = (goblin, brute, archer, priest, priest_ghost)
         self.master_volume = 1.0
 
     @classmethod
@@ -40,6 +50,9 @@ class ActThreeSoundBank:
             environment=EnvironmentSoundBank.load(),
             goblin=GoblinSoundBank.load(),
             brute=BruteSoundBank.load(),
+            archer=ArcherSoundBank.load(),
+            priest=PriestSoundBank.load(),
+            priest_ghost=PriestGhostSoundBank.load(),
         )
 
     def set_master_volume(self, volume: float) -> None:
@@ -49,8 +62,12 @@ class ActThreeSoundBank:
         self.warlock.set_master_volume(volume)
         self.melee.set_master_volume(volume)
         self.environment.set_master_volume(volume)
-        self.goblin.set_master_volume(volume)
-        self.brute.set_master_volume(volume)
+        for bank in self.enemy_banks:
+            bank.set_master_volume(volume)
+
+    def stop_enemies(self):
+        for bank in self.enemy_banks:
+            bank.stop()
 
     def play_events(
         self,
@@ -64,8 +81,8 @@ class ActThreeSoundBank:
         self.warlock.play_events(events, player)
         self.melee.play_events(events, player)
         self.environment.play_events(events)
-        self.goblin.play_events(events, player, floor)
-        self.brute.play_events(events, player, floor)
+        for bank in self.enemy_banks:
+            bank.play_events(events, player, floor)
 
     def update(
         self,
@@ -73,8 +90,8 @@ class ActThreeSoundBank:
         current_time: int,
         floor=None,
     ) -> None:
-        self.goblin.update(player, floor, current_time)
-        self.brute.update(player, floor, current_time)
+        for bank in self.enemy_banks:
+            bank.update(player, floor, current_time)
         self.footsteps.update(player, current_time)
         self.melee.update(player, current_time)
         self.assassin.update_invisibility(player)

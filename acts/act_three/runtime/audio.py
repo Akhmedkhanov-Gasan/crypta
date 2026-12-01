@@ -1,8 +1,8 @@
 import pygame
 
-from acts.act_three.audio.ambience import DungeonAmbience
-from acts.act_three.audio.playlist import ExplorationPlaylist
-from acts.act_three.audio.torch import TorchAmbience
+from acts.act_three.audio.environment.dungeon import DungeonAmbience
+from acts.act_three.audio.music.playlist import ExplorationPlaylist
+from acts.act_three.audio.environment.torch import TorchAmbience
 from game.combat_log import add_log_message
 
 
@@ -15,16 +15,12 @@ class ActThreeAudioRuntime:
         self._last_update = None
         self._paused = False
         self._player = None
-        self._goblin = None
-        self._brute = None
+        self._enemy_banks = ()
 
     def reset(self):
-        if self._goblin is not None:
-            self._goblin.pause(False)
-            self._goblin.stop()
-        if self._brute is not None:
-            self._brute.pause(False)
-            self._brute.stop()
+        for bank in self._enemy_banks:
+            bank.pause(False)
+            bank.stop()
         if self._playlist is not None:
             self._playlist.stop()
         if self._ambience is not None:
@@ -39,10 +35,8 @@ class ActThreeAudioRuntime:
 
     def set_paused(self, paused, current_time):
         if self._paused != paused:
-            if self._goblin is not None:
-                self._goblin.pause(paused)
-            if self._brute is not None:
-                self._brute.pause(paused)
+            for bank in self._enemy_banks:
+                bank.pause(paused)
             if self._playlist is not None:
                 self._playlist.pause(paused)
             if self._ambience is not None:
@@ -66,8 +60,7 @@ class ActThreeAudioRuntime:
                 self.reset()
             return act_one_music_attempted
 
-        self._goblin = sounds.goblin
-        self._brute = sounds.brute
+        self._enemy_banks = sounds.enemy_banks
         if game_state.player.health <= 0:
             if self._playlist is not None:
                 self._playlist.pause(True)
@@ -79,8 +72,7 @@ class ActThreeAudioRuntime:
 
         if self._player is not None and self._player is not game_state.player:
             self.reset()
-        self._goblin = sounds.goblin
-        self._brute = sounds.brute
+        self._enemy_banks = sounds.enemy_banks
         if not self.music_attempted:
             self.music_attempted = True
             self._player = game_state.player
