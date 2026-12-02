@@ -22,9 +22,12 @@ def record_consumable_feedback(game_state, started_at):
             cells = event.positions
         elif event.type is GameEventType.ENVIRONMENT and kind == "spring_trap_trigger":
             kind = "spring_trap_closed"
+        elif event.type is GameEventType.ENVIRONMENT and kind == "impulse_ignition":
+            kind = event.data["item"]
+            cells = event.positions
         elif event.type is GameEventType.ABILITY and kind == "consumable_used":
             kind = event.data["item"]
-            if kind == "spring_trap" or (kind in HEALING_ITEMS and kind != "ironblood_tonic"):
+            if kind in ("spring_trap", "scroll_of_arcane_impulse") or (kind in HEALING_ITEMS and kind != "ironblood_tonic"):
                 continue
             cells = consumable_area_cells(floor, kind, position)
             if kind == "ironblood_tonic":
@@ -38,5 +41,7 @@ def record_consumable_feedback(game_state, started_at):
             "cells": cells,
             "started_at": started_at,
             "floor": game_state.floor_index,
+            "spark_target": event.data.get("spark_target"),
+            "spark_ignites": event.data.get("spark_ignites", False),
         })
     state.consumable_feedback_events = tuple(game_state.events)

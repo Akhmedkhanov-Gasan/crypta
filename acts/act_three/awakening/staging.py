@@ -21,8 +21,8 @@ def read_awakening_markers(path, floor):
                 if name in markers:
                     raise ValueError(f"Duplicate awakening marker: {name}")
                 position = (
-                    int((float(child.get("x", "0")) + offset_x) // tile_width),
-                    int((float(child.get("y", "0")) + offset_y) // tile_height),
+                    int((float(child.get("x", "0")) + offset_x) // tile_width) + floor.tmx_origin[0],
+                    int((float(child.get("y", "0")) + offset_y) // tile_height) + floor.tmx_origin[1],
                 )
                 column, row = position
                 if not (0 <= row < len(floor.map) and 0 <= column < len(floor.map[row])):

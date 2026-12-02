@@ -5,6 +5,7 @@ from presentation.layout import ACT_THREE_TILE_SIZE
 from acts.act_three.presentation.items.telegraphs import draw_consumable_telegraph, telegraph_color
 from acts.act_three.presentation.items.throwables import THROWN_ITEMS, draw_throw_trajectory
 from acts.act_three.presentation.items.ground_fire import draw_ground_fire
+from acts.act_three.presentation.items.impulse import draw_impulse_targeting
 
 
 def draw_consumable_cells(context, game_state, assets, current_time):
@@ -33,6 +34,9 @@ def draw_consumable_cells(context, game_state, assets, current_time):
         return
     item_id = belt_item(player, state.consumable_aim_slot)
     valid = valid_consumable_target(game_state, item_id, target)
+    if item_id == "scroll_of_arcane_impulse":
+        draw_impulse_targeting(context, target, valid, current_time)
+        return
     cells = consumable_area_cells(context.floor, item_id, target) if valid else (target,)
     draw_consumable_telegraph(context, cells, target, item_id, valid, current_time)
     if valid and item_id in THROWN_ITEMS:

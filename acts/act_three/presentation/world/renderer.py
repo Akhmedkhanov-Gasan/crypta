@@ -1775,6 +1775,9 @@ def _draw_act_three_world(
         current_time,
     )
 
+    from acts.act_three.secrets.presentation import draw_secret_room_cover
+
+    draw_secret_room_cover(context)
     viewport = pygame.Rect(
         ACT_THREE_VIEW_X,
         ACT_THREE_VIEW_Y,

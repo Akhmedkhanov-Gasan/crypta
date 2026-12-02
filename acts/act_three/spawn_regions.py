@@ -21,6 +21,7 @@ def inside_region(position, region):
 
 def room_entrances(floor):
     connectors = {connector["position"] for connector in floor.get("connectors", [])}
+    connectors.update(wall["position"] for wall in floor.get("secret_walls", []))
     return connectors | {position for edge in floor.get("room_connections", []) for position in edge}
 
 

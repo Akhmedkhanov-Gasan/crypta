@@ -382,6 +382,24 @@ def load_tmx_floor(path):
         {"position": position, "contains": props.get("contains", "gold")}
         for position, props in by_name.get("chest", [])
     ]
+    if by_name.get("secret_slate_chest"):
+        import random
+
+        from acts.act_three.chest_generation import CHEST_LOOT
+
+        chests.extend(
+            {
+                "position": position,
+                "contains": random.choices(
+                    [item for item, _ in CHEST_LOOT],
+                    weights=[weight for _, weight in CHEST_LOOT],
+                    k=1,
+                )[0],
+                "requires_key": False,
+                "appearance": "secret_slate",
+            }
+            for position, _ in by_name["secret_slate_chest"]
+        )
     torch_markers = (
             by_name.get("torch", [])
             + by_name.get("torches_v1", [])
@@ -489,6 +507,13 @@ def load_tmx_floor(path):
         "player_start": player_start,
         "enemies": enemies,
         "chests": chests,
+        "secret_room_markers": [
+            position for name in ("secet_room", "secret_room")
+            for position, _ in by_name.get(name, [])
+        ] + [
+            item["position"] for item in connectors
+            if item["name"] in ("secet_room", "secret_room")
+        ],
         "breakable_crates": breakable_crates,
         "potions": potions,
         "torches": torches,

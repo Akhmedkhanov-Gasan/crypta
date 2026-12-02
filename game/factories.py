@@ -354,6 +354,8 @@ def create_floor_state(
         rune_room=rune_room,
         torches=floor.get("torches", []),
         tile_layers=floor.get("tile_layers", {}),
+        tmx_origin=floor.get("tmx_origin", (0, 0)),
+        secret_walls=floor.get("secret_walls", []),
         barriers=floor.get("barriers", set()),
         connectors=floor.get("connectors", []),
         visual_seed=floor.get("visual_seed", 0),

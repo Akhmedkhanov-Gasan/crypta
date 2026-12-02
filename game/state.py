@@ -368,6 +368,8 @@ class FloorState(AttributeMapping):
     tile_layers: dict[str, list[list[int]]] = field(
         default_factory=dict
     )
+    tmx_origin: tuple[int, int] = (0, 0)
+    secret_walls: list[dict[str, Any]] = field(default_factory=list)
     barriers: set[
         tuple[tuple[int, int], tuple[int, int]]
     ] = field(default_factory=set)

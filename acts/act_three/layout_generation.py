@@ -243,7 +243,13 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             ordered_placements = [entry_placement] + [placement for placement in placements if placement is not entry_placement]
             floor = _compose(ordered_placements, connections)
             _seal_boundaries(floor, placements, connections)
-            return floor if _valid_floor(floor) else None
+            if not _valid_floor(floor):
+                return None
+            if config.get("random_secret_room"):
+                from acts.act_three.secrets.placement import attach_random_secret_room
+
+                return attach_random_secret_room(floor, ordered_placements, connections)
+            return floor
 
         if _paired_openings(frontier):
             for state in resolve_pairs(placements, frontier, connections):

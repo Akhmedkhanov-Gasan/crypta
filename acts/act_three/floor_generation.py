@@ -65,6 +65,9 @@ def build_act_three_floor(
             "Act Three floor requires a TMX source"
         )
 
+    from acts.act_three.secrets.generation import attach_secret_rooms
+
+    floor = attach_secret_rooms(floor)
     attach_act_three_passages(
         floor,
         floor_index,

@@ -117,7 +117,10 @@ def load_act_three_consumable_assets():
             name: resources.load_image(_EFFECT_ROOT / "spring_trap" / f"{name}.png").convert_alpha()
             for name in ("open", "closed")
         },
-        "act_three_chest_frames": load_chest_frames(),
+        "act_three_chest_frames": {
+            appearance: load_chest_frames(appearance)
+            for appearance in ("standard", "secret_slate")
+        },
         "act_three_special_item_sprites": special_icons,
         "act_three_consumable_belt_sprites": belt_sprites,
         "act_three_consumable_ground_sprites": ground_sprites,

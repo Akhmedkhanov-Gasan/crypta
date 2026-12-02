@@ -2,6 +2,8 @@ from weakref import WeakKeyDictionary
 
 import pygame
 
+from acts.act_three.secrets.visibility import hidden_room_bounds
+
 
 _TERRAINS = WeakKeyDictionary()
 _ACTIVE_TERRAIN = None
@@ -24,14 +26,17 @@ class MapTerrain:
             return
         self.updated_at = current_time
         rows = tuple(floor.map)
+        known = set(floor.explored_cells)
+        for left, top, right, bottom in hidden_room_bounds(floor):
+            known.difference_update((x, y) for y in range(top, bottom) for x in range(left, right))
         changed = self.rows != rows or self.barriers != floor.barriers
-        explored_changed = self.known != floor.explored_cells
+        explored_changed = self.known != known
         if changed or explored_changed:
-            added = floor.explored_cells - self.known
+            added = known - self.known
             if self.rows is not None:
                 self.reveals.update((cell, current_time) for cell in added)
-            removed = self.known - floor.explored_cells
-            self.known = set(floor.explored_cells)
+            removed = self.known - known
+            self.known = known
             if changed:
                 self.walkable = {
                     (x, y) for x, y in self.known

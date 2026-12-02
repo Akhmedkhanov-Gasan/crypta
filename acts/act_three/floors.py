@@ -10,6 +10,7 @@ ACT_THREE_FLOORS = (
     {
         "act": 3,
         "act_floor": 2,
+        "random_secret_room": True,
         "allow_dead_ends": False,
         "random_trader": True,
         "map_path": "assets/maps/act_3/rooms/room_entry/room_entry_01.tmx",
@@ -28,6 +29,7 @@ ACT_THREE_FLOORS = (
     {
         "act": 3,
         "act_floor": 3,
+        "random_secret_room": True,
         "allow_dead_ends": False,
         "random_rune_master": True,
         "random_bloody_altar": True,

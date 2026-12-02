@@ -26,7 +26,6 @@ from application.directional_input import WAIT_KEYS
 from logic import get_enemy_occupied_positions
 from systems.grid_geometry import can_reach_adjacent_cell
 from systems.player_actions import (
-    break_secret_passage,
     open_chest,
     try_move_player,
     try_use_potion,
@@ -275,9 +274,9 @@ def resolve_act_three_player_action(
     elif crate is not None:
         acted = attack_breakable_environment_object(game_state, crate, started_at)
     elif secret_wall:
-        acted = break_secret_passage(game_state, target[0], target[1])
-        if acted:
-            player.attack_animation_started_at = started_at
+        from acts.act_three.secrets.runtime import attack_secret_wall
+
+        acted = attack_secret_wall(game_state, target, started_at)
     else:
         acted = try_move_player(
             game_state,

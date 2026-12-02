@@ -786,7 +786,7 @@ def advance_fire_zones(game_state: GameState, tick_damage: int = FIRE_BOMB_TICK_
         apply_fire_zone_tick(
             game_state,
             zone,
-            tick_damage,
+            getattr(zone, "tick_damage", tick_damage),
         )
         zone.ticks_remaining -= 1
         if zone.ticks_remaining > 0:

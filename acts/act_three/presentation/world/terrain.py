@@ -16,6 +16,28 @@ def draw_world_terrain(context, game_state, current_time, *, hide_player=False):
     if not floor.tile_layers or not tile_assets.get("tmx_tiles"):
         return
 
+    if any(wall["started_at"] >= 0 for wall in floor.secret_walls):
+        draw_tile_layers(
+            context.view_surface,
+            floor,
+            tile_assets,
+            layer_names_by_prefix(
+                floor,
+                "secret_room_Ground",
+                "secret_room_GroundDetails",
+                "secret_room_WallsBack",
+                "secret_room_DecorBack",
+                "secret_room_WallsFront",
+                "secret_walls_front",
+            ),
+            context.first_column,
+            context.first_row,
+            context.last_column,
+            context.last_row,
+            context.camera_x,
+            context.camera_y,
+            current_time,
+        )
     draw_tile_layers(
         context.view_surface,
         floor,
@@ -53,7 +75,7 @@ def draw_world_terrain(context, game_state, current_time, *, hide_player=False):
         context.view_surface,
         floor,
         tile_assets,
-        layer_names_by_prefix(floor, "WallsBack", "DecorBack"),
+        layer_names_by_prefix(floor, "WallsBack"),
         context.first_column,
         context.first_row,
         context.last_column,
@@ -61,6 +83,27 @@ def draw_world_terrain(context, game_state, current_time, *, hide_player=False):
         context.camera_x,
         context.camera_y,
     )
+    from acts.act_three.secrets.presentation import draw_secret_walls
+
+    draw_secret_walls(context, current_time)
+    draw_tile_layers(
+        context.view_surface,
+        floor,
+        tile_assets,
+        layer_names_by_prefix(floor, "DecorBack"),
+        context.first_column,
+        context.first_row,
+        context.last_column,
+        context.last_row,
+        context.camera_x,
+        context.camera_y,
+    )
+    from acts.act_three.secrets.decor import draw_breaking_decor
+
+    draw_breaking_decor(context, current_time)
+    from acts.act_three.secrets.ambient import draw_wall_dust
+
+    draw_wall_dust(context, current_time)
     draw_environment_grading(
         context.view_surface,
         floor,

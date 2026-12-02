@@ -213,7 +213,7 @@ def _line_of_sight(
             (x0, y0) != origin
             and (
                 (
-                    dungeon_map[y0][x0] == "#"
+                    dungeon_map[y0][x0] in ("#", "S")
                     and (x0, y0) not in transparent_cells
                 )
                 or (x0, y0) in blockers
@@ -320,6 +320,9 @@ def _get_act_three_visibility(floor):
     if shield_trial is not None and shield_trial["phase"] in ("closed", "opening"):
         left, top, right, bottom = shield_trial["bounds"]
         visible.difference_update((x, y) for y in range(top, bottom + 1) for x in range(left, right))
+    from acts.act_three.secrets.visibility import hide_unopened_rooms
+
+    hide_unopened_rooms(floor, visible)
     floor.explored_cells.update(visible)
     floor.visible_cells = visible
     return visible

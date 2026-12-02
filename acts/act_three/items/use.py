@@ -1,6 +1,7 @@
 import pygame
 
 from acts.act_three.combat.stun import apply_act_three_enemy_stun
+from acts.act_three.items.impulse import ignite_impulse_target, valid_impulse_target
 from acts.act_three.trader_catalog import (
     ARCANE_IMPULSE_DAMAGE,
     BLAST_CHARGE_DAMAGE,
@@ -18,6 +19,7 @@ from acts.act_two.consumables import (
     FIRE_BOMB,
     POTION,
     SCROLLS,
+    SCROLL_OF_ARCANE_IMPULSE,
     TARGETED_SCROLLS,
     enemy_at_scroll_target,
     fire_bomb_zone_cells,
@@ -106,6 +108,8 @@ def _occupied(floor, target, except_enemy=None):
 def valid_consumable_target(game_state, item_id, target):
     if item_id not in TARGETED_ITEMS:
         return False
+    if item_id == SCROLL_OF_ARCANE_IMPULSE:
+        return valid_impulse_target(game_state, target)
     if item_id in TARGETED_SCROLLS:
         return enemy_at_scroll_target(game_state, target) is not None
     if not is_valid_fire_bomb_target(game_state, target):
@@ -243,6 +247,8 @@ def use_belt_item(game_state, slot, target, current_time):
             impulse_damage=ARCANE_IMPULSE_DAMAGE if player.act_three.inventory_unlocked else 5,
         )
         if used:
+            if item_id == SCROLL_OF_ARCANE_IMPULSE:
+                ignite_impulse_target(game_state, target, current_time)
             if item_id == "scroll_of_binding":
                 enemy = enemy_at_scroll_target(game_state, target)
                 enemy.heal_target = None

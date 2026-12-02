@@ -51,7 +51,7 @@ def populate_act_three_chests(floor, act_floor):
     random.shuffle(regions)
     limit = 4 if act_floor == 2 else 5
     for region in regions * 2:
-        if len(floor["chests"]) >= limit or not carriers:
+        if sum(chest.get("appearance") != "secret_slate" for chest in floor["chests"]) >= limit or not carriers:
             break
         if sum(inside_region(chest["position"], region) for chest in floor["chests"]) >= 2:
             continue

@@ -14,10 +14,22 @@ REGENERATION_HEALING = 3
 REGENERATION_TICKS = 3
 IRONBLOOD_HEALING = 5
 ARCANE_IMPULSE_DAMAGE = 8
+ARCANE_IMPULSE_FIRE_DAMAGE = 2
+ARCANE_IMPULSE_FIRE_TURNS = 3
+ARCANE_IMPULSE_SPARK_CHANCE = 0.50
 FIRE_BOMB_IMPACT = 5
 FIRE_BOMB_TICK = 3
 SPRING_TRAP_DAMAGE = 8
 BLAST_CHARGE_DAMAGE = 6
+
+
+def _impulse_description(damage):
+    return (
+        f"Fiery arrow: {damage} magic damage. Burns its tile for "
+        f"{ARCANE_IMPULSE_FIRE_TURNS} turns ({ARCANE_IMPULSE_FIRE_DAMAGE} fire/turn). "
+        f"Spark: {ARCANE_IMPULSE_SPARK_CHANCE:.0%} chance to ignite one adjacent tile. Fire harms you."
+    )
+
 
 TRADER_ITEMS = {
     "potion": TraderItem("Potion", 5, f"Restores {POTION_HEALING} HP."),
@@ -30,7 +42,7 @@ TRADER_ITEMS = {
         "Ironblood Tonic", 8, f"Restores {IRONBLOOD_HEALING} HP and halves the next hit this turn.",
     ),
     "scroll_of_arcane_impulse": TraderItem(
-        "Scroll of Arcane Impulse", 7, f"Deals {ARCANE_IMPULSE_DAMAGE} magic damage to a visible enemy.",
+        "Scroll of Arcane Impulse", 7, _impulse_description(ARCANE_IMPULSE_DAMAGE),
     ),
     "scroll_of_binding": TraderItem("Scroll of Binding", 8, "Binds one visible enemy for 5 turns."),
     "scroll_of_stoneflesh": TraderItem(
@@ -83,6 +95,9 @@ def trader_stock(player, tab):
 
 
 def trader_item(player, item_id):
+    if item_id == "scroll_of_arcane_impulse" and not player.act_three.inventory_unlocked:
+        item = TRADER_ITEMS[item_id]
+        return TraderItem(item.name, item.price, _impulse_description(5))
     if player.act_three.inventory_unlocked:
         return TRADER_ITEMS[item_id]
     from acts.act_two.trader_catalog import TRADER_ITEMS as BASIC_ITEMS

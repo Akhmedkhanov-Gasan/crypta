@@ -3,6 +3,8 @@ import math
 import pygame
 
 from presentation.layout import ACT_THREE_TILE_SIZE
+from acts.act_three.items.impulse import IMPULSE_EFFECT_MS
+from acts.act_three.presentation.items.impulse import draw_impulse_effect
 from acts.act_three.presentation.items.throwables import (
     THROWN_EFFECT_ITEMS, THROW_FLIGHT_MS, draw_thrown_item,
 )
@@ -15,7 +17,7 @@ _DURATIONS = {
     "blast_charge": 560,
     "flash_bomb": 520,
     "spring_trap_closed": 900,
-    "scroll_of_arcane_impulse": 650,
+    "scroll_of_arcane_impulse": IMPULSE_EFFECT_MS,
     "scroll_of_binding": 650,
     "ironblood_absorb": 650,
     "stoneflesh_absorb": 700,
@@ -98,21 +100,6 @@ def _flash(context, effect, progress):
         context.view_surface.blit(layer, _cell_position(context, cell), source)
 
 
-def _arcane_impulse(context, effect, progress):
-    start = _cell_position(context, effect["origin"])
-    end = _cell_position(context, effect["position"])
-    travel = min(1, progress / 0.45)
-    center = (round(start[0] + (end[0] - start[0]) * travel + 32),
-              round(start[1] + (end[1] - start[1]) * travel + 32))
-    layer = pygame.Surface((80, 80), pygame.SRCALPHA)
-    alpha = round(230 * (1 - max(0, progress - 0.45) / 0.55))
-    radius = round(5 + max(0, progress - 0.45) * 42)
-    pygame.draw.circle(layer, (124, 111, 218, alpha // 3), (40, 40), radius + 7)
-    pygame.draw.circle(layer, (195, 184, 245, alpha), (40, 40), radius, 2)
-    pygame.draw.circle(layer, (239, 227, 255, alpha), (40, 40), max(2, round(5 * (1 - progress))))
-    context.view_surface.blit(layer, (center[0] - 40, center[1] - 40))
-
-
 def draw_consumable_effects(context, game_state, assets, current_time, player_position, player_bounds):
     effects = game_state.act_three.consumable_effects
     effects[:] = [
@@ -147,7 +134,7 @@ def draw_consumable_effects(context, game_state, assets, current_time, player_po
         elif kind == "flash_bomb":
             _flash(context, effect, progress)
         elif kind == "scroll_of_arcane_impulse":
-            _arcane_impulse(context, effect, progress)
+            draw_impulse_effect(context, effect, assets, elapsed, current_time)
         elif kind in _HEALING_COLORS:
             _healing(context.view_surface, player_position, _HEALING_COLORS[kind], progress)
         elif kind in ("ironblood_guard", "ironblood_absorb"):

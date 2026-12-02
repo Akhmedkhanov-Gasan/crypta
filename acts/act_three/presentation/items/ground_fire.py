@@ -40,13 +40,15 @@ def draw_ground_fire(context, assets, current_time):
     variants = assets["act_three_ground_fire_variants"]
     flame_variants = assets["act_three_flame_tongue_variants"]
     drawn = set()
-    for zone in context.floor.fire_zones:
-        elapsed = current_time - zone.created_at - THROW_FLIGHT_MS
-        if elapsed < 0:
-            continue
+    for zone in sorted(context.floor.fire_zones, key=lambda value: getattr(value, "visual_scale", 1.0), reverse=True):
+        ignition_delays = getattr(zone, "ignition_delays", {})
+        scale = getattr(zone, "visual_scale", 1.0)
         for column, row in zone.cells:
             cell = column, row
             if cell not in context.floor.visible_cells or cell in drawn:
+                continue
+            elapsed = current_time - zone.created_at - ignition_delays.get(cell, THROW_FLIGHT_MS)
+            if elapsed < 0:
                 continue
             seed = (
                 column * 73856093 ^ row * 19349663 ^ context.floor.visual_seed
@@ -59,11 +61,15 @@ def draw_ground_fire(context, assets, current_time):
                 column * ACT_THREE_TILE_SIZE - context.camera_x + seed % 5 - 2,
                 row * ACT_THREE_TILE_SIZE - context.camera_y + (seed >> 8) % 3 - 1,
             )
-            context.view_surface.blit(frames[phase % len(frames)], position, special_flags=pygame.BLEND_PREMULTIPLIED)
             flames = flame_variants[(seed >> 11) % len(flame_variants)]
             flame_frame_ms = 44 + (seed >> 22) % 5 * 2
             flame_phase = elapsed // flame_frame_ms + (seed >> 5) % len(flames)
-            context.view_surface.blit(
-                flames[flame_phase % len(flames)], position, special_flags=pygame.BLEND_PREMULTIPLIED,
-            )
+            sprites = (frames[phase % len(frames)], flames[flame_phase % len(flames)])
+            if scale != 1:
+                size = max(1, round(ACT_THREE_TILE_SIZE * scale))
+                sprites = tuple(pygame.transform.smoothscale(sprite, (size, size)) for sprite in sprites)
+                position = (position[0] + round((ACT_THREE_TILE_SIZE - size) / 2),
+                            position[1] + round((ACT_THREE_TILE_SIZE - size) * 58 / 64))
+            for sprite in sprites:
+                context.view_surface.blit(sprite, position, special_flags=pygame.BLEND_PREMULTIPLIED)
             drawn.add(cell)

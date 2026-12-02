@@ -12,7 +12,7 @@ _PALETTES = {
     "blast_charge": (148, 107, 78),
     "spring_trap": (148, 125, 104),
     "scroll_of_binding": (140, 122, 157),
-    "scroll_of_arcane_impulse": (151, 112, 125),
+    "scroll_of_arcane_impulse": (179, 93, 51),
 }
 
 
@@ -50,6 +50,13 @@ def _sigil(layer, item_id, color, frame, size):
         for offset in (-6, 0, 6):
             pygame.draw.line(layer, ink, (mid + offset, mid - 8), (mid + offset + 2, mid - 3), 1)
             pygame.draw.line(layer, ink, (mid + offset, mid + 8), (mid + offset - 2, mid + 3), 1)
+    elif item_id == "scroll_of_arcane_impulse":
+        pygame.draw.line(layer, ink, (mid, mid + 10), (mid, mid - 8), 2)
+        pygame.draw.lines(layer, ink, False, ((mid - 5, mid - 3), (mid, mid - 10), (mid + 5, mid - 3)), 1)
+        for side in (-1, 1):
+            points = ((mid + side * 3, mid + 8), (mid + side * 7, mid + 2),
+                      (mid + side * 4, mid - 2), (mid + side * 6, mid - 6))
+            pygame.draw.lines(layer, ink, False, points, 1)
     elif item_id == "scroll_of_binding":
         for offset in (-6, 0, 6):
             pygame.draw.ellipse(layer, ink, (mid - 4 + offset, mid - 5 + offset, 8, 10), 1)
