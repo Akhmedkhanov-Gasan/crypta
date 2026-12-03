@@ -5,6 +5,7 @@ import pygame
 from acts.act_three.movement import ACT_THREE_MOVEMENT_PROFILE
 from acts.act_three.movement_timing import PLAYER_STEP_MS
 from acts.act_three.abilities.phantom_motion import update_phantom_travel
+from acts.act_three.input.consumables import update_consumable_aim
 from acts.act_two.turns import act_two_combat_is_active
 from application.auto_movement import AUTO_MOVE_INTERVAL_MS, create_auto_move_event
 from application.input_policy import (
@@ -97,6 +98,18 @@ def prepare_frame_input(
     continuous_movement_available = (
         continuous_movement_available and not ground_item_window.is_open
     )
+    if (
+        current_act == 3
+        and app_runtime.game_started
+        and not app_runtime.menu_open
+        and not dev_console.is_open
+        and not ground_item_window.is_open
+        and not gameplay_cutscene_active(game_state)
+        and game_state.floor_transition_started_at < 0
+        and game_state.player.health > 0
+        and not game_state.game_won
+    ):
+        update_consumable_aim(game_state, current_time)
 
     if game_state.rune_selection_open or game_state.bloody_altar_open:
         movement_state.cancel_auto_move()

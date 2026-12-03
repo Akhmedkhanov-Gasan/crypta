@@ -6,6 +6,8 @@ from acts.act_three.presentation.player_motion import (
     assassin_hurt_direction,
 )
 from acts.act_three.settings import (
+    PALADIN_SHIELD_BASH_CONTACT_MS,
+    PALADIN_SHIELD_BASH_DURATION_MS,
     PALADIN_SHIELD_CHARGE_IMPACT_MS,
     PALADIN_SHIELD_CHARGE_TRAVEL_MS,
     PALADIN_SHIELD_CHARGE_WINDUP_MS,
@@ -40,15 +42,35 @@ def shield_charge_sprite(
     player_state,
     floor,
     assets,
+    facing_direction,
 ):
-    direction = shield_charge_direction(
-        player_state.shield_charge_origin,
-        (
-            floor.player_column,
-            floor.player_row,
-        ),
-    )
+    direction = assassin_hurt_direction(facing_direction)
     elapsed = player_state.shield_charge_elapsed
+    if player_state.shield_charge_origin == (
+        floor.player_column,
+        floor.player_row,
+    ):
+        bash_elapsed = elapsed - (
+            PALADIN_SHIELD_CHARGE_WINDUP_MS
+            + PALADIN_SHIELD_CHARGE_TRAVEL_MS
+            - PALADIN_SHIELD_BASH_CONTACT_MS
+        )
+        progress = max(0.0, bash_elapsed / PALADIN_SHIELD_BASH_DURATION_MS)
+        frame = sum(
+            progress >= boundary
+            for boundary in (
+                0.13,
+                0.29,
+                0.44,
+                PALADIN_SHIELD_BASH_CONTACT_MS / PALADIN_SHIELD_BASH_DURATION_MS,
+                0.64,
+                0.77,
+                0.90,
+            )
+        )
+        return assets[
+            f"player_paladin_block_{direction}_{frame}"
+        ]
 
     if elapsed < PALADIN_SHIELD_CHARGE_WINDUP_MS:
         progress = max(
@@ -152,10 +174,13 @@ def draw_shield_charge_targeting(
         point(shoulder, half_width),
         point(size * 0.24, half_width),
     )
-    pygame.draw.polygon(layer, (17, 14, 18, 72), outline)
+    pygame.draw.polygon(layer, (17, 14, 18, 60), outline)
     pygame.draw.lines(
-        layer, (107, 44, 53, round(135 + pulse * 35)),
-        False, outline, 2,
+        layer, (43, 22, 33, 95), True, outline, 6,
+    )
+    pygame.draw.lines(
+        layer, (126, 54, 67, round(155 + pulse * 35)),
+        True, outline, 2,
     )
     pygame.draw.lines(
         layer, (187, 179, 183, round(165 + pulse * 35)),
@@ -167,17 +192,37 @@ def draw_shield_charge_targeting(
         ),
         2,
     )
-    for column, row in cells:
+    for index, (column, row) in enumerate(cells):
         center = (
             (column + 0.5) * size - camera_x,
             (row + 0.5) * size - camera_y,
         )
-        pygame.draw.line(
-            layer, (145, 117, 122, 115),
-            (round(center[0] - nx * 3), round(center[1] - ny * 3)),
-            (round(center[0] + nx * 3), round(center[1] + ny * 3)),
-            1,
+        intensity = round(
+            100 + 65 * (0.5 + 0.5 * math.sin(current_time * 0.005 - index * 0.8))
         )
+        for side in (-1, 1):
+            points = tuple(
+                (
+                    round(center[0] + dx * forward * size + nx * across * size * side),
+                    round(center[1] + dy * forward * size + ny * across * size * side),
+                )
+                for forward, across in (
+                    (-0.10, 0.12), (0.02, 0.08), (0.10, 0.12),
+                )
+            )
+            pygame.draw.lines(
+                layer, (172, 153, 163, intensity), False, points, 1,
+            )
+    pygame.draw.lines(
+        layer, (210, 199, 205, round(170 + pulse * 40)),
+        False,
+        (
+            point(length - size * 0.08, -size * 0.13),
+            point(length + size * 0.05),
+            point(length - size * 0.08, size * 0.13),
+        ),
+        2,
+    )
     surface.blit(layer, (0, 0))
 
 
@@ -188,6 +233,7 @@ def draw_shield_charge_effect(
     player_position,
     elapsed,
     size,
+    facing_direction=None,
 ):
     if start_position is None or elapsed < 0:
         return
@@ -205,11 +251,16 @@ def draw_shield_charge_effect(
         player_position[1] + size * 0.5,
     )
     length = math.hypot(end[0] - start[0], end[1] - start[1])
-    if length < 1:
-        return
-
-    dx = (end[0] - start[0]) / length
-    dy = (end[1] - start[1]) / length
+    stationary = length < 1
+    if stationary:
+        if facing_direction is None:
+            return
+        direction_length = max(1.0, math.hypot(*facing_direction))
+        dx = facing_direction[0] / direction_length
+        dy = facing_direction[1] / direction_length
+    else:
+        dx = (end[0] - start[0]) / length
+        dy = (end[1] - start[1]) / length
     nx, ny = -dy, dx
     layer = pygame.Surface(surface.get_size(), pygame.SRCALPHA)
 
@@ -254,6 +305,9 @@ def draw_shield_charge_effect(
         progress = travel_elapsed / PALADIN_SHIELD_CHARGE_TRAVEL_MS
         traveled = length * shield_charge_motion_progress(elapsed)
         shield_edge(current, 1.0, 190)
+        if stationary:
+            surface.blit(layer, (0, 0))
+            return
         for index in range(5):
             side = -1 if index % 2 else 1
             distance = min(traveled, size * (0.24 + index * 0.16))

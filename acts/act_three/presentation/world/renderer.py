@@ -49,6 +49,10 @@ from acts.act_three.presentation.world.context import (
 from acts.act_three.presentation.world.enemies import (
     draw_world_enemies,
 )
+from acts.act_three.presentation.enemies.combat_visibility import (
+    draw_enemy_health_overlays,
+    draw_enemy_silhouettes,
+)
 from acts.act_three.presentation.npcs import draw_world_npcs
 from acts.act_three.presentation.urn_effects import draw_urn_effect
 from acts.act_three.presentation.world.consumables import draw_consumable_cells
@@ -755,6 +759,7 @@ def _draw_act_three_world(
             player_position,
             shield_charge_elapsed,
             ACT_THREE_TILE_SIZE,
+            game_state.player.facing_direction,
         )
 
         for delay, alpha in (
@@ -764,7 +769,7 @@ def _draw_act_three_world(
             ghost_progress = shield_charge_motion_progress(
                 shield_charge_elapsed - delay
             )
-            if ghost_progress <= 0:
+            if ghost_progress <= 0 or shield_charge_start_position == leap_end_position:
                 continue
 
             ghost_position = (
@@ -1593,8 +1598,9 @@ def _draw_act_three_world(
     draw_trial_layer(context, "front")
     draw_piercing_layer(context, "front")
 
+    foreground_occlusion = None
     if floor.tile_layers and tile_assets.get("tmx_tiles"):
-        draw_fading_foreground_layers(
+        foreground_occlusion = draw_fading_foreground_layers(
             view_surface,
             floor,
             tile_assets,
@@ -1707,6 +1713,7 @@ def _draw_act_three_world(
     lantern_focus = camera_focus(floor, current_time)
     if lantern_focus is not None:
         visibility_position = _view_position(lantern_focus[0], lantern_focus[1], camera_x, camera_y)
+    draw_enemy_silhouettes(context, foreground_occlusion, current_time)
     draw_blood_sprays(context, game_state, current_time, hide_player=hide_player)
     draw_enemy_attack_directions(context, current_time)
     _draw_fog_of_war(
@@ -1776,6 +1783,7 @@ def _draw_act_three_world(
     from acts.act_three.secrets.presentation import draw_secret_room_cover
 
     draw_secret_room_cover(context)
+    draw_enemy_health_overlays(context)
     viewport = pygame.Rect(
         ACT_THREE_VIEW_X,
         ACT_THREE_VIEW_Y,

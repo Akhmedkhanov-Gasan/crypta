@@ -2,6 +2,7 @@ from collections.abc import Iterable
 
 from acts.act_three.audio.player.assassin import AssassinSoundBank
 from acts.act_three.audio.player.berserker import BerserkerSoundBank
+from acts.act_three.audio.player.paladin import PaladinSoundBank
 from acts.act_three.audio.player.footsteps import FootstepSoundBank
 from acts.act_three.audio.environment import EnvironmentSoundBank
 from acts.act_three.audio.enemies.goblin import GoblinSoundBank
@@ -30,6 +31,7 @@ class ActThreeSoundBank:
         priest_ghost: PriestGhostSoundBank,
         sentinel: SentinelSoundBank,
         berserker: BerserkerSoundBank,
+        paladin: PaladinSoundBank,
     ):
         self.assassin = assassin
         self.footsteps = footsteps
@@ -43,6 +45,7 @@ class ActThreeSoundBank:
         self.priest_ghost = priest_ghost
         self.sentinel = sentinel
         self.berserker = berserker
+        self.paladin = paladin
         self.enemy_banks = (goblin, brute, archer, priest, priest_ghost, sentinel)
         self.master_volume = 1.0
 
@@ -61,6 +64,7 @@ class ActThreeSoundBank:
             priest_ghost=PriestGhostSoundBank.load(),
             sentinel=SentinelSoundBank.load(),
             berserker=BerserkerSoundBank.load(),
+            paladin=PaladinSoundBank.load(),
         )
 
     def set_master_volume(self, volume: float) -> None:
@@ -71,6 +75,7 @@ class ActThreeSoundBank:
         self.melee.set_master_volume(volume)
         self.environment.set_master_volume(volume)
         self.berserker.set_master_volume(volume)
+        self.paladin.set_master_volume(volume)
         for bank in self.enemy_banks:
             bank.set_master_volume(volume)
 
@@ -90,6 +95,7 @@ class ActThreeSoundBank:
         self.warlock.play_events(events, player)
         self.melee.play_events(events, player)
         self.berserker.play_events(events, player, self.melee)
+        self.paladin.play_events(events, player, self.melee)
         self.environment.play_events(events)
         for bank in self.enemy_banks:
             bank.play_events(events, player, floor)
@@ -105,6 +111,7 @@ class ActThreeSoundBank:
         self.footsteps.update(player, current_time)
         self.melee.update(player, current_time)
         self.berserker.update(player, current_time, self.melee)
+        self.paladin.update(player, current_time, self.melee)
         self.assassin.update_invisibility(player)
         self.assassin.update_killing_spree_targeting(player)
         self.assassin.update_killing_spree(

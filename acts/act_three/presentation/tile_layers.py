@@ -307,7 +307,7 @@ def draw_fading_foreground_layers(
         player_position,
     ):
         surface.blit(foreground, (0, 0))
-        return
+        return foreground
 
     mask = _foreground_fade_mask(ACT_THREE_TILE_SIZE)
     player_center = (
@@ -325,3 +325,4 @@ def draw_fading_foreground_layers(
     )
 
     surface.blit(foreground, (0, 0))
+    return foreground

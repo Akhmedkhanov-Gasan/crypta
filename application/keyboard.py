@@ -13,6 +13,7 @@ from acts.act_three.input.character_panel import (
     can_open_character_panel,
     handle_character_panel_key,
 )
+from acts.act_three.input.consumables import handle_consumable_key
 from acts.act_three.input import (
     handle_act_three_flow_key,
     handle_act_three_key_event,
@@ -103,6 +104,10 @@ class GameplayKeyboardController:
             handle_curse_key(event, game_state)
             return game_state
         automatic_movement = getattr(event, "automatic_movement", False)
+        if current_act == 3 and handle_consumable_key(event, game_state):
+            self.movement_state.reset_held_movement()
+            self.movement_state.cancel_auto_move()
+            return game_state
         if (
             current_act == 3
             and not getattr(event, "open_pause_menu", False)
@@ -206,15 +211,6 @@ class GameplayKeyboardController:
         if current_act == 3 and game_state.player.act_three.item_drag is not None:
             if event.key == pygame.K_ESCAPE:
                 game_state.player.act_three.item_drag = None
-            return game_state
-
-        if (
-            current_act == 3
-            and game_state.player.act_three.consumable_aim_slot is not None
-            and getattr(event, "act_three_belt_slot", None) is None
-        ):
-            if event.key == pygame.K_ESCAPE:
-                game_state.player.act_three.consumable_aim_slot = None
             return game_state
 
         if handle_act_three_key_event(

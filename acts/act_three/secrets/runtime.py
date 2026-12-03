@@ -8,7 +8,13 @@ def attack_secret_wall(game_state, target, started_at):
         if wall["position"] == target:
             wall["started_at"] = started_at
             column, row = target
-            for name, _ in wall.get("decor", []):
+            wall["decor"] = [
+                (name, layer[row][column])
+                for name, layer in game_state.floor.tile_layers.items()
+                if (name == "DecorBack" or name.startswith("DecorBack_"))
+                and layer[row][column]
+            ]
+            for name, _ in wall["decor"]:
                 game_state.floor.tile_layers[name][row][column] = 0
             for column, row in wall.get("passage_cells", []):
                 line = game_state.floor.map[row]

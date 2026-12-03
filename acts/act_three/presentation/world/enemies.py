@@ -29,9 +29,10 @@ from acts.act_three.presentation.animation import _stable_text_seed
 from acts.act_three.presentation.combat_effects import (
     _draw_enemy_hit_feedback,
     _enemy_hit_feedback_active,
+    _enemy_hit_offset,
 )
 from acts.act_three.presentation.lighting import draw_actor_shadow
-from acts.act_three.presentation.primitives import _draw_health_bar
+from acts.act_three.presentation.enemies.combat_visibility import register_enemy_overlay
 from acts.act_three.presentation.status_effects import (
     _draw_healing_aura,
     _draw_warlock_curse_aura,
@@ -42,7 +43,7 @@ from acts.act_three.presentation.enemies.sentinel import (
 )
 from game.state import EnemyBehaviorState
 from presentation.layout import ACT_THREE_TILE_SIZE
-from settings import DANGER_BORDER_COLOR, HEALTH_BAR_COLOR
+from settings import DANGER_BORDER_COLOR
 
 
 def draw_world_enemies(
@@ -351,11 +352,11 @@ def draw_world_enemies(
                 current_time,
                 ACT_THREE_TILE_SIZE,
             )
-            _draw_health_bar(
-                context.view_surface,
-                enemy_position[0],
-                enemy_position[1],
-                enemy.health,
-                enemy.max_health,
-                HEALTH_BAR_COLOR,
+            overlay_position = enemy_position
+            if not enemy.hit_dodged and _enemy_hit_feedback_active(enemy, current_time):
+                offset_x, offset_y = _enemy_hit_offset(enemy, current_time - enemy.hit_animation_started_at)
+                overlay_position = (enemy_position[0] + offset_x, enemy_position[1] + offset_y)
+            register_enemy_overlay(
+                context, enemy, enemy_sprite, overlay_position,
+                health_rectangle=pygame.Rect(enemy_position[0] + 7, enemy_position[1] + 56, ACT_THREE_TILE_SIZE - 14, 5),
             )

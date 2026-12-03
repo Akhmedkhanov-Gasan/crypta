@@ -3,6 +3,7 @@ import pygame
 import resource_store as resources
 
 from acts.act_three.presentation.enemies.directional import world_position
+from acts.act_three.presentation.enemies.combat_visibility import register_enemy_overlay
 from presentation.layout import ACT_THREE_TILE_SIZE
 
 
@@ -93,5 +94,8 @@ def draw_penitent(context, assets, enemy, now):
         context.view_surface.blit(aura, (x - size, y - size))
     width = size * 2
     rect = pygame.Rect(x - size // 2, y - 8, width, 4)
-    pygame.draw.rect(context.view_surface, (35, 29, 26), rect)
-    pygame.draw.rect(context.view_surface, (163, 138, 91) if enemy.second_phase_announced else (129, 112, 94), (rect.x, rect.y, round(width * max(0, enemy.health) / enemy.max_health), 4))
+    register_enemy_overlay(
+        context, enemy, sprite, (x + offset_x, y + offset_y),
+        health_rectangle=rect,
+        health_color=(163, 138, 91) if enemy.second_phase_announced else (129, 112, 94),
+    )

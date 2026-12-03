@@ -613,7 +613,7 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
         and game_state.act_three.barrage_turn is None
     ):
         if not getattr(event, "repeat", False):
-            activate_belt_slot(game_state.player, BELT_SLOTS_BY_KEY[event.key])
+            activate_belt_slot(game_state, BELT_SLOTS_BY_KEY[event.key])
         return True
 
     if event.key in MOVEMENT_KEYS or event.key in WAIT_KEYS:

@@ -194,6 +194,7 @@ def select_player_sprite(
                 player_state,
                 context.floor,
                 assets,
+                player.facing_direction,
             ),
             False,
         )

@@ -138,6 +138,8 @@ def resolve_act_three_player_action(
         )
         if acted:
             game_state.player.act_three.consumable_aim_slot = None
+            game_state.player.act_three.consumable_aim_target = None
+            game_state.player.act_three.consumable_aim_repeat_at = 0
         return ActThreePlayerActionResult(player_acted=acted)
 
     if event.key == pygame.K_f and game_state.player.subclass == "berserker":

@@ -36,8 +36,7 @@ def attach_secret_rooms(floor):
 
 
 def compose_secret_room(floor, placements, connections, host_index, target, room, door):
-    host, host_offset = placements[host_index]
-    local_column, local_row = target
+    _, host_offset = placements[host_index]
     target = _translated(target, host_offset)
     offset = target[0] - door[0], target[1] - door[1]
     room = deepcopy(room)
@@ -57,9 +56,9 @@ def compose_secret_room(floor, placements, connections, host_index, target, room
     host_origin = _translated(host_offset, normalization)
     for template, position in placements:
         x, y = _translated(position, normalization)
-        for local_row, line in enumerate(template["map"]):
-            existing = combined["map"][y + local_row]
-            combined["map"][y + local_row] = existing[:x] + line + existing[x + len(line):]
+        for template_row, line in enumerate(template["map"]):
+            existing = combined["map"][y + template_row]
+            combined["map"][y + template_row] = existing[:x] + line + existing[x + len(line):]
     row = list(combined["map"][wall[1]])
     row[wall[0]] = "S"
     combined["map"][wall[1]] = "".join(row)
@@ -95,11 +94,5 @@ def compose_secret_room(floor, placements, connections, host_index, target, room
             "bounds": (left, top, right, host_origin[1]),
             "torches": room_torches,
             "passage_cells": passage_cells,
-            "decor": [
-                (name, layer[local_row][local_column])
-                for name, layer in host["tile_layers"].items()
-                if (name == "DecorBack" or name.startswith("DecorBack_"))
-                and layer[local_row][local_column]
-            ],
         }],
     }

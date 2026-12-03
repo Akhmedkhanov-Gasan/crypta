@@ -59,6 +59,7 @@ class ActThreePlayerState:
     consumable_aim_slot: int | None = None
     item_drag: ItemDragState | None = None
     consumable_aim_target: tuple[int, int] | None = None
+    consumable_aim_repeat_at: int = 0
     regeneration_ticks: int = 0
     ironblood_guard: bool = False
     mining: dict | None = None

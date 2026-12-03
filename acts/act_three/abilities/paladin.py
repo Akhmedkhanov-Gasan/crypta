@@ -21,8 +21,11 @@ from acts.act_three.settings import (
     PALADIN_HOLY_HAND_CHARGES,
     PALADIN_HOLY_HAND_HEALING,
     PALADIN_SHIELD_CHARGE_CHARGES,
+    PALADIN_SHIELD_BASH_CONTACT_MS,
     PALADIN_SHIELD_CHARGE_RANGE,
     PALADIN_SHIELD_CHARGE_STUN_TURNS,
+    PALADIN_SHIELD_CHARGE_WINDUP_MS,
+    PALADIN_SHIELD_CHARGE_TRAVEL_MS,
 )
 from systems.player_combat import (
     attack_enemy,
@@ -473,7 +476,14 @@ def perform_paladin_shield_charge(
     player.paladin_shield_charge_target = None
     player.paladin_shield_charge_preview_cells.clear()
     player.paladin_shield_charge_origin = origin
-    player.paladin_shield_charge_started_at = current_time
+    player.paladin_shield_charge_started_at = (
+        current_time
+        - PALADIN_SHIELD_CHARGE_WINDUP_MS
+        - PALADIN_SHIELD_CHARGE_TRAVEL_MS
+        + PALADIN_SHIELD_BASH_CONTACT_MS
+        if destination == origin and enemies_hit
+        else current_time
+    )
     game_state.emit(
         GameEvent(
             type=GameEventType.MOVE,

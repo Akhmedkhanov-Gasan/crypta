@@ -14,4 +14,8 @@ ATTACK_PROFILES = {
         "hit": ("attack/hit", 0.32),
         "miss": ("attack/miss", 0.23),
     },
+    "paladin": {
+        "hit": ("attack/hit", 0.32),
+        "miss": ("attack/miss", 0.23),
+    },
 }

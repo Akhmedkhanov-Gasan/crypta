@@ -96,21 +96,29 @@ def _draw_health_bar(
     maximum_health,
     color,
 ):
-    bar_width = ACT_THREE_TILE_SIZE - 14
-    bar_height = 5
-    health_ratio = max(0, health / maximum_health)
+    _draw_health_bar_in_rect(
+        surface,
+        pygame.Rect(left + 7, top + 56, ACT_THREE_TILE_SIZE - 14, 5),
+        health,
+        maximum_health,
+        color,
+    )
+
+
+def _draw_health_bar_in_rect(surface, rectangle, health, maximum_health, color):
+    health_ratio = min(1, max(0, health / max(1, maximum_health)))
     pygame.draw.rect(
         surface,
         HEALTH_BAR_BACKGROUND,
-        (left + 7, top + 56, bar_width, bar_height),
+        rectangle,
     )
     pygame.draw.rect(
         surface,
         color,
         (
-            left + 7,
-            top + 56,
-            round(bar_width * health_ratio),
-            bar_height,
+            rectangle.x,
+            rectangle.y,
+            round(rectangle.width * health_ratio),
+            rectangle.height,
         ),
     )

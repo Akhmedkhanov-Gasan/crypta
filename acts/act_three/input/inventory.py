@@ -65,7 +65,7 @@ def _finish_drag(game_state, drag, mouse_position, inventory_open):
         if belt_item(player, drag.slot) != drag.item:
             return
         if not drag.moving and belt_target == drag.slot and not inventory_open:
-            activate_belt_slot(player, drag.slot)
+            activate_belt_slot(game_state, drag.slot)
         elif drag.moving:
             if inventory_target is not None:
                 move_belt_item_to_inventory(player, drag.slot, inventory_target)

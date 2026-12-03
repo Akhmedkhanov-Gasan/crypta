@@ -1,6 +1,10 @@
 from acts.act_three.combat.stun import apply_act_three_enemy_stun
 from acts.act_three.rune_master.definitions import BATTERING_RAM_COLLISION_MULTIPLIER
-from acts.act_three.settings import PALADIN_SHIELD_CHARGE_TRAVEL_MS, PALADIN_SHIELD_CHARGE_WINDUP_MS
+from acts.act_three.settings import (
+    PALADIN_SHIELD_BASH_CONTACT_MS,
+    PALADIN_SHIELD_CHARGE_TRAVEL_MS,
+    PALADIN_SHIELD_CHARGE_WINDUP_MS,
+)
 from game.events import GameEvent, GameEventType
 from logic import get_enemy_occupied_positions
 from systems.grid_geometry import can_reach_adjacent_cell
@@ -83,7 +87,16 @@ def perform_battering_ram(game_state, current_time, oracle_hit_reaction):
     player.paladin_shield_charge_target = None
     player.paladin_shield_charge_preview_cells.clear()
     player.paladin_shield_charge_origin = origin
-    player.paladin_shield_charge_started_at = current_time
+    skipped_ms = (
+        PALADIN_SHIELD_CHARGE_WINDUP_MS + PALADIN_SHIELD_CHARGE_TRAVEL_MS - PALADIN_SHIELD_BASH_CONTACT_MS
+        if destination == origin and struck else 0
+    )
+    player.paladin_shield_charge_started_at = current_time - skipped_ms
+    if skipped_ms:
+        player.act_three.paladin_ram_impacts[:] = [
+            (column, row, collision, current_time + PALADIN_SHIELD_BASH_CONTACT_MS)
+            for column, row, collision, impact_time in player.act_three.paladin_ram_impacts
+        ]
     game_state.emit(GameEvent(type=GameEventType.MOVE, actor="hero", origin=origin,
                               destination=destination, positions=tuple(traversed), data={"kind": "paladin_shield_charge"}))
     game_state.emit(GameEvent(type=GameEventType.ATTACK, actor="hero", origin=origin,

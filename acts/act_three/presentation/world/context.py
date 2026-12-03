@@ -1,5 +1,5 @@
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
@@ -53,6 +53,7 @@ class WorldRenderContext:
     locomotion_pose: Any
     teleport_origin: Any
     transition_started_at: int
+    enemy_overlays: list = field(default_factory=list)
 
 
 @lru_cache(maxsize=2)
