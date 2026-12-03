@@ -96,15 +96,19 @@ def perform_devastation(game_state, oracle_hit_reaction):
     player, floor = game_state.player, game_state.floor
     cells = devastation_cells(floor)
     origin = floor.player_column, floor.player_row
+    hit_positions = []
     for enemy in floor.enemies:
         if enemy.health <= 0 or not set(get_enemy_occupied_positions(enemy)).intersection(cells):
             continue
+        previous_health = enemy.health
         defeated = attack_enemy(game_state, enemy, player.damage_min, player.damage_max,
                                 player.crit_chance, attacker_position=origin,
                                 damage_multiplier=DEVASTATION_RATIO, grant_ability_charge=False)
+        if enemy.health < previous_health:
+            hit_positions.append((enemy.column, enemy.row))
         if enemy.type == "oracle":
             oracle_hit_reaction(enemy, floor, game_state.combat_log)
         if defeated:
             resolve_enemy_defeat(game_state, enemy)
     game_state.emit(GameEvent(type=GameEventType.ATTACK, actor="hero", origin=origin,
-                              positions=cells, data={"kind": "rune_of_devastation"}))
+                              positions=cells, data={"kind": "rune_of_devastation", "hit_positions": tuple(hit_positions)}))

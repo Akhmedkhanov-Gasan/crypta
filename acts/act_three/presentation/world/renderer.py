@@ -242,7 +242,6 @@ from acts.act_three.presentation.status_effects import (
 from acts.act_three.presentation.assassin import (
     draw_killing_spree_effects,
     draw_shadow_reflex_feedback,
-    draw_killing_spree_final_impacts,
     draw_killing_spree_target_marks,
     killing_spree_player_sprite,
 )
@@ -1515,13 +1514,6 @@ def _draw_act_three_world(
             camera_x,
             camera_y,
         )
-        draw_killing_spree_final_impacts(
-            view_surface,
-            game_state.player,
-            current_time,
-            camera_x,
-            camera_y,
-        )
     if (
         player_subclass == "assassin"
         and player_death_elapsed is None
@@ -1747,6 +1739,12 @@ def _draw_act_three_world(
     draw_summoner_overlay(context, game_state, current_time)
 
     if player_subclass == "assassin":
+        from acts.act_three.presentation.assassin.spree_impacts import draw_spree_feedback
+
+        draw_spree_feedback(
+            view_surface, game_state.player, current_time,
+            camera_x, camera_y, fonts["sidebar_numbers"],
+        )
         draw_shadow_reflex_feedback(
             view_surface,
             game_state.player,

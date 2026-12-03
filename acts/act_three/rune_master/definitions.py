@@ -97,7 +97,7 @@ ABILITY_RUNES = (
     AbilityRune("rune_of_the_doppelganger", "assassin", "q", "Rune of the Doppelganger",
                 f"Gain {DOPPELGANGER_INVISIBILITY_TURNS} turns of invisibility after Shadow Step."),
     AbilityRune("rune_of_carnage", "assassin", "f", "Rune of Carnage",
-                f"The first kill adds {CARNAGE_EXTRA_ATTACKS} strikes once per Killing Spree. Remaining strikes jump to the nearest living enemy within {CARNAGE_TRANSFER_RANGE} cells."),
+                f"The first kill adds {CARNAGE_EXTRA_ATTACKS} strikes once per Killing Spree. Remaining strikes seek living targets within four cells of the starting position."),
     AbilityRune("rune_of_the_executioner", "assassin", "f", "Rune of the Executioner",
                 f"Killing Spree strikes one chosen enemy five times for {EXECUTIONER_DAMAGE_MULTIPLIER - 1:.0%} more damage."),
     AbilityRune("rune_of_emerald_piercing_shot", "archer", "q", "Rune of Emerald Piercing Shot",

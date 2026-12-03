@@ -61,7 +61,6 @@ from acts.act_three.abilities.assassin import (
     move_assassin_ultimate_preview,
     request_assassin_teleport,
     request_assassin_ultimate,
-    select_assassin_ultimate_target,
 )
 from acts.act_three.abilities.berserker import (
     cancel_berserker_crushing_leap,
@@ -327,11 +326,7 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
             cancel_assassin_ultimate(game_state)
         elif event.key == pygame.K_f:
             if not getattr(event, "repeat", False):
-                select_assassin_ultimate_target(
-                    game_state,
-                    player.ultimate_preview_target,
-                    pygame.time.get_ticks(),
-                )
+                begin_assassin_ultimate(game_state, pygame.time.get_ticks())
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             begin_assassin_ultimate(game_state, pygame.time.get_ticks())
         elif aiming_direction is not None:

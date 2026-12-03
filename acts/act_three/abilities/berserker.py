@@ -177,6 +177,7 @@ def perform_berserker_crushing_leap(
         )
 
     struck_enemies = set()
+    hit_positions = []
     attacked_cells = []
     traveled_count = 0
 
@@ -194,6 +195,8 @@ def perform_berserker_crushing_leap(
                 player.crit_chance,
                 attacker_position=origin,
             )
+            if enemy.health < health_before_hit:
+                hit_positions.append(cell)
             apply_blood_wheel(player, enemy, health_before_hit - enemy.health, current_time)
             if enemy.type == "oracle":
                 oracle_hit_reaction(
@@ -223,7 +226,7 @@ def perform_berserker_crushing_leap(
             actor="hero",
             origin=origin,
             positions=tuple(attacked_cells),
-            data={"kind": "berserker_rending_spin"},
+            data={"kind": "berserker_rending_spin", "hit_positions": tuple(hit_positions)},
         )
     )
 

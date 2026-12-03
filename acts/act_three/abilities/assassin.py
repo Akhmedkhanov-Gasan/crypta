@@ -15,7 +15,6 @@ from acts.act_three.settings import (
     ASSASSIN_TELEPORT_CHARGES,
     ASSASSIN_ULTIMATE_CHARGES,
     ASSASSIN_ULTIMATE_MAX_MARKS,
-    ASSASSIN_ULTIMATE_RANGE,
 )
 from systems.player_combat import (
     attack_enemy,
@@ -278,31 +277,19 @@ def confirm_assassin_teleport(
 
 
 def _assassin_ultimate_targets(game_state: GameState):
-    floor = game_state.floor
-    origin_x, origin_y = floor.player_column, floor.player_row
+    from acts.act_three.abilities.spree_targets import spree_targets
 
-    def distance(cell):
-        return max(abs(cell[0] - origin_x), abs(cell[1] - origin_y))
-
-    targets = []
-    for enemy in floor.enemies:
-        if enemy.health <= 0:
-            continue
-        cells = (
-            cell for cell in get_enemy_occupied_positions(enemy)
-            if cell in floor.visible_cells and distance(cell) <= ASSASSIN_ULTIMATE_RANGE
-        )
-        cell = min(cells, key=lambda cell: (distance(cell), cell), default=None)
-        if cell is not None:
-            targets.append((distance(cell), cell, enemy.name))
-
-    return {name: cell for _, cell, name in sorted(targets)}
+    return spree_targets(game_state)
 
 
 def move_assassin_ultimate_preview(
     game_state: GameState,
     direction: tuple[int, int],
 ) -> None:
+    from acts.act_three.rune_master.definitions import has_ability_rune
+
+    if not has_ability_rune(game_state.player, "rune_of_the_executioner"):
+        return
     targets = _assassin_ultimate_targets(game_state)
     if not targets:
         return
@@ -311,6 +298,7 @@ def move_assassin_ultimate_preview(
     current = player.ultimate_preview_target
     if current not in targets:
         player.ultimate_preview_target = next(iter(targets))
+        player.ultimate_targets[:] = [player.ultimate_preview_target] * ASSASSIN_ULTIMATE_MAX_MARKS
         return
 
     origin_x, origin_y = targets[current]
@@ -323,6 +311,7 @@ def move_assassin_ultimate_preview(
             candidates.append((abs(x * dy - y * dx), x * x + y * y, name))
     if candidates:
         player.ultimate_preview_target = min(candidates)[2]
+        player.ultimate_targets[:] = [player.ultimate_preview_target] * ASSASSIN_ULTIMATE_MAX_MARKS
 
 
 def request_assassin_ultimate(game_state: GameState) -> bool:
@@ -354,14 +343,17 @@ def request_assassin_ultimate(game_state: GameState) -> bool:
 
     player.ultimate_aiming = True
     player.ultimate_preview_target = next(iter(targets))
-    player.ultimate_targets.clear()
     from acts.act_three.rune_master.definitions import has_ability_rune
+    from acts.act_three.abilities.spree_targets import plan_spree
 
+    executioner = has_ability_rune(player, "rune_of_the_executioner")
+    player.ultimate_targets = (
+        [player.ultimate_preview_target] * ASSASSIN_ULTIMATE_MAX_MARKS
+        if executioner else plan_spree(targets, ASSASSIN_ULTIMATE_MAX_MARKS)
+    )
     hint = (
-        "Choose one enemy. F commits five strikes against it; Esc to cancel."
-        if has_ability_rune(player, "rune_of_the_executioner")
-        else "Choose a target with movement keys. "
-             f"F to mark ({ASSASSIN_ULTIMATE_MAX_MARKS} marks), Esc to cancel."
+        "Choose one enemy with movement keys. F to strike, Esc to cancel."
+        if executioner else "Killing Spree targets revealed. F to strike, Esc to cancel."
     )
     add_log_message(
         game_state.combat_log,
@@ -387,21 +379,15 @@ def select_assassin_ultimate_target(
     player = game_state.player
     if not player.ultimate_aiming:
         return False
-    if len(player.ultimate_targets) >= ASSASSIN_ULTIMATE_MAX_MARKS:
-        return False
-    if enemy_name is None or enemy_name not in _assassin_ultimate_targets(game_state):
-        return False
-
-    player.ultimate_preview_target = enemy_name
     from acts.act_three.rune_master.definitions import has_ability_rune
 
     if has_ability_rune(player, "rune_of_the_executioner"):
+        if enemy_name is None or enemy_name not in _assassin_ultimate_targets(game_state):
+            return False
+        player.ultimate_preview_target = enemy_name
         player.ultimate_targets[:] = [enemy_name] * ASSASSIN_ULTIMATE_MAX_MARKS
-        return begin_assassin_ultimate(game_state, current_time)
-    player.ultimate_targets.append(enemy_name)
-    if len(player.ultimate_targets) == ASSASSIN_ULTIMATE_MAX_MARKS:
-        begin_assassin_ultimate(game_state, current_time)
-    return True
+        return True
+    return False
 
 def begin_assassin_ultimate(
     game_state: GameState,
@@ -422,6 +408,7 @@ def begin_assassin_ultimate(
     player.ultimate_preview_target = None
     player.ultimate_charge = 0
     player.ultimate_resolved_strikes = 0
+    player.ultimate_strike_feedback.clear()
     player.ultimate_bonus_strikes_awarded = False
     player.ultimate_visual_variants = []
     previous_variant = None

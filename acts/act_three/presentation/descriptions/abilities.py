@@ -127,11 +127,14 @@ def ability_damage_lines(player, slot):
     elif player.subclass == "assassin":
         if slot == "q":
             return ()
+        from acts.act_three.settings import ASSASSIN_ULTIMATE_DAMAGE_MULTIPLIER
+
+        values = tuple(value * ASSASSIN_ULTIMATE_DAMAGE_MULTIPLIER for value in values)
         if identifier == "rune_of_the_executioner":
             from acts.act_three.rune_master.definitions import EXECUTIONER_DAMAGE_MULTIPLIER
 
             values = tuple(value * EXECUTIONER_DAMAGE_MULTIPLIER for value in values)
-        lines = ("Damage shown per strike; marks can repeat on the same target.",)
+        lines = ("Damage shown per strike; surviving targets can be struck repeatedly.",)
     elif player.subclass == "berserker" and slot == "f":
         return (f"Protected hits remaining: {player.berserker_last_rage_hits}.",) if player.berserker_last_rage_hits > 0 else ()
     normal = damage_range_text(current_damage_range(player, values))

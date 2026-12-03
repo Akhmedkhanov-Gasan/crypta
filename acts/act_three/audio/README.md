@@ -3,7 +3,7 @@
 `__init__.py` — общий банк и координация событий. `settings.py` — общие уровни и интервалы музыки и окружения.
 
 - `enemies/`: общий механизм `base.py`, профили `goblin.py`, `brute.py`, `archer.py`, `priest.py`, `priest_ghost.py`, `sentinel.py`.
-- `player/`: `assassin.py`, `warlock.py`, общие `footsteps/` и `melee/`.
+- `player/`: `assassin.py`, `warlock.py`, папка способностей и реакций `berserker/`, общие `footsteps/` и `melee/`.
 - `environment/`: взаимодействия и добыча руды в `bank.py`, фон подземелья в `dungeon.py`, факелы в `torch.py`.
 - `music/playlist.py`: чередование музыки и пауз.
 - `docs/`: звуковой план и описание атмосферы.

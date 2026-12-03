@@ -299,6 +299,7 @@ class ActThreePlayerState:
         tuple[int, int]
     ] = field(default_factory=list)
     ultimate_impact_started_at: int = 0
+    ultimate_strike_feedback: list[dict] = field(default_factory=list)
     movement_animation_started_at: int = 0
     movement_origin: tuple[int, int] | None = None
     attack_animation_started_at: int = 0

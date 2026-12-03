@@ -24,6 +24,8 @@ class MeleeAttackSoundBank:
         self._pending = []
         self._player = None
         self._subclass = None
+        self._skill_voices = []
+        self._last_skill_hit_at = -10000
 
     @classmethod
     def load(cls):
@@ -50,7 +52,7 @@ class MeleeAttackSoundBank:
     def set_master_volume(self, volume):
         self.master_volume = max(0.0, min(1.0, volume))
 
-    def _play(self, subclass, layer):
+    def _play(self, subclass, layer, volume_multiplier=1.0):
         key = subclass, layer
         variants = self.sounds.get(key)
         if not variants or pygame.mixer.get_init() is None:
@@ -64,18 +66,49 @@ class MeleeAttackSoundBank:
         index = bag[-1]
         channel = variants[index].play()
         if channel is not None:
-            channel.set_volume(ATTACK_PROFILES[subclass][layer][1] * self.master_volume)
+            channel.set_volume(ATTACK_PROFILES[subclass][layer][1] * self.master_volume * volume_multiplier)
             bag.pop()
             self._last[key] = index
+            return channel, variants[index]
+        return None
+
+    def play_skill_hit(self, subclass, current_time):
+        if current_time - self._last_skill_hit_at < 100:
+            return False
+        voice = self._play(subclass, "hit", volume_multiplier=0.80)
+        if voice is None:
+            return False
+        self._last_skill_hit_at = current_time
+        self._skill_voices.append((*voice, current_time + 180))
+        while len(self._skill_voices) > 2:
+            channel, sound, _ = self._skill_voices.pop(0)
+            if channel.get_busy() and channel.get_sound() is sound:
+                channel.fadeout(60)
+        return True
+
+    def _update_skill_voices(self, current_time, stop=False):
+        active = []
+        for channel, sound, fade_at in self._skill_voices:
+            if not channel.get_busy() or channel.get_sound() is not sound:
+                continue
+            if stop or current_time >= fade_at:
+                channel.fadeout(60)
+            else:
+                active.append((channel, sound, fade_at))
+        self._skill_voices = active
 
     def update(self, player, current_time):
         if self._player is not player or self._subclass != player.subclass:
+            self._update_skill_voices(current_time, stop=True)
+            self._last_skill_hit_at = -10000
             self._pending.clear()
             self._player = player
             self._subclass = player.subclass
         if player.health <= 0:
+            self._update_skill_voices(current_time, stop=True)
             self._pending.clear()
             return
+        self._update_skill_voices(current_time)
         pending, self._pending = self._pending, []
         for due_at, subclass, layer in pending:
             if current_time < due_at:
@@ -120,5 +153,7 @@ class MeleeAttackSoundBank:
                 delay = ASSASSIN_SHADOW_REFLEX_DAGGER_RELEASE_MS + ASSASSIN_SHADOW_REFLEX_DAGGER_TRAVEL_MS
             if contact:
                 self._pending.append((now + delay, subclass, "hit"))
+            elif subclass == "berserker":
+                self._pending.append((now + delay, subclass, "miss"))
             else:
                 self._play(subclass, "miss")
