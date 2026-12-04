@@ -65,6 +65,11 @@ def build_act_three_floor(
             "Act Three floor requires a TMX source"
         )
 
+    if config.get("confessor_arena"):
+        from acts.act_three.enemies.confessor.generation import prepare_arena
+
+        return prepare_arena(floor, floor_index, floor_count)
+
     from acts.act_three.secrets.generation import attach_secret_rooms
 
     floor = attach_secret_rooms(floor)

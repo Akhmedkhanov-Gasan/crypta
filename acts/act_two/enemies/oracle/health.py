@@ -1,4 +1,8 @@
 def limit_oracle_phase_one_damage(enemy, damage: int) -> int:
+    if enemy.type == "confessor":
+        from acts.act_three.enemies.confessor.health import limit_damage
+
+        return limit_damage(enemy, damage)
     if (
         enemy.type != "oracle"
         or enemy.oracle_phase != 1

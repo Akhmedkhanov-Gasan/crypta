@@ -53,7 +53,7 @@ def apply_curse_rune(game_state, enemy):
     enemy.spreading_curse = False
     enemy.madness_turns = 0
     if has_ability_rune(player, "rune_of_madness"):
-        elite = enemy.is_elite or enemy.type in ("warden", "oracle", "lantern_warden")
+        elite = enemy.is_elite or enemy.type in ("warden", "oracle", "lantern_warden", "confessor")
         enemy.madness_turns = MADNESS_ELITE_TURNS if elite else MADNESS_TURNS
         enemy.curse_turns = 0
         enemy.attack_targets.clear()

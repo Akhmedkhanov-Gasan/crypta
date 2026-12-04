@@ -342,6 +342,7 @@ def create_floor_state(
         curse_trial=floor.get("curse_trial"),
         summoner_trial=floor.get("summoner_trial"),
         lantern_encounter=floor.get("lantern_encounter"),
+        confessor_encounter=floor.get("confessor_encounter"),
         rune_trial=floor.get("rune_trial"),
         trial_entrance=floor.get("trial_entrance"),
         trial_safe_cells=set(floor.get("trial_safe_cells", ())),
@@ -364,6 +365,10 @@ def create_floor_state(
             FLOOR_CONFIGS[floor_index]["act"],
         ),
     )
+    if floor_state.confessor_encounter is not None:
+        from acts.act_three.enemies.confessor.generation import initialize
+
+        initialize(floor_state)
     if floor_state.lantern_encounter is not None:
         from acts.act_three.enemies.lantern_warden.encounter import initialize_encounter
 

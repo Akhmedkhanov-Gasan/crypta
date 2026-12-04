@@ -54,6 +54,9 @@ def draw_world_enemies(
     current_time,
 ):
     floor = context.floor
+    from acts.act_three.presentation.bosses.confessor.renderer import draw_actors
+
+    draw_actors(context, assets, current_time)
     from acts.act_three.presentation.enemies.lantern_warden.encounter import draw_sleeping_warden, draw_ability_impacts
 
     draw_ability_impacts(context, current_time)
@@ -81,7 +84,8 @@ def draw_world_enemies(
         enemy
         for enemy in floor.enemies
         if (
-            id(enemy) not in consumed_corpses
+            enemy.type != "confessor"
+            and id(enemy) not in consumed_corpses
             and get_enemy_occupied_positions(enemy)
             & floor.visible_cells
         )

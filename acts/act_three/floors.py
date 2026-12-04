@@ -43,4 +43,11 @@ ACT_THREE_FLOORS = (
         "room_template_directory": "assets/maps/act_3/rooms",
         "generated_piece_count": 12,
     },
+    {
+        "act": 3,
+        "act_floor": 4,
+        "confessor_arena": True,
+        "ultimate_unlock_boss": "confessor",
+        "map_path": "assets/maps/act_3/rooms/bosses/confessor.tmx",
+    },
 )

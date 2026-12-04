@@ -233,6 +233,11 @@ def _line_of_sight(
 
 def _get_act_three_visibility(floor):
     """Calculate current sight and remember cells seen earlier."""
+    encounter = floor.confessor_encounter
+    if encounter is not None and not encounter.get("local_fog"):
+        floor.explored_cells.clear()
+        floor.act_three_exploration_origins.clear()
+        encounter["local_fog"] = True
     origin = (floor.player_column, floor.player_row)
     from acts.act_three.trials.summoner import focus_cell
 
@@ -323,6 +328,12 @@ def _get_act_three_visibility(floor):
     from acts.act_three.secrets.visibility import hide_unopened_rooms
 
     hide_unopened_rooms(floor, visible)
+    if encounter is not None:
+        from logic import get_enemy_occupied_positions
+
+        visible.add(encounter["home"])
+        if encounter["enemy"].health > 0 or encounter["scene"] == "death":
+            visible.update(get_enemy_occupied_positions(encounter["enemy"]))
     floor.explored_cells.update(visible)
     floor.visible_cells = visible
     return visible
@@ -587,4 +598,8 @@ def _draw_fog_of_war(
                             special_flags=pygame.BLEND_RGBA_MAX,
                         )
 
+    if floor.confessor_encounter is not None:
+        from acts.act_three.presentation.bosses.confessor.lighting import reveal_actors
+
+        reveal_actors(fog, floor, camera_x, camera_y)
     view_surface.blit(fog, (0, 0))

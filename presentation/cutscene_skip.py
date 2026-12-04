@@ -2,6 +2,8 @@ import pygame
 
 
 def draw_skip_hint(screen, progress, font):
+    if progress < 0.14:
+        return
     label = font.render("Hold SPACE to skip all", True, (218, 213, 201))
     width = max(254, label.get_width() + 28)
     height = max(44, label.get_height() + 22)

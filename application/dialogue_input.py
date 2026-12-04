@@ -55,6 +55,12 @@ def handle_dialogue_event(game_state, event, current_time):
             return False
         field = "entry_at" if track == "lantern_entry" else "started_at"
         encounter[field] = current_time - target
+    elif track.startswith("confessor:"):
+        encounter = game_state.floor.confessor_encounter
+        if encounter is None:
+            return False
+        encounter["elapsed"] = target
+        encounter["updated_at"] = current_time
     elif track == "act_three_comment":
         queue = game_state.act_three.dialogue_queue
         if not queue:

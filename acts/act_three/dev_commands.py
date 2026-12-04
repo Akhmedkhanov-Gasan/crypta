@@ -12,6 +12,7 @@ ACT_THREE_CONSOLE_HELP = (
     "runemaster - teleport to the Rune Master (Act III, floor 10)",
     "runetrial - teleport to the rune trial entrance (Act III, floor 10)",
     "lantern - teleport to the Lantern Warden room entrance (Act III)",
+    "confessor - teleport to the Confessor room south entrance (Act III, floor 11)",
     "blacksmith - teleport to the blacksmith room entrance (Act III, floor 9)",
     "trialwin - complete your trial and preview the unlock effect (repeatable)",
     "trial - teleport to your class trial entrance (Act III)",
@@ -39,13 +40,14 @@ def execute_act_three_console_command(
         if result.startswith("Teleported to ") and close_console is not None:
             close_console()
         return result
-    if name in ("lantern", "blacksmith"):
+    if name in ("lantern", "blacksmith", "confessor"):
         if len(parts) != 1:
             return f"Usage: {name}"
-        room_name, label = (
-            ("lantern_warden_room.tmx", "Lantern Warden")
-            if name == "lantern" else ("blacksmith_room.tmx", "Blacksmith")
-        )
+        room_name, label = {
+            "lantern": ("lantern_warden_room.tmx", "Lantern Warden"),
+            "blacksmith": ("blacksmith_room.tmx", "Blacksmith"),
+            "confessor": ("confessor.tmx", "Confessor"),
+        }[name]
         result = _teleport_to_room(game_state, room_name, label)
         if result == f"Teleported to the {label} room entrance." and close_console is not None:
             close_console()
@@ -180,7 +182,8 @@ def _teleport_to_room(game_state, room_name, label):
     target_index = next((index for index, config in enumerate(FLOOR_CONFIGS)
                          if config.get("act") == 3 and (
                              config.get("random_bloody_altar") if room_name is None
-                             else any(path.endswith(room_name) for path in config.get("required_room_paths", ()))
+                             else config.get("map_path", "").endswith(room_name)
+                             or any(path.endswith(room_name) for path in config.get("required_room_paths", ()))
                          )), None)
     if target_index is None:
         return f"No {label} room is configured."
@@ -196,6 +199,9 @@ def _teleport_to_room(game_state, room_name, label):
         destination = teleport_destination(floor, game_state.player)
     elif room_name == "lantern_warden_room.tmx":
         destination = floor.lantern_encounter["entrance"] if floor.lantern_encounter is not None else None
+    elif room_name == "confessor.tmx":
+        destination = next((passage.wall_position for passage in floor.passages
+                            if passage.passage_id == "exit_up"), None)
     elif room_name == "room_rune_trial.tmx" and label == "rune trial":
         destination = floor.rune_trial["entrance"] if floor.rune_trial is not None else None
     else:

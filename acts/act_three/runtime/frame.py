@@ -30,6 +30,9 @@ def advance_act_three_frame(game_state, current_act, current_time, sounds):
         if game_state.act_three.awakening.phase != "complete":
             return
     if current_act == 3:
+        from acts.act_three.enemies.confessor.scenes import advance as advance_confessor
+
+        advance_confessor(game_state, current_time)
         from acts.act_three.bloody_altar.runtime import advance_altar
 
         advance_altar(game_state, current_time)

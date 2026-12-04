@@ -295,6 +295,12 @@ def resolve_enemy_turn(
         if enemy["health"] <= 0:
             enemy.behavior_state = EnemyBehaviorState.DEAD
             continue
+        if enemy.type == "confessor":
+            from acts.act_three.enemies.confessor.behavior import take_turn
+
+            if not _advance_enemy_bleed(game_state, enemy):
+                take_turn(game_state, enemy)
+            continue
         if not enemy["is_active"]:
             enemy.behavior_state = EnemyBehaviorState.INACTIVE
             continue

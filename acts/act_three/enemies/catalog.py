@@ -1,10 +1,12 @@
 from acts.act_three.enemies.balance import ACT_THREE_ENEMY_OVERRIDES
 from acts.act_three.enemies.penitent_settings import CONFIG as PENITENT_CONFIG
+from acts.act_three.enemies.confessor.settings import CONFIG as CONFESSOR_CONFIG
 
 
 LANTERN_WARDEN_TYPE = "lantern_warden"
 
 ACT_THREE_ENEMY_TYPES = {
+    "confessor": CONFESSOR_CONFIG,
     "the_penitent_blade": PENITENT_CONFIG,
     LANTERN_WARDEN_TYPE: {
         "display_name": "Lantern Warden",

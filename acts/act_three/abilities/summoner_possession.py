@@ -19,7 +19,7 @@ def possession_targets(game_state):
     origin = floor.player_column, floor.player_row
     return tuple(cell for enemy in floor.enemies
                  if enemy.health > 0 and not enemy.possessed_by_summoner
-                 and enemy.type not in ("warden", "oracle", "oracle_pillar", "lantern_warden")
+                 and enemy.type not in ("warden", "oracle", "oracle_pillar", "lantern_warden", "confessor")
                  for cell in get_enemy_occupied_positions(enemy)
                  if max(abs(cell[0] - origin[0]), abs(cell[1] - origin[1])) <= POSSESSION_RANGE
                  and cell in floor.visible_cells and has_line_of_sight(floor.map, *origin, *cell, floor.barriers))

@@ -101,11 +101,19 @@ def create_world_render_context(
     if lantern_focus is not None:
         camera_player_position = tuple(value * ACT_THREE_TILE_SIZE for value in lantern_focus)
 
+    encounter = floor.confessor_encounter
+    confessor_cinematic = encounter is not None and encounter["scene"] is not None
+    if confessor_cinematic:
+        from acts.act_three.presentation.bosses.confessor.cinematics import camera_focus as confessor_focus
+
+        focus = confessor_focus(encounter)
+        camera_player_position = focus[0] * ACT_THREE_TILE_SIZE, focus[1] * ACT_THREE_TILE_SIZE
+
     update_act_three_camera(
         floor,
         current_time,
         player_position=camera_player_position,
-        cinematic=killing_spree_camera is not None or trial_focus is not None or lantern_focus is not None,
+        cinematic=killing_spree_camera is not None or trial_focus is not None or lantern_focus is not None or confessor_cinematic,
     )
     _get_act_three_visibility(floor)
 
@@ -115,6 +123,11 @@ def create_world_render_context(
     view_surface.fill((0, 0, 0))
 
     camera_x, camera_y = _camera_position(floor)
+    from acts.act_three.presentation.bosses.confessor.cinematics import camera_shake as confessor_shake
+
+    confessor_x, confessor_y = confessor_shake(floor, current_time)
+    camera_x += confessor_x
+    camera_y += confessor_y
     from acts.act_three.presentation.enemies.penitent_blade import camera_shake as penitent_shake
 
     penitent_x, penitent_y = penitent_shake(floor, current_time)

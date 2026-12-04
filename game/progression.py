@@ -18,6 +18,7 @@ ENEMY_EXPERIENCE_REWARDS = {
     "mimic": 4,
     "oracle": 8,
     "lantern_warden": LANTERN_WARDEN_EXPERIENCE,
+    "confessor": 70,
 
 }
 

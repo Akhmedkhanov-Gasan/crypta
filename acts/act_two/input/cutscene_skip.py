@@ -93,6 +93,10 @@ class ActTwoCutsceneSkip:
 
         floor = game_state.floor
 
+        encounter = floor.confessor_encounter
+        if encounter is not None and encounter["scene"]:
+            return (("confessor", id(encounter), encounter["scene"]), None, 0, 0)
+
         if oracle_intro_active(floor):
             scene = floor.oracle_intro
             if scene.skip_frame is None:
@@ -240,7 +244,11 @@ class ActTwoCutsceneSkip:
         if self.held_ms < HOLD_DURATION_MS:
             return
 
-        if self.target[0] == "act_three_awakening":
+        if self.target[0] == "confessor":
+            from acts.act_three.enemies.confessor.scenes import finish
+
+            finish(game_state, current_time)
+        elif self.target[0] == "act_three_awakening":
             from acts.act_three.awakening.runtime import skip_awakening
 
             skip_awakening(game_state, current_time)

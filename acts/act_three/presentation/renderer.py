@@ -115,6 +115,9 @@ def draw_act_three_foreground(
     from acts.act_three.presentation.enemies.lantern_warden.encounter import draw_encounter_dialogue
 
     draw_encounter_dialogue(screen, game_state, fonts)
+    from acts.act_three.presentation.bosses.confessor.renderer import draw_interface
+
+    draw_interface(screen, game_state, fonts, current_time)
     if not (
         (defer_rune_menu and game_state.act_three.rune_menu is not None)
         or draw_rune_menu(screen, game_state, assets, current_time, mouse_position)

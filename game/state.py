@@ -165,6 +165,7 @@ class EnemyState(AttributeMapping):
     selected_attack_mode: str | None = None
     last_attack_mode: str | None = None
     penitent_direction: str = "down"
+    confessor: dict[str, Any] | None = None
     penitent_actions: int = 0
     penitent_recovery: int = 0
     penitent_blink_started_at: int = -1
@@ -348,6 +349,7 @@ class FloorState(AttributeMapping):
     curse_trial: dict[str, Any] | None = None
     summoner_trial: dict[str, Any] | None = None
     lantern_encounter: dict[str, Any] | None = None
+    confessor_encounter: dict[str, Any] | None = None
     rune_trial: dict[str, Any] | None = None
     trial_entrance: tuple[int, int] | None = None
     trial_safe_cells: set[tuple[int, int]] = field(default_factory=set)

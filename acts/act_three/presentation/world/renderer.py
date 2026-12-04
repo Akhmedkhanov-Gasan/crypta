@@ -281,6 +281,9 @@ def _draw_act_three_world(
     transition_started_at = context.transition_started_at
 
     draw_world_terrain(context, game_state, current_time, hide_player=hide_player)
+    from acts.act_three.presentation.bosses.confessor.effects import draw_ground as draw_confessor_ground
+
+    draw_confessor_ground(context, current_time)
     draw_fire_scorches(context, assets)
     draw_trial_layer(context, "ground")
     draw_trial_layer(context, "back")
@@ -1731,6 +1734,9 @@ def _draw_act_three_world(
         ACT_THREE_TILE_SIZE,
     )
 
+    from acts.act_three.presentation.bosses.confessor.effects import draw_storm
+
+    draw_storm(context, current_time)
     draw_trial_detection(context)
     draw_trial_seal_effects(context)
     draw_piercing_overlay(context)

@@ -278,6 +278,10 @@ def load_enemy_animation_assets(
 
     load_assets(assets, act_directory, tile_size)
 
+    from acts.act_three.presentation.bosses.confessor.assets import load_assets as load_confessor
+
+    load_confessor(assets, act_directory, tile_size)
+
     _load_archer_assets(
         assets,
         enemies_directory,

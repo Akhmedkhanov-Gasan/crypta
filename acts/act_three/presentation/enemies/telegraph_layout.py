@@ -33,7 +33,7 @@ class TelegraphLayout:
         self.last_time = current_time
         entries = []
         for enemy in floor.enemies:
-            if enemy.health <= 0 or enemy.type == LANTERN_WARDEN_TYPE:
+            if enemy.health <= 0 or enemy.type in (LANTERN_WARDEN_TYPE, "confessor"):
                 continue
             if current_time < enemy.get("attack_telegraph_visible_at", 0):
                 continue

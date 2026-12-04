@@ -453,7 +453,7 @@ def try_move_player(
 
         passage_is_locked = (
             activated_passage.requires_clear
-            and game_state.player.player_class is None
+            and (game_state.player.player_class is None or floor.confessor_encounter is not None)
             and bool(living_enemies)
         )
         if passage_is_locked:
