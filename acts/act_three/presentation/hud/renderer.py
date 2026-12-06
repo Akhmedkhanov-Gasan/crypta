@@ -1183,6 +1183,10 @@ def draw_act_three_hud(
     status_tooltip = draw_player_statuses(screen, player, assets, layout, mouse_position)
     if status_tooltip is not None:
         hud_tooltip = status_tooltip
+    if mouse_position is not None and get_layout_rect(layout, "down_bar", "gold").collidepoint(mouse_position):
+        hud_tooltip = TooltipContent(
+            "GOLD", ("Drag to a free adjacent tile to drop one coin.",), (181, 145, 81),
+        )
     if mouse_position is not None and figma_rect(layout["top_bar"]["hp_text"]["rect"]).collidepoint(mouse_position):
         from acts.act_three.presentation.descriptions.combat import health_lines
         from acts.act_three.presentation.descriptions.items import healing_lines

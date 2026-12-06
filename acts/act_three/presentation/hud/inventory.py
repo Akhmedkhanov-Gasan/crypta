@@ -53,7 +53,7 @@ def draw_inventory(screen, player, assets, panel, mouse_position, focused_slot=N
         item = stored_items[index] if index < len(stored_items) else None
         hitbox = figma_rect(slot["hitbox"])
         hovered = mouse_position is not None and hitbox.collidepoint(mouse_position)
-        if moving and index < len(stored_items) and (not drag.from_belt or item is None):
+        if moving and drag.item != "gold" and index < len(stored_items) and (not drag.from_belt or item is None):
             if hovered or (drag.from_belt and item is None):
                 draw_slot_highlight(screen, hitbox, scale=scale, focused=hovered)
         if item is None:
@@ -109,7 +109,11 @@ def draw_inventory_drag(screen, player, assets, mouse_position):
     drag = player.act_three.item_drag
     if drag is None or not drag.moving or mouse_position is None:
         return
-    sprite = assets.get("act_three_inventory_sprites", {}).get(drag.item)
+    sprite = None
+    if drag.item == "gold":
+        sprite = assets.get("act_three_ground_drop_sprites", {}).get("coin")
+    if sprite is None:
+        sprite = assets.get("act_three_inventory_sprites", {}).get(drag.item)
     if sprite is None:
         sprite = assets.get("act_three_special_item_sprites", {}).get(drag.item)
     if sprite is None:

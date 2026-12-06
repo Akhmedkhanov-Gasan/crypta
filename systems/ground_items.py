@@ -28,6 +28,7 @@ class GroundItem:
     position: tuple[int, int]
     kind: str
     amount: int = 1
+    counts_as_income: bool = True
 
     @property
     def name(self):
@@ -148,6 +149,8 @@ def ground_items(game_state, current_time, rules):
                 index,
                 dropped.destination,
                 dropped.kind,
+                dropped.amount,
+                dropped.counts_as_income,
             )
         )
 
@@ -188,7 +191,8 @@ def pick_up_ground_item(game_state, item, current_time, rules):
 
     if item.kind == "gold":
         player.gold_count += item.amount
-        game_state.run_stats.gold_earned += item.amount
+        if item.counts_as_income:
+            game_state.run_stats.gold_earned += item.amount
     elif not rules.store_item(player, item.kind):
         add_log_message(
             game_state.combat_log,

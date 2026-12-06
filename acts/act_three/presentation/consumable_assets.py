@@ -95,6 +95,8 @@ def load_act_three_consumable_assets():
         drop_sprites[item_id] = resources.load_image(
             _DROP_ROOT / folder / f"{item_id}.png"
         ).convert_alpha()
+    drop_sprites["gold"] = drop_sprites["coin"]
+    drop_sprites["coin_pile"] = drop_sprites["pile_of_coins"]
     ore_pile = resources.load_image(_DROP_ROOT / "ore_pile.png").convert_alpha()
     drop_sprites.update(dict.fromkeys((*ORE_ITEM_NAMES, "gemstone"), ore_pile))
     special_icons, special_ground = load_special_item_assets()

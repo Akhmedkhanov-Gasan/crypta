@@ -74,7 +74,10 @@ def draw_ground_items(
         ):
             continue
 
-        if len(items) > 1 and pile_sprites:
+        if floor.presentation_act == 3 and all(item.kind == "gold" for item in items):
+            amount = sum(item.amount for item in items)
+            sprite = sprites["coin_pile" if amount > 1 else "coin"]
+        elif len(items) > 1 and pile_sprites:
             pile_index = hash((floor.visual_seed, position)) % len(pile_sprites)
             sprite = pile_sprites[pile_index]
         else:

@@ -13,6 +13,8 @@ from systems.ground_items import DROPPED_ITEM_FLIGHT_MS
 
 
 CRATE_DROPS = (
+    ("coin", 1800),
+    ("pile_of_coins", 200),
     ("potion", 2000),
     ("regeneration_draught", 700),
     ("silverware", 300),
@@ -27,7 +29,15 @@ CRATE_DROPS = (
     ("blast_charge", 25),
     ("burial_relic", 10),
 )
-MONSTER_DROPS = (("monster_parts", 1800), ("burial_relic", 10))
+COIN_PILE_MIN = 5
+COIN_PILE_MAX = 7
+CHEST_GOLD_DROPS = (("coin", 1500), ("pile_of_coins", 2500))
+MONSTER_DROPS = (
+    ("coin", 3500),
+    ("pile_of_coins", 400),
+    ("monster_parts", 1200),
+    ("burial_relic", 10),
+)
 LANTERN_WARDEN_DROPS = (
     ("monster_parts", 0.85),
     ("silverware", 0.60),
@@ -38,17 +48,24 @@ LANTERN_WARDEN_DROPS = (
 ORE_DROPS = (("gemstone", 1200),)
 ENVIRONMENT_OBJECT_DROPS = dict.fromkeys(CRATE_TILE_IDS, CRATE_DROPS)
 DROP_ITEM_IDS = frozenset(
-    item for table in (*ENVIRONMENT_OBJECT_DROPS.values(), MONSTER_DROPS) for item, _ in table
+    item for table in (*ENVIRONMENT_OBJECT_DROPS.values(), MONSTER_DROPS, CHEST_GOLD_DROPS) for item, _ in table
 )
 
 
-def place_ground_drop(floor, item, position, current_time, *, animate=False):
+def place_ground_drop(floor, item, position, current_time, *, animate=False, amount=1, counts_as_income=True):
+    if item == "coin":
+        item = "gold"
+    elif item == "pile_of_coins":
+        item = "gold"
+        amount = random.randint(COIN_PILE_MIN, COIN_PILE_MAX)
     floor.dropped_consumables.append(
         DroppedConsumableState(
             kind=item,
             origin=position,
             destination=position,
             thrown_at=current_time if animate else current_time - DROPPED_ITEM_FLIGHT_MS,
+            amount=amount,
+            counts_as_income=counts_as_income,
         )
     )
 
@@ -68,6 +85,16 @@ def drop_from_environment_object(floor, crate):
     drop_table = ENVIRONMENT_OBJECT_DROPS.get(tile_id)
     if drop_table:
         _roll_ground_drop(floor, (crate.column, crate.row), drop_table, animate=True)
+
+
+def drop_from_chest(floor, chest, current_time):
+    position = (chest.column, chest.row)
+    if chest.contains == "gold":
+        place_ground_drop(floor, "pile_of_coins", position, current_time, animate=True)
+    else:
+        place_ground_drop(floor, chest.contains, position, current_time, animate=True)
+        _roll_ground_drop(floor, position, CHEST_GOLD_DROPS, animate=True)
+    chest.loot_available = False
 
 
 def drop_from_monster(game_state, enemy):
@@ -96,6 +123,7 @@ def advance_monster_loot(game_state, current_time):
         floor = entry["floor"]
         position = (enemy.column, enemy.row)
         place_ground_drop(floor, "burial_relic", position, current_time, animate=True)
+        place_ground_drop(floor, "pile_of_coins", position, current_time, animate=True)
         for item, chance in LANTERN_WARDEN_DROPS:
             if random.random() < chance:
                 place_ground_drop(floor, item, position, current_time, animate=True)

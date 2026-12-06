@@ -87,6 +87,8 @@ class DroppedConsumableState:
     origin: tuple[int, int]
     destination: tuple[int, int]
     thrown_at: int
+    amount: int = 1
+    counts_as_income: bool = True
 
 
 @dataclass

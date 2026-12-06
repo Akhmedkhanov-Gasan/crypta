@@ -166,13 +166,11 @@ def open_chest(
         return True
 
     if act_number == 3:
-        from acts.act_three.items.drops import place_ground_drop
+        from acts.act_three.items.drops import drop_from_chest
 
-        if chest.contains != "gold":
-            place_ground_drop(game_state.floor, chest.contains, (chest.column, chest.row), effect_started_at, animate=True)
-            chest.loot_available = False
-            add_log_message(game_state.combat_log, "The chest opens and reveals its contents.", category="loot")
-            return True
+        drop_from_chest(game_state.floor, chest, effect_started_at)
+        add_log_message(game_state.combat_log, "The chest opens and reveals its contents.", category="loot")
+        return True
 
     if chest["contains"] in ("gold", POTION, FIRE_BOMB, *SCROLLS):
         chest["loot_available"] = True

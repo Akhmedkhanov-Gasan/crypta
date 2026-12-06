@@ -1,5 +1,7 @@
 import random
 
+import pygame
+
 from enemies import ENEMY_TYPES
 from game.combat_log import add_log_message
 from game.state import (
@@ -91,6 +93,10 @@ def release_mimic_loot(
     chest.row = enemy.row
     chest.appearance = "mimic_defeated"
     chest.loot_available = True
+    if game_state.floor.presentation_act == 3:
+        from acts.act_three.items.drops import drop_from_chest
+
+        drop_from_chest(game_state.floor, chest, pygame.time.get_ticks())
 
     add_log_message(
         game_state.combat_log,

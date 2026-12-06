@@ -30,7 +30,7 @@ class ConfessorSoundBank(EnemySoundBank):
         "attack": (.43, 100, 5), "explosion": (.42, 180, 5),
         "hurt": (.36, 260, 2), "death": (.50, 1400, 10),
         "rage": (.43, 1600, 7), "torture": (.25, 3200, 3),
-        "prisoner": (.48, 1100, 8), "chains": (.38, 800, 5),
+        "prisoner": (.25, 1100, 8), "chains": (.38, 800, 5),
         "prisoner_pain": (.20, 6500, 4),
         "fracture": (.45, 700, 6), "obscure": (.32, 1200, 5), "rush": (.32, 600, 5),
     }

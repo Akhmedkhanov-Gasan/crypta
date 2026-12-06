@@ -23,6 +23,21 @@ def _drop_cell_is_free(floor, origin, target):
     )
 
 
+def discard_gold(game_state, current_time, *, target):
+    player = game_state.player
+    floor = game_state.floor
+    origin = (floor.player_column, floor.player_row)
+    if player.gold_count < 1:
+        return False
+    if not _drop_cell_is_free(floor, origin, target):
+        add_log_message(game_state.combat_log, "You cannot drop a coin there.", category="warning")
+        return False
+    player.gold_count -= 1
+    place_ground_drop(floor, "gold", target, current_time, animate=True, counts_as_income=False)
+    add_log_message(game_state.combat_log, "Hero drops one gold.", category="neutral")
+    return True
+
+
 def discard_item(game_state, slot, current_time, *, from_belt=False, target=None):
     player = game_state.player
     slots = player.act_two.consumable_slots if from_belt else player.act_three.inventory_slots

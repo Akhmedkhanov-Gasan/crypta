@@ -13,6 +13,7 @@ _LAYER_CACHE_BYTES = 32 * 1024 * 1024
 class MapTerrain:
     def __init__(self):
         self.rows = None
+        self.ground_layers = ()
         self.barriers = set()
         self.known = set()
         self.walkable = set()
@@ -26,10 +27,19 @@ class MapTerrain:
             return
         self.updated_at = current_time
         rows = tuple(floor.map)
+        prefixes = ("Ground", "secret_room_Ground", "pool_base", "pool_water")
+        ground_layers = tuple(
+            layer for name, layer in floor.tile_layers.items()
+            if any(name == prefix or name.startswith(prefix + "_") for prefix in prefixes)
+        )
+        ground_changed = len(ground_layers) != len(self.ground_layers) or any(
+            first is not second for first, second in zip(ground_layers, self.ground_layers)
+        )
+        self.ground_layers = ground_layers
         known = set(floor.explored_cells)
         for left, top, right, bottom in hidden_room_bounds(floor):
             known.difference_update((x, y) for y in range(top, bottom) for x in range(left, right))
-        changed = self.rows != rows or self.barriers != floor.barriers
+        changed = self.rows != rows or self.barriers != floor.barriers or ground_changed
         explored_changed = self.known != known
         if changed or explored_changed:
             added = known - self.known
@@ -40,13 +50,13 @@ class MapTerrain:
             if changed:
                 self.walkable = {
                     (x, y) for x, y in self.known
-                    if 0 <= y < len(rows) and 0 <= x < len(rows[y]) and rows[y][x] not in ("#", "S")
+                    if self._has_floor(rows, x, y)
                 }
             else:
                 self.walkable.difference_update(removed)
                 self.walkable.update(
                     (x, y) for x, y in added
-                    if 0 <= y < len(rows) and 0 <= x < len(rows[y]) and rows[y][x] not in ("#", "S")
+                    if self._has_floor(rows, x, y)
                 )
             self.rows = rows
         if changed:
@@ -65,6 +75,14 @@ class MapTerrain:
         for cell, started in tuple(self.reveals.items()):
             if cell not in self.known or not 0 <= current_time - started < 650:
                 del self.reveals[cell]
+
+    def _has_floor(self, rows, x, y):
+        if not (0 <= y < len(rows) and 0 <= x < len(rows[y])) or rows[y][x] in ("#", "S"):
+            return False
+        return not self.ground_layers or any(
+            y < len(layer) and x < len(layer[y]) and layer[y][x] & 0x0FFFFFFF
+            for layer in self.ground_layers
+        )
 
     def surface(self, floor, cell_size, texture):
         if cell_size in self.layers:
@@ -104,14 +122,16 @@ class MapTerrain:
             (x + dx, y + dy) for x, y in cells
             for dx, dy in ((0, 0), (0, -1), (1, 0), (0, 1), (-1, 0))
         } & self.walkable
+        maximum_x = layer.get_width() - 1
+        maximum_y = layer.get_height() - 1
         for x, y in outline_cells:
             for dx, dy, first, second in directions:
                 neighbor = (x + dx, y + dy)
                 edge = tuple(sorted(((x, y), neighbor)))
                 if neighbor in self.walkable and edge not in self.barriers:
                     continue
-                start = ((x + first[0]) * cell_size, (y + first[1]) * cell_size)
-                end = ((x + second[0]) * cell_size, (y + second[1]) * cell_size)
+                start = (min((x + first[0]) * cell_size, maximum_x), min((y + first[1]) * cell_size, maximum_y))
+                end = (min((x + second[0]) * cell_size, maximum_x), min((y + second[1]) * cell_size, maximum_y))
                 pygame.draw.line(layer, (163, 155, 132, 215), start, end)
                 if cell_size >= 6 and neighbor in self.known and neighbor not in self.walkable:
                     center = ((x + 0.5 + dx * 0.7) * cell_size, (y + 0.5 + dy * 0.7) * cell_size)

@@ -1,7 +1,7 @@
 import pygame
 
 from acts.act_three.input.consumables import activate_belt_slot
-from acts.act_three.items.discard import discard_item
+from acts.act_three.items.discard import discard_gold, discard_item
 from acts.act_three.items.inventory import (
     assign_inventory_item_to_belt,
     get_inventory_slots,
@@ -16,7 +16,7 @@ from acts.act_three.presentation.hud.geometry import (
     get_act_three_popup_rectangle,
     get_act_three_sidebar_tab_rectangles,
 )
-from acts.act_three.presentation.hud.layout import get_player_hud_layout
+from acts.act_three.presentation.hud.layout import get_layout_rect, get_player_hud_layout
 from acts.act_three.state import ItemDragState
 from presentation.figma_ui import figma_rect
 
@@ -48,14 +48,21 @@ def _drop_dragged_item(game_state, drag, mouse_position):
     if any(rectangle.collidepoint(mouse_position) for rectangle in hud_rectangles):
         return
 
-    discard_item(
-        game_state, drag.slot, pygame.time.get_ticks(),
-        from_belt=drag.from_belt, target=target,
-    )
+    if drag.item == "gold":
+        discard_gold(game_state, pygame.time.get_ticks(), target=target)
+    else:
+        discard_item(
+            game_state, drag.slot, pygame.time.get_ticks(),
+            from_belt=drag.from_belt, target=target,
+        )
 
 
 def _finish_drag(game_state, drag, mouse_position, inventory_open):
     player = game_state.player
+    if drag.item == "gold":
+        if drag.moving:
+            _drop_dragged_item(game_state, drag, mouse_position)
+        return
     layout = get_player_hud_layout(player)
     belt_slots = layout["down_bar"]["consumable_belt"]["slots"]
     inventory_slots = layout["right_bar"]["character_panel"]["inventory"]["slots"]
@@ -114,6 +121,10 @@ def handle_inventory_drag(event, game_state, mouse_position, movement_available)
     ):
         return False
     layout = get_player_hud_layout(player)
+    if get_layout_rect(layout, "down_bar", "gold").collidepoint(mouse_position):
+        if player.gold_count > 0:
+            state.item_drag = ItemDragState(-1, "gold", False, mouse_position)
+        return True
     inventory = layout["right_bar"]["character_panel"]["inventory"]
     source = _slot_at(inventory["slots"], mouse_position) if inventory_open else None
     if source is not None:

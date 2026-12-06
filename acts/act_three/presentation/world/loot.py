@@ -26,7 +26,10 @@ def draw_loot_drops(context, sprites, current_time, pile_sprites=()):
         progress = elapsed / DROPPED_ITEM_FLIGHT_MS
         lift = 20 * math.sin(math.pi * progress) + 8 * (1 - progress)
         size = round(tile_size * (0.72 + 0.28 * progress))
-        if len(items) > 1 and pile_sprites:
+        if all(dropped.kind == "gold" for dropped in items):
+            amount = sum(dropped.amount for dropped in items)
+            source = sprites["coin_pile" if amount > 1 else "coin"]
+        elif len(items) > 1 and pile_sprites:
             source = pile_sprites[hash((floor.visual_seed, destination)) % len(pile_sprites)]
         else:
             source = sprites[item.kind]

@@ -112,7 +112,7 @@ def _draw_plan(surface, game_state, viewport, images, current_time, full, render
         effect = _effect_buffer(viewport.size)
         effect.fill((0, 0, 0, 0))
         for column, row in floor.visible_cells:
-            if (column, row) in terrain.known and 0 <= row < rows and 0 <= column < columns and floor.map[row][column] not in ("#", "S"):
+            if (column, row) in terrain.walkable:
                 rectangle = pygame.Rect(origin[0] + column * cell_size - viewport.x, origin[1] + row * cell_size - viewport.y, cell_size, cell_size)
                 pygame.draw.rect(effect, (192, 175, 132, 18), rectangle)
         for position, started in terrain.reveals.items():
