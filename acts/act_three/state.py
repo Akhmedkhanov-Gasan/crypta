@@ -332,6 +332,17 @@ class ActThreeSessionState:
     altar_confirming: bool = False
     altar_hover: str | None = None
     map_open: bool = False
+    map_mode: str = "floor"
+    passage_selection: str = "confessor"
+    passage_hover: str | None = None
+    passage_pressed: str | None = None
+    passage_navigation: dict = field(default_factory=dict)
+    passage_origin: tuple[int, tuple[int, int]] | None = None
+    passage_journey: dict | None = None
+    passage_routes: dict = field(default_factory=dict)
+    passage_tutorial_complete: bool = False
+    passage_tutorial_map_opened: bool = False
+    passage_prisoner_departed: bool = False
     map_opened_at: int = -1
     map_closing_at: int = -1
     map_zoom: float = 1.0

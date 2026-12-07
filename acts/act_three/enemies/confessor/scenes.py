@@ -1,5 +1,5 @@
 from acts.act_three.enemies.confessor.geometry import apply_map, cells, distance, neighbors, retreat_hazards, route
-from acts.act_three.enemies.confessor.settings import LINES, PRISONER_RELEASE_MS, SCENE_DURATION
+from acts.act_three.enemies.confessor.settings import LINES, SCENE_DURATION
 from game.combat_log import add_log_message
 from game.dialogue import hold_dialogue
 from game.events import GameEvent, GameEventType
@@ -148,9 +148,9 @@ def finish(game_state, now):
             resolve_enemy_defeat(game_state, enemy)
     elif scene == "death":
         encounter["phase"] = "complete"
-        encounter["prisoner"] = "prisoner_release"
-        encounter["prisoner_at"] = now - PRISONER_RELEASE_MS
-        encounter["prisoner_released"] = True
+        encounter["prisoner"] = "prisoner_idle"
+        encounter["prisoner_at"] = now
+        encounter["prisoner_released"] = False
         encounter["fractures"] = set()
         encounter["darkness"] = set()
         encounter["storm"] = 0.0

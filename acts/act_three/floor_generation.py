@@ -70,6 +70,11 @@ def build_act_three_floor(
 
         return prepare_arena(floor, floor_index, floor_count)
 
+    if config.get("hidden_passage_room"):
+        from acts.act_three.hidden_passages.world import prepare_refuge
+
+        return prepare_refuge(floor)
+
     from acts.act_three.secrets.generation import attach_secret_rooms
 
     floor = attach_secret_rooms(floor)
@@ -92,4 +97,8 @@ def build_act_three_floor(
     populate_act_three_chests(floor, config["act_floor"])
     populate_act_three_crates(floor)
     populate_act_three_ores(floor, config["act_floor"])
+    if any(item["name"] == "secret_passage" or item["name"].startswith("secret_passage_") for item in floor.get("connectors", ())):
+        from acts.act_three.hidden_passages.world import prepare_passage
+
+        prepare_passage(floor, f"floor:{floor_index}")
     return floor

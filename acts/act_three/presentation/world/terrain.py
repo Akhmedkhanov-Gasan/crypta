@@ -100,6 +100,10 @@ def draw_world_terrain(context, game_state, current_time, *, hide_player=False):
     )
     from acts.act_three.secrets.decor import draw_breaking_decor
 
+    from acts.act_three.hidden_passages.presentation import draw_wall as draw_hidden_passage
+
+    draw_hidden_passage(context, current_time)
+
     draw_breaking_decor(context, current_time)
     from acts.act_three.secrets.ambient import draw_wall_dust
 

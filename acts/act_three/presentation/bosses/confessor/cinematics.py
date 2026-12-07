@@ -2,7 +2,7 @@ import math
 
 import pygame
 
-from acts.act_three.enemies.confessor.settings import DEATH_COLLAPSE_MS, PRISONER_RELEASE_START_MS
+from acts.act_three.enemies.confessor.settings import DEATH_COLLAPSE_MS
 from acts.act_three.presentation.bosses.confessor.art import curve, dust, ribbon
 from acts.act_three.presentation.bosses.confessor.buffers import effect_surface
 from presentation.layout import ACT_THREE_TILE_SIZE
@@ -31,9 +31,6 @@ def camera_shake(floor, now):
     if encounter["scene"] == "death":
         elapsed = encounter["elapsed"]
         strength = max(strength, 2.3 * math.sin(min(1, elapsed / DEATH_COLLAPSE_MS) * math.pi))
-        release = elapsed - PRISONER_RELEASE_START_MS - 650
-        if 0 <= release < 350:
-            strength = max(strength, 1.5 * (1 - release / 350))
     return round(math.sin(now * .067) * strength), round(math.cos(now * .081) * strength * .65)
 
 
@@ -89,16 +86,4 @@ def draw_death(context, encounter, now):
             ribbon(layer, points, size * .022 * fade, (161, 97, 129, round(190 * fade)))
         dust(layer, (center[0], center[1] - p * size * .4), size * (1 + p),
              elapsed, 57, count=54, intensity=fade * 1.5)
-    release = elapsed - PRISONER_RELEASE_START_MS
-    if 450 <= release < 1550:
-        home = encounter["home"]
-        origin = ((home[0] + .5) * size - context.camera_x, (home[1] + .58) * size - context.camera_y)
-        t = (release - 450) / 1100
-        for index in range(12):
-            side = -1 if index % 2 else 1
-            x = origin[0] + side * size * (.2 + t * (.35 + index % 3 * .1))
-            y = origin[1] - math.sin(t * math.pi) * size * (.2 + index % 4 * .12)
-            color = (157, 134, 130, round(220 * (1 - t)))
-            pygame.draw.ellipse(layer, color, (round(x), round(y), 4 + index % 3, 3), 1)
-        dust(layer, origin, size, release, 67, count=18, intensity=1 - t)
     context.view_surface.blit(layer, (0, 0))

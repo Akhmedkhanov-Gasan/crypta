@@ -10,6 +10,7 @@ from presentation.text import fit_text_to_width, wrap_text
 
 
 _FONT_PATHS = {
+    ("almendra", "regular"): FONT_ROOT / "Almendra-Regular.ttf",
     ("venice classic", "regular"):
         FONT_ROOT / "venice_classic" / "VeniceClassic.ttf",
     ("venice classic", "medium"):

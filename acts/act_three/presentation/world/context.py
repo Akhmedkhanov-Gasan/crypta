@@ -102,6 +102,11 @@ def create_world_render_context(
         camera_player_position = tuple(value * ACT_THREE_TILE_SIZE for value in lantern_focus)
 
     encounter = floor.confessor_encounter
+    from acts.act_three.hidden_passages.runtime import focus_cell as passage_focus_cell
+
+    passage_focus = passage_focus_cell(game_state)
+    if passage_focus is not None:
+        camera_player_position = tuple(value * ACT_THREE_TILE_SIZE for value in passage_focus)
     confessor_cinematic = encounter is not None and encounter["scene"] is not None
     if confessor_cinematic:
         from acts.act_three.presentation.bosses.confessor.cinematics import camera_focus as confessor_focus
@@ -113,9 +118,15 @@ def create_world_render_context(
         floor,
         current_time,
         player_position=camera_player_position,
-        cinematic=killing_spree_camera is not None or trial_focus is not None or lantern_focus is not None or confessor_cinematic,
+        cinematic=killing_spree_camera is not None or trial_focus is not None or lantern_focus is not None or confessor_cinematic or passage_focus is not None,
     )
     _get_act_three_visibility(floor)
+    if passage_focus is not None:
+        center = round(passage_focus[0]), round(passage_focus[1])
+        highlighted = {(x, y) for y in range(max(0, center[1] - 2), min(len(floor.map), center[1] + 3))
+                       for x in range(max(0, center[0] - 2), min(len(floor.map[y]), center[0] + 3))}
+        floor.visible_cells.update(highlighted)
+        floor.explored_cells.update(highlighted)
 
     view_size = act_three_world_view_size(floor)
     view_width, view_height = view_size

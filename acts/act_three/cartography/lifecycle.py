@@ -35,8 +35,12 @@ def advance_map(game_state, current_time, blocked=False):
     state = game_state.act_three
     if blocked or not map_visible(game_state):
         state.map_open = False
+        state.map_mode = "floor"
+        state.passage_origin = None
         state.map_closing_at = -1
         state.map_drag_anchor = None
     elif state.map_closing_at >= 0 and current_time - state.map_closing_at >= 180:
         state.map_open = False
+        state.map_mode = "floor"
+        state.passage_origin = None
         state.map_closing_at = -1

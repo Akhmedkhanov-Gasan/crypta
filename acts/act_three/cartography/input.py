@@ -10,6 +10,10 @@ def handle_map_event(event, game_state, available, position, current_time):
 
     state = game_state.act_three
     layout = get_act_three_hud_layout()
+    if state.map_open and state.map_mode == "passages":
+        from acts.act_three.hidden_passages.map_input import handle_event
+
+        return handle_event(event, game_state, position, current_time)
     if state.map_open:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
             return False
@@ -58,6 +62,8 @@ def handle_map_event(event, game_state, available, position, current_time):
     click = event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and position is not None and map_rectangle(layout).collidepoint(position)
     if (key and not getattr(event, "repeat", False) and not getattr(event, "automatic_movement", False)) or click:
         state.map_open = True
+        state.map_mode = "floor"
+        state.passage_origin = None
         state.map_opened_at = current_time
         state.map_closing_at = -1
         state.map_zoom = 1.0

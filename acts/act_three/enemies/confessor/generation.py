@@ -12,6 +12,9 @@ def prepare_arena(floor, floor_index, floor_count):
     floor["player_start"] = (x, y - 1)
     floor["stairs"] = (-100, -100)
     floor["presentation_act"] = 3
+    from acts.act_three.hidden_passages.world import prepare_passage
+
+    prepare_passage(floor, "confessor")
     floor["enemies"] = [{"type": "confessor", "position": home, "boss_group": False, "config": CONFIG}]
     floor["confessor_encounter"] = {
         "home": home, "base_map": tuple(floor["map"]), "barriers": set(floor["barriers"]), "phase": "torment",

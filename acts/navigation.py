@@ -88,6 +88,9 @@ def navigation_target_info(game_state, target):
     from acts.act_three.bloody_altar.runtime import altar_position
 
     bloody_altar = floor.presentation_act == 3 and target == altar_position(floor)
+    from acts.act_three.hidden_passages.world import interactable as hidden_passage_target
+
+    hidden_passage = floor.presentation_act == 3 and hidden_passage_target(game_state, target)
     trial = floor.shadow_step_trial
     from acts.act_three.trials.archer import interaction_cells
 
@@ -109,6 +112,7 @@ def navigation_target_info(game_state, target):
         or crate
         or secret_wall
         or bloody_altar
+        or hidden_passage
         or (floor.presentation_act == 3 and target == floor.trader_altar)
         or trial_door
         or piercing_interaction

@@ -1,0 +1,784 @@
+{
+  "schema_version": 1,
+  "screen": "passageways",
+  "act": 3,
+  "coordinate_space": "frame",
+  "frame": {
+    "name": "passageways_act3",
+    "width": 1280,
+    "height": 720
+  },
+  "asset_directory": "assets/sprites/ui/act_3/passageways",
+  "window": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720
+  },
+  "title": {
+    "rect": {
+      "x": 436,
+      "y": 139,
+      "width": 409,
+      "height": 30
+    },
+    "text": "The Hidden Ways",
+    "font": {
+      "family": "Almendra",
+      "style": "Regular",
+      "size": 24
+    },
+    "line_height": {
+      "unit": "AUTO"
+    },
+    "letter_spacing": {
+      "unit": "PERCENT",
+      "value": 0
+    },
+    "horizontal_align": "CENTER",
+    "vertical_align": "CENTER",
+    "text_case": "ORIGINAL",
+    "color": {
+      "r": 174,
+      "g": 154,
+      "b": 143,
+      "a": 255
+    }
+  },
+  "backing": {
+    "rect": {
+      "x": 90,
+      "y": 60,
+      "width": 1100,
+      "height": 601
+    },
+    "asset_path": "assets/sprites/ui/act_3/passageways/passageways_backing.png",
+    "opacity": 1
+  },
+  "divider": {
+    "rect": {
+      "x": 477,
+      "y": 169,
+      "width": 5,
+      "height": 381
+    },
+    "asset_path": "assets/sprites/ui/act_3/passageways/divider.png",
+    "opacity": 1
+  },
+  "ornaments": [
+    {
+      "rect": {
+        "x": 672,
+        "y": 538,
+        "width": 300,
+        "height": 28
+      },
+      "asset_path": "assets/sprites/ui/act_3/passageways/header_ornament 1.png",
+      "opacity": 1
+    }
+  ],
+  "location_rows": {
+    "rect": {
+      "x": 161,
+      "y": 135,
+      "width": 309,
+      "height": 450
+    },
+    "templates": {
+      "location_row_01": {
+        "rect": {
+          "x": 165,
+          "y": 181,
+          "width": 300,
+          "height": 100
+        },
+        "hitbox": {
+          "x": 165,
+          "y": 181,
+          "width": 300,
+          "height": 100
+        },
+        "background": {
+          "rect": {
+            "x": 165,
+            "y": 181,
+            "width": 300,
+            "height": 100
+          },
+          "asset_path": "assets/sprites/ui/act_3/passageways/location_row_normal.png",
+          "opacity": 1
+        },
+        "act_number": {
+          "rect": {
+            "x": 191,
+            "y": 198,
+            "width": 245,
+            "height": 19
+          },
+          "text": "ACT III",
+          "font": {
+            "family": "Almendra",
+            "style": "Regular",
+            "size": 15
+          },
+          "line_height": {
+            "unit": "AUTO"
+          },
+          "letter_spacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "horizontal_align": "LEFT",
+          "vertical_align": "TOP",
+          "text_case": "ORIGINAL",
+          "color": {
+            "r": 207,
+            "g": 192,
+            "b": 162,
+            "a": 255
+          }
+        },
+        "name": {
+          "rect": {
+            "x": 191,
+            "y": 219,
+            "width": 245,
+            "height": 18
+          },
+          "text": "name",
+          "font": {
+            "family": "Almendra",
+            "style": "Regular",
+            "size": 14
+          },
+          "line_height": {
+            "unit": "AUTO"
+          },
+          "letter_spacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "horizontal_align": "LEFT",
+          "vertical_align": "TOP",
+          "text_case": "ORIGINAL",
+          "color": {
+            "r": 207,
+            "g": 192,
+            "b": 162,
+            "a": 255
+          }
+        },
+        "status": {
+          "rect": {
+            "x": 191,
+            "y": 239,
+            "width": 245,
+            "height": 16
+          },
+          "text": "text",
+          "font": {
+            "family": "Almendra",
+            "style": "Regular",
+            "size": 12
+          },
+          "line_height": {
+            "unit": "AUTO"
+          },
+          "letter_spacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "horizontal_align": "LEFT",
+          "vertical_align": "TOP",
+          "text_case": "ORIGINAL",
+          "color": {
+            "r": 77,
+            "g": 73,
+            "b": 73,
+            "a": 255
+          }
+        }
+      },
+      "location_row_02": {
+        "rect": {
+          "x": 165,
+          "y": 310,
+          "width": 300,
+          "height": 100
+        },
+        "hitbox": {
+          "x": 165,
+          "y": 310,
+          "width": 300,
+          "height": 100
+        },
+        "background": {
+          "rect": {
+            "x": 165,
+            "y": 310,
+            "width": 300,
+            "height": 100
+          },
+          "asset_path": "assets/sprites/ui/act_3/passageways/location_row_selected.png",
+          "opacity": 1
+        },
+        "act_number": {
+          "rect": {
+            "x": 191,
+            "y": 327,
+            "width": 245,
+            "height": 19
+          },
+          "text": "ACT III",
+          "font": {
+            "family": "Almendra",
+            "style": "Regular",
+            "size": 15
+          },
+          "line_height": {
+            "unit": "AUTO"
+          },
+          "letter_spacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "horizontal_align": "LEFT",
+          "vertical_align": "TOP",
+          "text_case": "ORIGINAL",
+          "color": {
+            "r": 207,
+            "g": 192,
+            "b": 162,
+            "a": 255
+          }
+        },
+        "name": {
+          "rect": {
+            "x": 191,
+            "y": 348,
+            "width": 245,
+            "height": 18
+          },
+          "text": "name",
+          "font": {
+            "family": "Almendra",
+            "style": "Regular",
+            "size": 14
+          },
+          "line_height": {
+            "unit": "AUTO"
+          },
+          "letter_spacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "horizontal_align": "LEFT",
+          "vertical_align": "TOP",
+          "text_case": "ORIGINAL",
+          "color": {
+            "r": 207,
+            "g": 192,
+            "b": 162,
+            "a": 255
+          }
+        },
+        "status": {
+          "rect": {
+            "x": 191,
+            "y": 368,
+            "width": 245,
+            "height": 16
+          },
+          "text": "text",
+          "font": {
+            "family": "Almendra",
+            "style": "Regular",
+            "size": 12
+          },
+          "line_height": {
+            "unit": "AUTO"
+          },
+          "letter_spacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "horizontal_align": "LEFT",
+          "vertical_align": "TOP",
+          "text_case": "ORIGINAL",
+          "color": {
+            "r": 77,
+            "g": 73,
+            "b": 73,
+            "a": 255
+          }
+        }
+      },
+      "location_row_03": {
+        "rect": {
+          "x": 165,
+          "y": 439,
+          "width": 300,
+          "height": 100
+        },
+        "hitbox": {
+          "x": 165,
+          "y": 439,
+          "width": 300,
+          "height": 100
+        },
+        "background": {
+          "rect": {
+            "x": 165,
+            "y": 439,
+            "width": 300,
+            "height": 100
+          },
+          "asset_path": "assets/sprites/ui/act_3/passageways/location_row_disabled.png",
+          "opacity": 1
+        },
+        "act_number": {
+          "rect": {
+            "x": 191,
+            "y": 456,
+            "width": 245,
+            "height": 19
+          },
+          "text": "ACT III",
+          "font": {
+            "family": "Almendra",
+            "style": "Regular",
+            "size": 15
+          },
+          "line_height": {
+            "unit": "AUTO"
+          },
+          "letter_spacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "horizontal_align": "LEFT",
+          "vertical_align": "TOP",
+          "text_case": "ORIGINAL",
+          "color": {
+            "r": 207,
+            "g": 192,
+            "b": 162,
+            "a": 255
+          }
+        },
+        "name": {
+          "rect": {
+            "x": 191,
+            "y": 477,
+            "width": 245,
+            "height": 18
+          },
+          "text": "name",
+          "font": {
+            "family": "Almendra",
+            "style": "Regular",
+            "size": 14
+          },
+          "line_height": {
+            "unit": "AUTO"
+          },
+          "letter_spacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "horizontal_align": "LEFT",
+          "vertical_align": "TOP",
+          "text_case": "ORIGINAL",
+          "color": {
+            "r": 207,
+            "g": 192,
+            "b": 162,
+            "a": 255
+          }
+        },
+        "status": {
+          "rect": {
+            "x": 191,
+            "y": 497,
+            "width": 245,
+            "height": 16
+          },
+          "text": "text",
+          "font": {
+            "family": "Almendra",
+            "style": "Regular",
+            "size": 12
+          },
+          "line_height": {
+            "unit": "AUTO"
+          },
+          "letter_spacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "horizontal_align": "LEFT",
+          "vertical_align": "TOP",
+          "text_case": "ORIGINAL",
+          "color": {
+            "r": 77,
+            "g": 73,
+            "b": 73,
+            "a": 255
+          }
+        }
+      }
+    },
+    "states": {
+      "normal": {
+        "rect": {
+          "x": 165,
+          "y": 181,
+          "width": 300,
+          "height": 100
+        },
+        "asset_path": "assets/sprites/ui/act_3/passageways/location_row_normal.png",
+        "opacity": 1
+      },
+      "selected": {
+        "rect": {
+          "x": 165,
+          "y": 310,
+          "width": 300,
+          "height": 100
+        },
+        "asset_path": "assets/sprites/ui/act_3/passageways/location_row_selected.png",
+        "opacity": 1
+      },
+      "disabled": {
+        "rect": {
+          "x": 165,
+          "y": 439,
+          "width": 300,
+          "height": 100
+        },
+        "asset_path": "assets/sprites/ui/act_3/passageways/location_row_disabled.png",
+        "opacity": 1
+      }
+    },
+    "info": {
+      "rect": {
+        "x": 189,
+        "y": 566,
+        "width": 227,
+        "height": 19
+      },
+      "text": "Only discovered passages are marked",
+      "font": {
+        "family": "Almendra",
+        "style": "Regular",
+        "size": 15
+      },
+      "line_height": {
+        "unit": "AUTO"
+      },
+      "letter_spacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "horizontal_align": "CENTER",
+      "vertical_align": "CENTER",
+      "text_case": "ORIGINAL",
+      "color": {
+        "r": 174,
+        "g": 154,
+        "b": 143,
+        "a": 255
+      }
+    }
+  },
+  "travel_button": {
+    "hitbox": {
+      "x": 722,
+      "y": 566,
+      "width": 200,
+      "height": 30
+    },
+    "states": {
+      "normal": {
+        "rect": {
+          "x": 722,
+          "y": 566,
+          "width": 200,
+          "height": 30
+        },
+        "asset_path": "assets/sprites/ui/act_3/passageways/travel_button_normal.png",
+        "opacity": 1
+      },
+      "hover": {
+        "rect": {
+          "x": 722,
+          "y": 566,
+          "width": 200,
+          "height": 30
+        },
+        "asset_path": "assets/sprites/ui/act_3/passageways/travel_button_hover.png",
+        "opacity": 1
+      },
+      "pressed": {
+        "rect": {
+          "x": 722,
+          "y": 566,
+          "width": 200,
+          "height": 30
+        },
+        "asset_path": "assets/sprites/ui/act_3/passageways/travel_button_pressed.png",
+        "opacity": 1
+      },
+      "disabled": {
+        "rect": {
+          "x": 722,
+          "y": 566,
+          "width": 200,
+          "height": 30
+        },
+        "asset_path": "assets/sprites/ui/act_3/passageways/travel_button_disabled.png",
+        "opacity": 1
+      }
+    },
+    "text": {
+      "rect": {
+        "x": 741,
+        "y": 571,
+        "width": 163,
+        "height": 19
+      },
+      "text": "text",
+      "font": {
+        "family": "Almendra",
+        "style": "Regular",
+        "size": 15
+      },
+      "line_height": {
+        "unit": "AUTO"
+      },
+      "letter_spacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "horizontal_align": "CENTER",
+      "vertical_align": "CENTER",
+      "text_case": "ORIGINAL",
+      "color": {
+        "r": 174,
+        "g": 154,
+        "b": 143,
+        "a": 255
+      }
+    }
+  },
+  "close_button": {
+    "hitbox": {
+      "x": 1065,
+      "y": 135,
+      "width": 22,
+      "height": 22
+    },
+    "states": {
+      "normal": {
+        "rect": {
+          "x": 1065,
+          "y": 135,
+          "width": 22,
+          "height": 22
+        },
+        "asset_path": "assets/sprites/ui/act_3/passageways/close_normal.png",
+        "opacity": 1
+      },
+      "hover": {
+        "rect": {
+          "x": 1065,
+          "y": 135,
+          "width": 22,
+          "height": 22
+        },
+        "asset_path": "assets/sprites/ui/act_3/passageways/close_hover.png",
+        "opacity": 1
+      }
+    }
+  },
+  "map": {
+    "rect": {
+      "x": 509,
+      "y": 181,
+      "width": 603,
+      "height": 349
+    },
+    "viewport": {
+      "x": 509,
+      "y": 212,
+      "width": 603,
+      "height": 290
+    },
+    "info": {
+      "rect": {
+        "x": 604,
+        "y": 509,
+        "width": 412,
+        "height": 21
+      },
+      "text": "text",
+      "font": {
+        "family": "Almendra",
+        "style": "Regular",
+        "size": 16
+      },
+      "line_height": {
+        "unit": "AUTO"
+      },
+      "letter_spacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "horizontal_align": "CENTER",
+      "vertical_align": "CENTER",
+      "text_case": "ORIGINAL",
+      "color": {
+        "r": 174,
+        "g": 154,
+        "b": 143,
+        "a": 255
+      }
+    },
+    "title": {
+      "rect": {
+        "x": 604,
+        "y": 181,
+        "width": 412,
+        "height": 21
+      },
+      "text": "text",
+      "font": {
+        "family": "Almendra",
+        "style": "Regular",
+        "size": 16
+      },
+      "line_height": {
+        "unit": "AUTO"
+      },
+      "letter_spacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "horizontal_align": "CENTER",
+      "vertical_align": "CENTER",
+      "text_case": "ORIGINAL",
+      "color": {
+        "r": 174,
+        "g": 154,
+        "b": 143,
+        "a": 255
+      }
+    },
+    "state_title": {
+      "rect": {
+        "x": 571,
+        "y": 380,
+        "width": 480,
+        "height": 30
+      },
+      "text": "UNCHARTED",
+      "font": {
+        "family": "Almendra",
+        "style": "Regular",
+        "size": 22
+      },
+      "line_height": {
+        "unit": "PIXELS",
+        "value": 28
+      },
+      "letter_spacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "horizontal_align": "CENTER",
+      "vertical_align": "CENTER",
+      "text_case": "ORIGINAL",
+      "color": {
+        "r": 174,
+        "g": 154,
+        "b": 143,
+        "a": 255
+      }
+    },
+    "state_text": {
+      "rect": {
+        "x": 571,
+        "y": 421,
+        "width": 480,
+        "height": 48
+      },
+      "text": "A route remembered by the prisoner.",
+      "font": {
+        "family": "Almendra",
+        "style": "Regular",
+        "size": 16
+      },
+      "line_height": {
+        "unit": "PIXELS",
+        "value": 21
+      },
+      "letter_spacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "horizontal_align": "CENTER",
+      "vertical_align": "CENTER",
+      "text_case": "ORIGINAL",
+      "color": {
+        "r": 174,
+        "g": 154,
+        "b": 143,
+        "a": 255
+      }
+    },
+    "markers": {
+      "passage_sigil": {
+        "asset_path": "assets/sprites/ui/act_3/passageways/passage_sigil.png",
+        "rect": {
+          "x": 779,
+          "y": 282,
+          "width": 64,
+          "height": 64
+        }
+      },
+      "locked_marker": {
+        "asset_path": "assets/sprites/ui/act_3/passageways/locked_marker.png",
+        "rect": {
+          "x": 829,
+          "y": 330,
+          "width": 32,
+          "height": 32
+        }
+      },
+      "unknown_passage": {
+        "asset_path": "assets/sprites/ui/act_3/passageways/unknown_passage.png",
+        "rect": {
+          "x": 763,
+          "y": 266,
+          "width": 96,
+          "height": 96
+        }
+      }
+    }
+  },
+  "warnings": [
+    "act_number: use Fixed size to reserve space for dynamic text.",
+    "name: use Fixed size to reserve space for dynamic text.",
+    "text: use Fixed size to reserve space for dynamic text.",
+    "act_number: use Fixed size to reserve space for dynamic text.",
+    "name: use Fixed size to reserve space for dynamic text.",
+    "text: use Fixed size to reserve space for dynamic text.",
+    "act_number: use Fixed size to reserve space for dynamic text.",
+    "name: use Fixed size to reserve space for dynamic text.",
+    "text: use Fixed size to reserve space for dynamic text.",
+    "map_title: use Fixed size to reserve space for dynamic text.",
+    "map_info: use Fixed size to reserve space for dynamic text.",
+    "info: use Fixed size to reserve space for dynamic text.",
+    "text: use Fixed size to reserve space for dynamic text."
+  ]
+}

@@ -13,6 +13,7 @@ ACT_THREE_CONSOLE_HELP = (
     "runetrial - teleport to the rune trial entrance (Act III, floor 10)",
     "lantern - teleport to the Lantern Warden room entrance (Act III)",
     "confessor - teleport to the Confessor room south entrance (Act III, floor 11)",
+    "confessor_win - defeat Confessor and teleport beside the bound prisoner (Act III)",
     "blacksmith - teleport to the blacksmith room entrance (Act III, floor 9)",
     "trialwin - complete your trial and preview the unlock effect (repeatable)",
     "trial - teleport to your class trial entrance (Act III)",
@@ -28,6 +29,16 @@ def execute_act_three_console_command(
     request_debug_jump=None,
 ):
     name = parts[0]
+    if parts == ["confessor", "win"]:
+        result = _teleport_to_room(game_state, "confessor.tmx", "Confessor")
+        if result != "Teleported to the Confessor room entrance.":
+            return result
+        from acts.act_three.hidden_passages.debug import prepare_confessor_win
+
+        result = prepare_confessor_win(game_state)
+        if close_console is not None:
+            close_console()
+        return result
     if name in ("trade", "rune", "altar") and game_state.floor.presentation_act == 3:
         if len(parts) != 1:
             return f"Usage: {name}"

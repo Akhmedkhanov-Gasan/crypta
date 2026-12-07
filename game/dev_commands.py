@@ -37,6 +37,7 @@ CONSOLE_COMMANDS = (
     "trialwin",
     "lantern",
     "confessor",
+    "confessor_win",
     "blacksmith",
     "runemaster",
     "runetrial",

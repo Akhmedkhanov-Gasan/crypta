@@ -350,6 +350,10 @@ class FloorState(AttributeMapping):
     summoner_trial: dict[str, Any] | None = None
     lantern_encounter: dict[str, Any] | None = None
     confessor_encounter: dict[str, Any] | None = None
+    act_three_hidden_passage: dict[str, Any] | None = None
+    act_three_hidden_passages: list[dict[str, Any]] = field(default_factory=list)
+    act_three_service_passages_prepared: int = 0
+    act_three_room_regions: list[dict[str, Any]] = field(default_factory=list)
     rune_trial: dict[str, Any] | None = None
     trial_entrance: tuple[int, int] | None = None
     trial_safe_cells: set[tuple[int, int]] = field(default_factory=set)

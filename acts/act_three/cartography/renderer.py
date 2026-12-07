@@ -141,6 +141,13 @@ def _draw_plan(surface, game_state, viewport, images, current_time, full, render
             sign = -1 if up else 1
             pygame.draw.polygon(surface, color, ((x, y + sign * radius), (x - radius, y - sign * radius), (x + radius, y - sign * radius)))
 
+        from acts.act_three.hidden_passages.presentation import draw_sigil
+        from acts.act_three.hidden_passages.world import all_passages
+
+        for hidden_passage in all_passages(floor):
+            if hidden_passage["opened"] and hidden_passage["wall"] in floor.explored_cells:
+                draw_sigil(surface, point(hidden_passage["wall"]), max(3, round((6 if full else 3) * render_scale)), current_time)
+
         from acts.act_three.bloody_altar.runtime import altar_position
 
         altar = altar_position(floor)
@@ -213,6 +220,7 @@ def _map_panel(game_state, layout, images, current_time, full, render_scale, ref
     cache_key = (
         game_state.floor, id(images), panel.size, render_scale,
         state.map_zoom if full else 1.0, state.map_offset if full else (0.0, 0.0),
+        state.map_mode if full else "floor", state.passage_selection if full else None,
     )
     cached = _PANEL_FRAMES.get(full)
     if cached is not None and cached[0] == cache_key:
@@ -263,6 +271,11 @@ def draw_full_map(surface, game_state, assets, current_time):
     layer = _overlay(surface.get_size())
     layer.set_alpha(round(175 * opacity))
     surface.blit(layer, (0, 0))
+    if state.map_mode == "passages":
+        from acts.act_three.hidden_passages.map_view import draw_window
+
+        draw_window(surface, game_state, images, current_time, opacity, scale)
+        return
     panel = _map_panel(game_state, layout, images, current_time, True, scale)
     rectangle = map_rectangle(layout, True).move(0, round((1 - opacity) * 8 * scale))
     panel.set_alpha(round(255 * opacity))

@@ -17,7 +17,7 @@ LINES = {
 SCENE_DURATION = {"warning": 1000, "separate": 1100, "chains": 1400,
                   "chain_pull": 1250,
                   "obscure": 1400, "resist": 3100, "recapture": 2000,
-                  "release": 1100, "death": 5600}
+                  "release": 1100, "death": 2600}
 
 TORMENT_CYCLE_MS = 2200
 DEATH_COLLAPSE_MS = 1900

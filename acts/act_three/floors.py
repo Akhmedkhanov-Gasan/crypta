@@ -50,4 +50,12 @@ ACT_THREE_FLOORS = (
         "ultimate_unlock_boss": "confessor",
         "map_path": "assets/maps/act_3/rooms/bosses/confessor.tmx",
     },
+    {
+        "act": 3,
+        "act_floor": 4,
+        "presentation_act": 3,
+        "location_id": "hidden_pre_oracle",
+        "hidden_passage_room": True,
+        "map_path": "assets/maps/act_3/rooms/act_2_rooms/act_2_pre_oracle.tmx",
+    },
 )

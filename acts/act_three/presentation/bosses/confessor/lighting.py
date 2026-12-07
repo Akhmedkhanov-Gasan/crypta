@@ -21,8 +21,10 @@ def reveal_actors(fog, floor, camera_x, camera_y):
     now = pygame.time.get_ticks()
     home = encounter["home"]
     entering = encounter["phase"] in ("torment", "warned") or encounter["scene"] in ("warning", "separate")
-    points = [(home[0] * size + size / 2, home[1] * size + size * .45, 1.45 if entering else 1.1)]
     enemy = encounter["enemy"]
+    points = []
+    if enemy.health > 0:
+        points.append((home[0] * size + size / 2, home[1] * size + size * .45, 1.45 if entering else 1.1))
     if enemy.health > 0 or (encounter["scene"] == "death" and encounter["elapsed"] < 2250):
         x, y = world_position(enemy, now, 320, size)
         points.append((x + size / 2, y + size * .45, 1.65 if entering else 1.2))

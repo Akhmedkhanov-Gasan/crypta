@@ -132,6 +132,7 @@ def _compose(placements, connections):
     ores = []
     encounter_zones = []
     spawn_regions = []
+    passage_room_regions = []
     chests = []
     breakable_crates = []
     potions = []
@@ -174,6 +175,15 @@ def _compose(placements, connections):
             "ore_count": template.get("ore_count"),
             "source_path": template["source_path"],
         })
+        nested_regions = template.get("passage_room_regions", template.get("spawn_regions"))
+        if nested_regions is None:
+            passage_room_regions.append(dict(spawn_regions[-1]))
+        else:
+            passage_room_regions.extend({
+                **region,
+                "left": region["left"] + offset[0], "right": region["right"] + offset[0],
+                "top": region["top"] + offset[1], "bottom": region["bottom"] + offset[1],
+            } for region in nested_regions)
 
         if template.get("trial_entrance") is not None:
             trial_entrance = _translated(template["trial_entrance"], offset)
@@ -337,6 +347,7 @@ def _compose(placements, connections):
         "rune_trial": rune_trial,
         "trader_altar": trader_altar,
         "spawn_regions": spawn_regions,
+        "passage_room_regions": passage_room_regions,
         "room_connections": shifted_connections,
         "chests": chests,
         "breakable_crates": breakable_crates,

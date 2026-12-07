@@ -63,14 +63,19 @@ def draw_act_three_gameplay(
     from acts.act_three.presentation.trials.warlock import draw_spirit_view
 
     draw_spirit_view(screen, game_state, assets, current_time)
-    draw_floor_indicator(
-        screen,
-        fonts["text"],
-        game_state.floor_index,
-        ACT_THREE_VIEW_X
-        + ACT_THREE_VIEW_WIDTH // 2,
-        top=2,
-    )
+    passage = game_state.floor.act_three_hidden_passage
+    if passage is not None and passage["location"] == "pre_oracle":
+        label = fonts["text"].render("ORACLE'S APPROACH", True, TEXT_COLOR)
+        screen.blit(label, label.get_rect(midtop=(ACT_THREE_VIEW_X + ACT_THREE_VIEW_WIDTH // 2, 2)))
+    else:
+        draw_floor_indicator(
+            screen,
+            fonts["text"],
+            game_state.floor_index,
+            ACT_THREE_VIEW_X
+            + ACT_THREE_VIEW_WIDTH // 2,
+            top=2,
+        )
     from acts.act_three.presentation.trials.berserker import draw_reset_hint
 
     draw_reset_hint(
@@ -118,6 +123,9 @@ def draw_act_three_foreground(
     from acts.act_three.presentation.bosses.confessor.renderer import draw_interface
 
     draw_interface(screen, game_state, fonts, current_time)
+    from acts.act_three.hidden_passages.presentation import draw_travel_fade
+
+    draw_travel_fade(screen, game_state)
     if not (
         (defer_rune_menu and game_state.act_three.rune_menu is not None)
         or draw_rune_menu(screen, game_state, assets, current_time, mouse_position)

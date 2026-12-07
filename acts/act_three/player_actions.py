@@ -209,6 +209,12 @@ def resolve_act_three_player_action(
     if totem_blocks_cell(player, target):
         return ActThreePlayerActionResult(movement_blocked=True)
     started_at = pygame.time.get_ticks()
+    from acts.act_three.hidden_passages.runtime import interact as interact_hidden_passage
+    from acts.act_three.hidden_passages.world import interactable as hidden_passage_target
+
+    if hidden_passage_target(game_state, target):
+        interact_hidden_passage(game_state, target, started_at)
+        return ActThreePlayerActionResult(movement_blocked=True)
     if not can_reach_adjacent_cell(
         floor.map,
         (floor.player_column, floor.player_row),

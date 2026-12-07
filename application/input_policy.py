@@ -1,5 +1,6 @@
 from acts.act_one.presentation.intro import act_one_intro_active
 from acts.act_three.enemies.confessor.scenes import cinematic_active as confessor_cinematic_active
+from acts.act_three.hidden_passages.runtime import cinematic_active as passage_cinematic_active
 from acts.act_three.dialogue.runtime import dialogue_active as act_three_dialogue_active
 from acts.act_three.enemies.lantern_warden.encounter import cinematic_active as lantern_cinematic_active
 from acts.act_one.warden_intro import warden_intro_active
@@ -32,6 +33,7 @@ def console_input_available(app_runtime, game_state):
         and not warden_intro_active(game_state.floor)
         and not lantern_cinematic_active(game_state.floor)
         and not confessor_cinematic_active(game_state.floor)
+        and not passage_cinematic_active(game_state)
         and not act_three_dialogue_active(game_state)
     )
 
@@ -44,6 +46,7 @@ def gameplay_cutscene_active(game_state):
         or warden_intro_active(game_state.floor)
         or lantern_cinematic_active(game_state.floor)
         or confessor_cinematic_active(game_state.floor)
+        or passage_cinematic_active(game_state)
         or act_three_dialogue_active(game_state)
     )
 

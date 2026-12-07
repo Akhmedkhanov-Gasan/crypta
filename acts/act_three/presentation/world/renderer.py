@@ -323,6 +323,9 @@ def _draw_act_three_world(
         assets,
         current_time,
     )
+    from acts.act_three.hidden_passages.presentation import draw_guide
+
+    draw_guide(context, game_state, assets, current_time)
     draw_ground_items(
         view_surface,
         game_state,
@@ -491,6 +494,10 @@ def _draw_act_three_world(
         current_time,
         ACT_THREE_TILE_SIZE,
     )
+
+    from acts.act_three.hidden_passages.presentation import player_entry
+
+    player_sprite, player_position = player_entry(context, game_state, player_sprite, player_position)
 
     if hide_player:
         player_sprite = pygame.Surface(player_sprite.get_size(), pygame.SRCALPHA)
@@ -1622,6 +1629,9 @@ def _draw_act_three_world(
             player_sprite,
             player_position,
         )
+    from acts.act_three.hidden_passages.presentation import draw_wall_marks
+
+    draw_wall_marks(context, current_time)
     torch_layer_names = layer_names_by_prefix(floor, "Torches")
     torch_layers = [
         floor.tile_layers[name] for name in torch_layer_names
@@ -1716,6 +1726,11 @@ def _draw_act_three_world(
     lantern_focus = camera_focus(floor, current_time)
     if lantern_focus is not None:
         visibility_position = _view_position(lantern_focus[0], lantern_focus[1], camera_x, camera_y)
+    from acts.act_three.hidden_passages.runtime import focus_cell as passage_focus_cell
+
+    passage_focus = passage_focus_cell(game_state)
+    if passage_focus is not None:
+        visibility_position = _view_position(passage_focus[0], passage_focus[1], camera_x, camera_y)
     draw_enemy_silhouettes(context, foreground_occlusion, current_time)
     draw_blood_sprays(context, game_state, current_time, hide_player=hide_player)
     draw_enemy_attack_directions(context, current_time)

@@ -48,7 +48,8 @@ def connected_cells(allowed, start, barriers=()):
 def apply_map(floor):
     encounter = floor.confessor_encounter
     blocked = set(encounter["fractures"])
-    if encounter["phase"] not in ("capture", "torment") and encounter["scene"] not in ("resist", "recapture"):
+    if (not encounter.get("prisoner_released") and encounter["phase"] not in ("capture", "torment")
+            and encounter["scene"] not in ("resist", "recapture")):
         blocked.add(encounter["home"])
     floor.map = ["".join("#" if (x, y) in blocked else value for x, value in enumerate(row))
                  for y, row in enumerate(encounter["base_map"])]

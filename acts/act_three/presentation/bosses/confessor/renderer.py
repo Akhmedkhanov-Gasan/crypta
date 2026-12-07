@@ -3,7 +3,7 @@ import math
 import pygame
 
 from acts.act_three.enemies.confessor.settings import (
-    DEATH_COLLAPSE_MS, LINES, PRISONER_RELEASE_MS, PRISONER_RELEASE_START_MS, TORMENT_CYCLE_MS,
+    DEATH_COLLAPSE_MS, LINES, TORMENT_CYCLE_MS,
 )
 from acts.act_three.presentation.bosses.confessor.assets import frame
 from acts.act_three.presentation.bosses.confessor.aura import draw_aura, draw_aura_front
@@ -38,9 +38,7 @@ def draw_actors(context, assets, now):
     size = ACT_THREE_TILE_SIZE
     top = home[0], home[1] - 1
     if scene == "death":
-        releasing = elapsed >= PRISONER_RELEASE_START_MS
-        prisoner = frame(assets, "prisoner_release", elapsed - PRISONER_RELEASE_START_MS,
-                         PRISONER_RELEASE_MS, loop=False) if releasing else frame(assets, "prisoner_idle", now)
+        prisoner = frame(assets, "prisoner_idle", now)
         _blit(context, prisoner, home)
         if elapsed < DEATH_COLLAPSE_MS + 350:
             sprite = frame(assets, "death", elapsed, DEATH_COLLAPSE_MS, loop=False)
@@ -48,7 +46,8 @@ def draw_actors(context, assets, now):
             _blit(context, sprite, (enemy.column, enemy.row), alpha=alpha)
         return
     if encounter["phase"] == "complete":
-        _blit(context, frame(assets, "prisoner_release", PRISONER_RELEASE_MS, PRISONER_RELEASE_MS, loop=False), home)
+        if not encounter.get("prisoner_released"):
+            _blit(context, frame(assets, "prisoner_idle", now), home)
         return
     if scene in ("separate", "release"):
         _blit(context, frame(assets, "separation", elapsed, 1100, loop=False), top)

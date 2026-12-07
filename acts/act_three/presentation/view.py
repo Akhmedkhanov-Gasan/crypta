@@ -331,7 +331,8 @@ def _get_act_three_visibility(floor):
     if encounter is not None:
         from logic import get_enemy_occupied_positions
 
-        visible.add(encounter["home"])
+        if encounter["enemy"].health > 0:
+            visible.add(encounter["home"])
         if encounter["enemy"].health > 0 or encounter["scene"] == "death":
             visible.update(get_enemy_occupied_positions(encounter["enemy"]))
     floor.explored_cells.update(visible)
