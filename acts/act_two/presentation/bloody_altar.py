@@ -65,7 +65,10 @@ def handle_bloody_altar_event(
     layout,
     mouse_position,
 ):
-    rectangles = get_bloody_altar_option_rectangles(layout)
+    rectangles = {
+        name: rectangle for name, rectangle in get_bloody_altar_option_rectangles(layout).items()
+        if bloody_pact_is_available(game_state.player, name)
+    }
     if game_state.bloody_altar_pending_id not in rectangles:
         available = [name for name in rectangles if bloody_pact_is_available(game_state.player, name)]
         if available:
@@ -90,10 +93,10 @@ def handle_bloody_altar_event(
             pygame.K_3,
             pygame.K_4,
         ):
-            select_bloody_pact(
-                game_state,
-                BLOODY_PACT_ORDER[event.key - pygame.K_1],
-            )
+            available = [name for name in BLOODY_PACT_ORDER if name in rectangles]
+            index = event.key - pygame.K_1
+            if index < len(available):
+                select_bloody_pact(game_state, available[index])
         elif event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER) and not getattr(event, "repeat", False):
             confirm_bloody_pact(game_state)
         return
@@ -116,7 +119,7 @@ def handle_bloody_altar_event(
         (
             pact_id
             for pact_id, rectangle in (
-                get_bloody_altar_option_rectangles(layout).items()
+                rectangles.items()
             )
             if rectangle.collidepoint(mouse_position)
         ),
@@ -191,6 +194,8 @@ def draw_bloody_altar_window(
 
     pending_id = game_state.bloody_altar_pending_id
     for pact_id, option in layout["options"].items():
+        if not bloody_pact_is_available(game_state.player, pact_id):
+            continue
         card_rect = _rect(option["card"])
         hitbox = _rect(option["hitbox"])
         available = bloody_pact_is_available(game_state.player, pact_id)

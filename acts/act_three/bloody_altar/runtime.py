@@ -34,12 +34,17 @@ def open_altar(game_state, *, from_console=False, current_time=None):
         if from_console else None
     )
     altar = menu_altar(game_state)
-    if altar["claimed"] or game_state.player.act_three.altar_pact_id is not None:
+    if altar["claimed"] or (game_state.player.act_two.bloody_pact_id is not None if altar.get("legacy") else game_state.player.act_three.altar_pact_id is not None):
         from game.combat_log import add_log_message
 
         add_log_message(game_state.combat_log, "The bloody altar has fallen silent.", category="altar")
         return True
-    if not altar["offers"]:
+    if altar.get("legacy"):
+        from acts.act_three.bloody_altar.catalog import LEGACY_PACTS
+        from acts.act_three.revisit.blood_pacts import available
+
+        altar["offers"] = [pact.id for pact in LEGACY_PACTS if available(game_state.player, pact.id)]
+    elif not altar["offers"]:
         choices = list(eligible_pacts(game_state.player))
         for _ in range(min(3, len(choices))):
             pact = random.choices(choices, weights=[RARITY_WEIGHTS[p.rarity] for p in choices], k=1)[0]
@@ -79,6 +84,15 @@ def choose_pact(game_state, index, current_time):
         return False
     if not 0 <= index < len(menu.choices):
         return False
+    altar = menu_altar(game_state)
+    if altar.get("legacy"):
+        from acts.act_three.revisit.blood_pacts import available
+
+        if not available(game_state.player, altar["offers"][index]):
+            from game.combat_log import add_log_message
+
+            add_log_message(game_state.combat_log, "Broken Seal requires a bound rune to sacrifice.", category="altar")
+            return False
     menu.focus = index
     if menu.selected_choice != index:
         menu.previous_choice = menu.selected_choice
@@ -151,6 +165,10 @@ def _accept_pact(game_state):
             or player.health <= 0 or index is None or not 0 <= index < len(altar["offers"])):
         return False
     pact = PACTS_BY_ID.get(altar["offers"][index])
+    if altar.get("legacy"):
+        from acts.act_three.revisit.blood_pacts import claim
+
+        return claim(game_state, altar, altar["offers"][index])
     if pact is None or pact not in eligible_pacts(player):
         return False
     if pact.precursor is not None:

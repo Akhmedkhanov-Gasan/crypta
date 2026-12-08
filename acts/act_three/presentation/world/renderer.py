@@ -316,6 +316,9 @@ def _draw_act_three_world(
     from acts.act_three.bloody_altar.presentation import draw_world_altar
 
     draw_world_altar(context, current_time)
+    from acts.act_three.revisit.presentation import draw_world as draw_revisit_world
+
+    draw_revisit_world(context, assets, current_time)
     draw_world_enemies(
         context,
         game_state,
@@ -1794,6 +1797,9 @@ def _draw_act_three_world(
         view_surface, game_state.player, player_effect_position,
         current_time, fonts["hud_level"], assets,
     )
+    from acts.act_three.revisit.presentation import draw_effects as draw_revisit_effects
+
+    draw_revisit_effects(context, current_time)
 
     _draw_player_hit_vignette(
         view_surface,

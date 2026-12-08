@@ -353,6 +353,7 @@ class ActThreeSessionState:
     dialogue_queue: list[dict] = field(default_factory=list)
     blacksmith_forge_open: bool = False
     rune_menu: RuneMenuState | None = None
+    revisit_rune_menu: bool = False
     mining_effects: list[dict] = field(default_factory=list)
     consumable_effects: list[dict] = field(default_factory=list)
     blood_visuals: dict = field(default_factory=dict)

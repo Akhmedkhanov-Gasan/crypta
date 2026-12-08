@@ -37,7 +37,7 @@ def _early_trader_regions(floor):
         region for index, region in enumerate(regions)
         if index != origin and distances.get(index, float("inf")) <= 2
         and region["enabled"]
-        and Path(region.get("source_path", "")).name != "room_corner_se_01.tmx"
+        and Path(region.get("source_path", "")).name != "room_corner_altar_se_01.tmx"
         and not Path(region.get("source_path", "")).name.startswith("corridor_")
     ]
 

@@ -130,10 +130,12 @@ def generate_room_layout(config, trial_path=None):
         for path in config.get("required_room_paths", ())
     ]
     required_sources = {template["source_path"] for template in required_templates}
-    templates = [
-        load_tmx_floor(path)
-        for path in _template_paths(project_root / config["room_template_directory"], project_root / config["map_path"])
-    ]
+    paths = (
+        [project_root / path for path in config["room_template_paths"]]
+        if "room_template_paths" in config else
+        _template_paths(project_root / config["room_template_directory"], project_root / config["map_path"])
+    )
+    templates = [load_tmx_floor(path) for path in paths]
     templates = [template for template in templates if template["source_path"] not in required_sources]
     trial = load_tmx_floor(project_root / trial_path) if trial_path else None
     variants = {room["source_path"]: room for pair in pairs for room in pair}
@@ -177,8 +179,17 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             layout_rooms.append(room)
     featured_rooms = featured_rooms or branch_rooms
     layout_rooms = layout_rooms or branch_rooms
+    if config.get("prefer_simple_rooms"):
+        featured_rooms = [room for room in layout_rooms if Path(room["source_path"]).name.startswith("room_")]
+        featured_rooms = featured_rooms or layout_rooms
     if not connecting_rooms or (allow_dead_ends and not dead_ends):
         raise ValueError("Act Three has no templates to complete the floor")
+    straight_axes = {}
+    if config.get("prefer_turns"):
+        for room in connecting_rooms:
+            directions = {connector["direction"] for connector in _structural_connectors(room)}
+            if len(_structural_connectors(room)) == 2 and directions in ({"north", "south"}, {"east", "west"}):
+                straight_axes[room["source_path"]] = frozenset(directions)
 
     required_rooms = [entry, exit_room, *required_templates]
     if trial is not None:
@@ -319,6 +330,12 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
         usage = Counter(template["source_path"] for template, _ in placements)
         options = _options(placements, frontier, layout_rooms)
         needs_branches = any(deficits.values())
+        placed_by_origin = {offset: room for room, offset in placements}
+        boxes = [_bounds(room, offset) for room, offset in placements]
+        left = min(box[0] for box in boxes)
+        top = min(box[1] for box in boxes)
+        right = max(box[2] for box in boxes)
+        bottom = max(box[3] for box in boxes)
 
         def priority(option):
             next_frontier = _extend(placements, frontier, [], option)[1]
@@ -326,10 +343,23 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
                 (opening.get("room_origin"), opening["direction"])
                 for opening in next_frontier
             )
+            name = Path(option[1]["source_path"]).name
+            opening = frontier[option[0]]
+            parent = placed_by_origin.get(opening.get("room_origin"))
+            axis = straight_axes.get(option[1]["source_path"])
+            repeated_axis = axis is not None and parent is not None and straight_axes.get(parent["source_path"]) == axis
+            corridor_chain = name.startswith("corridor_straight_") and parent is not None and Path(parent["source_path"]).name.startswith("corridor_")
+            box = _bounds(option[1], option[3])
+            width = max(right, box[2]) - min(left, box[0])
+            height = max(bottom, box[3]) - min(top, box[1])
             return (
                 sum(_opening_deficits(next_frontier, required_openings).values()),
+                repeated_axis,
+                corridor_chain,
                 usage[option[1]["source_path"]],
+                not name.startswith("room_regular_"),
                 -sum(count == 1 for count in independent_openings.values()) if needs_branches else 0,
+                max(width, height) + abs(width - height),
             )
 
         options.sort(key=priority)

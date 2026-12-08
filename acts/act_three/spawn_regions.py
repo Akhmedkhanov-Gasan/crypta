@@ -27,6 +27,11 @@ def room_entrances(floor):
 
 def reserved_spawn_positions(floor):
     positions = {floor["player_start"], floor["stairs"]}
+    revisit = floor.get("act_three_revisit") or {}
+    pedestal = revisit.get("pedestal")
+    if pedestal is not None:
+        positions.add(pedestal["position"])
+        positions.update((x, y + 1) for x, y in pedestal["runes"])
     positions.update(chest["position"] for chest in floor["chests"])
     positions.update(crate["position"] for crate in floor.get("breakable_crates", []))
     positions.update(floor["potions"])

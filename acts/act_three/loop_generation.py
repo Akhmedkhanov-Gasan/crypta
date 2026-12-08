@@ -1,5 +1,6 @@
 from heapq import heappop, heappush
 from itertools import count
+from pathlib import Path
 
 from acts.act_three.room_connections import extend_layout, placement_options
 from acts.act_three.room_generation import _bounds
@@ -66,4 +67,8 @@ def connect_openings(placements, frontier, connections, corridors, node_budget=N
                 continue
             visited[key] = next_steps
             priority = next_steps * 5 + _distance(outgoing["position"], targets)
+            if Path(option[1]["source_path"]).name.startswith("corridor_straight_"):
+                priority += 8
+                if current_placements and Path(current_placements[-1][0]["source_path"]).name.startswith("corridor_straight_"):
+                    priority += 12
             heappush(pending, (priority, next(sequence), *state, outgoing["position"], outgoing["direction"], next_steps))

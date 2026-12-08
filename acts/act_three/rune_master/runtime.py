@@ -50,6 +50,13 @@ def advance_menu(game_state, current_time):
         if menu.phase == "revealing":
             if menu.page == "choices" and menu.pending_page == "abilities" and menu.confirming_choice:
                 choice = menu.choices[menu.selected_choice]
+                if game_state.act_three.revisit_rune_menu:
+                    from acts.act_three.revisit.pedestal import confirm
+                    from acts.act_three.npcs import close_npc_dialog
+
+                    confirm(game_state, choice, current_time)
+                    close_npc_dialog(game_state, current_time)
+                    return
                 if apply_rune(game_state, choice, current_time):
                     menu.abilities = available_abilities(
                         game_state.player,
@@ -109,5 +116,10 @@ def return_to_abilities(game_state, current_time, confirm=False):
         menu.phase = "confirming"
         menu.started_at = current_time
         menu.pressed = None
+        return
+    if game_state.act_three.revisit_rune_menu:
+        from acts.act_three.npcs import close_npc_dialog
+
+        close_npc_dialog(game_state, current_time)
         return
     _transition(menu, "abilities", current_time)

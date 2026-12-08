@@ -32,7 +32,7 @@ def _template_paths(directory, spawn_path):
         path for path in paths
         if path != Path(spawn_path).resolve()
         and path.name.startswith(("room_", "corridor_", "test_room_"))
-        and not {"key_rooms", "room_entry", "room_exit"}.intersection(path.relative_to(directory).parts)
+        and not {"key_rooms", "room_entry", "room_exit", "act_2_rooms"}.intersection(path.relative_to(directory).parts)
         and not path.name.startswith(("room_entry_", "room_exit_"))
         and path.name != "room_rune_trial.tmx"
     )
@@ -330,6 +330,8 @@ def _compose(placements, connections):
 
     return {
         "map": ["".join(row) for row in dungeon_map],
+        "width": width,
+        "height": height,
         "player_start": player_start,
         "enemies": enemies,
         "npcs": npcs,
@@ -610,7 +612,9 @@ def attach_act_three_passages(
         else:
             continue
 
-        target_floor_index, target_passage_id = passage_destination(floor_index, passage_id)
+        target_floor_index, target_passage_id = floor.get("passage_targets", {}).get(
+            passage_id, passage_destination(floor_index, passage_id),
+        )
         if target_floor_index is not None and target_floor_index >= floor_count:
             target_floor_index, target_passage_id = None, None
 

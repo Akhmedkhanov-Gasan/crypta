@@ -89,7 +89,6 @@ from acts.act_three.presentation import (
     get_act_three_sidebar_tab_rectangles,
 )
 from acts.act_three.runtime import advance_act_three_transition
-from levels import FLOOR_CONFIGS
 from logic import (
     get_enemy_occupied_positions,
     get_mage_resonance_target,
@@ -324,7 +323,7 @@ def handle_act_three_pointer_event(
         return True
     elif (
         event.type == pygame.MOUSEMOTION
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and not game_state.act_three_transition_open
         and not game_state.subclass_selection_open
         and game_state.player.subclass in (
@@ -500,7 +499,7 @@ def handle_act_three_pointer_event(
             )
     elif (
         event.type == pygame.MOUSEWHEEL
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and not game_state.act_three_transition_open
         and not game_state.subclass_selection_open
     ):
@@ -534,7 +533,7 @@ def handle_act_three_pointer_event(
     elif (
         event.type == pygame.MOUSEBUTTONDOWN
         and event.button == 1
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and not game_state.act_three_transition_open
         and not game_state.subclass_selection_open
     ):
@@ -657,6 +656,15 @@ def handle_act_three_pointer_event(
                         game_state.sidebar_tab
                 ).collidepoint(game_mouse_position):
                     return True
+            from acts.act_three.revisit.pedestal import is_target, interact as interact_revisit
+
+            revisit_cell = get_act_three_cell_from_position(game_state, game_mouse_position)
+            if revisit_cell is not None and is_target(game_state.floor, revisit_cell):
+                movement_state.cancel_auto_move()
+                if not interact_revisit(game_state, revisit_cell, pygame.time.get_ticks()):
+                    approach = (revisit_cell[0], revisit_cell[1] + 1)
+                    start_auto_move(movement_state, game_state, approach)
+                return True
             from acts.act_three.trials.archer import interact, interaction_cells
 
             crushing_trial = game_state.floor.crushing_trial

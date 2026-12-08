@@ -4,12 +4,14 @@ from game.dev_commands import (
     CONSOLE_COMMANDS,
     CONSOLE_HELP,
     execute_console_command,
+    console_commands,
 )
 
 
 class DevConsole:
     def __init__(self):
         self.is_open = False
+        self.available_commands = CONSOLE_COMMANDS
         self.input_text = ""
         self.lines = ["Type help to list commands."]
         self.history = []
@@ -58,7 +60,7 @@ class DevConsole:
 
         return tuple(
             command
-            for command in CONSOLE_COMMANDS
+            for command in self.available_commands
             if command.startswith(prefix)
         )
 
@@ -139,6 +141,7 @@ class DevConsole:
     def handle_event(self, event, game_state):
         if not self.is_open:
             return False
+        self.available_commands = console_commands(game_state)
 
         if event.type in (
             pygame.QUIT,

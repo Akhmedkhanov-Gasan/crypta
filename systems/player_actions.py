@@ -321,7 +321,7 @@ def _resolve_floor_exit(
         else None
     )
     reached_end_of_act_two = (
-        current_floor_config["act"] == 2
+        game_state.floor.presentation_act == 2
         and target_floor_index is not None
         and target_floor_index > game_state.floor_index
         and target_act != 2
@@ -351,7 +351,9 @@ def _resolve_floor_exit(
         target_floor_index is not None
         and target_floor_index < game_state.floor_index
     )
-    if current_floor_config["act"] == 3 and target_act not in (None, 3):
+    from acts.act_three.revisit.travel import allows_transition
+
+    if current_floor_config["act"] == 3 and target_act not in (None, 3) and not allows_transition(game_state, target_floor_index):
         add_log_message(game_state.combat_log, "The way back is sealed for now.", category="warning")
         return False
     bypasses_descent_altar = (
@@ -472,7 +474,7 @@ def try_move_player(
 
         target_index = activated_passage.target_floor_index
         target_passage_id = activated_passage.target_passage_id
-        if floor.presentation_act == 3 and activated_passage.passage_id in (
+        if floor.presentation_act == 3 and floor.act_three_revisit is None and not FLOOR_CONFIGS[game_state.floor_index].get("hidden_passage_room") and activated_passage.passage_id in (
             "exit_up", "exit_back", "exit_down", "exit_next_floor",
         ):
             from acts.act_three.passages import passage_destination

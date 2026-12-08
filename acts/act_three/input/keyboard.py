@@ -96,7 +96,6 @@ from systems.player_abilities import (
     cancel_ability_aiming,
 )
 from acts.act_three.input.warlock_aim import handle_warlock_aim_key
-from levels import FLOOR_CONFIGS
 from acts.act_three.settings import (
     ARCHER_LEAP_DURATION_MS,
     BERSERKER_RENDING_SPIN_ANIMATION_MS,
@@ -461,7 +460,7 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
         cancel_archer_aim(game_state)
 
     if (
-        FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        game_state.floor.presentation_act == 3
         and game_state.player.subclass == "archer"
     ):
         if event.key == pygame.K_q:
@@ -683,7 +682,7 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
     
     if (
         event.key == pygame.K_q
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "berserker"
     ):
         if game_state.player.berserker_crushing_leap_aiming:
@@ -705,7 +704,7 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
     
     if (
         event.key == pygame.K_r
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "summoner"
     ):
         aiming = begin_summoner_aim(
@@ -717,7 +716,7 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
 
     if (
         event.key == pygame.K_q
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "summoner"
     ):
         familiar_was_active = (
@@ -736,14 +735,14 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
     
     if (
         event.key == pygame.K_f
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "warlock"
     ):
         return False
     
     if (
         event.key == pygame.K_f
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "summoner"
     ):
         if getattr(event, "repeat", False):
@@ -758,7 +757,7 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
         return True
     if (
         event.key == pygame.K_q
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "paladin"
     ):
         request_paladin_shield_charge(game_state)
@@ -769,7 +768,7 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
 
     if (
         event.key == pygame.K_f
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "paladin"
     ):
         request_paladin_sacred_ground(
@@ -780,14 +779,14 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
     
     if (
         event.key == pygame.K_f
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "berserker"
     ):
         return False
     
     if (
         event.key == pygame.K_q
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "assassin"
     ):
         if getattr(event, "repeat", False):
@@ -802,7 +801,7 @@ def handle_act_three_key_event(event, game_state, *, belt_available=False):
     
     if (
         event.key == pygame.K_f
-        and FLOOR_CONFIGS[game_state.floor_index]["act"] == 3
+        and game_state.floor.presentation_act == 3
         and game_state.player.subclass == "assassin"
     ):
         if getattr(event, "repeat", False):

@@ -1,4 +1,5 @@
 from functools import lru_cache
+from copy import deepcopy
 import json
 import math
 
@@ -16,14 +17,17 @@ from acts.act_three.rune_master.effects import illuminated_art, draw_subpixel_ca
 from acts.act_three.rune_master.buttons import draw_rune_button
 
 
-@lru_cache(maxsize=1)
-def get_layout():
+@lru_cache(maxsize=2)
+def get_layout(legacy=False):
     with resources.open_text("assets/ui/layouts/act_3/bloody_altar.json", encoding="utf-8") as source:
         layout = json.load(source)
     if (layout.get("screen") != "bloody_altar" or layout.get("act") != 3
             or layout.get("schema_version") != 2 or layout.get("coordinate_space") != "frame"
             or layout.get("frame", {}).get("width") != 1280 or layout.get("frame", {}).get("height") != 720):
         raise ValueError("Invalid Act III bloody altar layout.")
+    if legacy:
+        layout["pacts"]["pact_04"] = deepcopy(layout["pacts"]["pact_01"])
+        layout["pact_container"].update(x=140, width=1000)
     return layout
 
 
@@ -74,12 +78,12 @@ def _local(spec, origin):
 
 @lru_cache(maxsize=36)
 def _card_layers(identifier, render_scale, index):
-    template = get_layout()["pacts"][f"pact_{index + 1:02d}"]
+    pact = PACTS_BY_ID[identifier]
+    template = get_layout(pact.rarity is None)["pacts"][f"pact_{index + 1:02d}"]
     spec = scale_figma_layout(template, render_scale * 4)
     card_bounds = figma_rect(spec["rect"])
     rarity_rect = figma_rect(spec["rarity"])
-    bounds = card_bounds.union(rarity_rect)
-    pact = PACTS_BY_ID[identifier]
+    bounds = card_bounds.union(rarity_rect) if pact.rarity is not None else card_bounds
     content = pygame.Surface(bounds.size, pygame.SRCALPHA)
     icon_rect = figma_rect(spec["icon"]).move(-bounds.x, -bounds.y)
     icon_path = f"assets/sprites/ui/act_3/bloody_altar/120/{pact.icon or pact.id}.png"
@@ -89,12 +93,13 @@ def _card_layers(identifier, render_scale, index):
     description = _description_spec(template["description"]["text"], pact.description)
     description = scale_figma_layout(description, render_scale * 4)
     draw_figma_text(content, _local(description, bounds), text_override=pact.description, wrap=True)
-    rarity = get_layout()["rarities"][pact.rarity]
-    badge = _image(rarity["asset_path"], rarity_rect.size)
-    if rarity.get("opacity", 1) < 1:
-        badge = badge.copy()
-        badge.set_alpha(round(255 * rarity["opacity"]))
-    content.blit(badge, rarity_rect.move(-bounds.x, -bounds.y))
+    if pact.rarity is not None:
+        rarity = get_layout()["rarities"][pact.rarity]
+        badge = _image(rarity["asset_path"], rarity_rect.size)
+        if rarity.get("opacity", 1) < 1:
+            badge = badge.copy()
+            badge.set_alpha(round(255 * rarity["opacity"]))
+        content.blit(badge, rarity_rect.move(-bounds.x, -bounds.y))
     sources = []
     background = spec["background"]
     for lit in (False, True):
@@ -118,7 +123,9 @@ def draw_altar_menu(screen, game_state, current_time=None, mouse_position=None, 
     if menu is None:
         return False
     current_time = pygame.time.get_ticks() if current_time is None else current_time
-    layout = get_layout() if render_scale == 1 else scale_figma_layout(get_layout(), render_scale)
+    layout = get_layout(bool(menu_altar(game_state).get("legacy")))
+    if render_scale != 1:
+        layout = scale_figma_layout(layout, render_scale)
     images = get_assets()
     if images.get("menu") is not menu:
         images["menu"] = menu

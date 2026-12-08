@@ -100,7 +100,7 @@ def draw_frame_overlays(
         target_floor_config = FLOOR_CONFIGS[
             game_state.floor_transition_target_index
         ]
-        target_act = target_floor_config["act"]
+        target_act = 3 if game_state.floor.presentation_act == 3 else target_floor_config["act"]
         target_act_floor = target_floor_config["act_floor"]
         transition_title_font = (
             act_one_fonts["title"]

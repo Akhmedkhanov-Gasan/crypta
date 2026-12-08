@@ -172,7 +172,7 @@ def prepare_frame_input(
         )
 
     menu_visual_theme = (
-        FLOOR_CONFIGS[game_state.floor_index]["act"]
+        game_state.floor.presentation_act
         if app_runtime.game_started
         else menu_state.menu_theme
     )

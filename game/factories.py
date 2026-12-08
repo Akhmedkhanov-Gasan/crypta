@@ -71,7 +71,11 @@ def create_floor_state(
             ENEMY_TYPES[enemy_type],
         )
 
-        if FLOOR_CONFIGS[floor_index]["act"] == 2:
+        if floor.get("presentation_act") == 3 and "config" not in enemy_data and enemy_data["position"] not in floor.get("trial_safe_cells", ()):
+            enemy_config = act_three_enemy_config(
+                enemy_type, floor.get("population_stage", FLOOR_CONFIGS[floor_index]["act_floor"]), enemy_config,
+            )
+        elif FLOOR_CONFIGS[floor_index]["act"] == 2:
             enemy_config = act_two_enemy_config(
                 enemy_type,
                 enemy_config,
@@ -333,6 +337,7 @@ def create_floor_state(
         act_one_revisit=act_one_revisit,
         trader_altar=floor.get("trader_altar"),
         act_three_bloody_altar=floor.get("act_three_bloody_altar"),
+        act_three_revisit=floor.get("act_three_revisit"),
         act_three_npcs=floor.get("npcs", []),
         act_three_ores=floor.get("ores", []),
         shadow_step_trial=floor.get("shadow_step_trial"),

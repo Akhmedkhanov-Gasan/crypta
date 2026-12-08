@@ -25,11 +25,16 @@ def prepare_refuge(data):
     data["passages"] = []
     data["stairs"] = (-100, -100)
     data["enemies"] = []
+    from levels import FLOOR_CONFIGS
+    from acts.act_three.room_generation import attach_act_three_passages
+
     for item in data["connectors"]:
-        if item["name"].startswith("exit_"):
-            x, y = item["position"]
-            line = data["map"][y]
-            data["map"][y] = line[:x] + "#" + line[x + 1:]
+        if item["name"] == "exit_south":
+            item["name"] = "exit_down"
+    index = next(i for i, config in enumerate(FLOOR_CONFIGS) if config.get("hidden_passage_room"))
+    target = next(i for i, config in enumerate(FLOOR_CONFIGS) if config["act"] == 2 and config["act_floor"] == 3)
+    data["passage_targets"] = {"exit_down": (target, "exit_up")}
+    attach_act_three_passages(data, index, len(FLOOR_CONFIGS))
     return data
 
 

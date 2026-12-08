@@ -98,6 +98,8 @@ def _retire(game_state, passage, replacement):
 
 def prepare_service_passages(game_state):
     floor = game_state.floor
+    if floor.act_three_revisit is not None:
+        return
     if not game_state.act_three.passage_tutorial_complete or floor.act_three_service_passages_prepared >= PLACEMENT_VERSION:
         return
     fixtures = [(npc["type"], get_npc_cells(npc)) for npc in floor.act_three_npcs if npc["type"] in SERVICE_NAMES]

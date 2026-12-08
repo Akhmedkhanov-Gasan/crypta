@@ -63,19 +63,13 @@ def draw_act_three_gameplay(
     from acts.act_three.presentation.trials.warlock import draw_spirit_view
 
     draw_spirit_view(screen, game_state, assets, current_time)
-    passage = game_state.floor.act_three_hidden_passage
-    if passage is not None and passage["location"] == "pre_oracle":
-        label = fonts["text"].render("ORACLE'S APPROACH", True, TEXT_COLOR)
-        screen.blit(label, label.get_rect(midtop=(ACT_THREE_VIEW_X + ACT_THREE_VIEW_WIDTH // 2, 2)))
-    else:
-        draw_floor_indicator(
-            screen,
-            fonts["text"],
-            game_state.floor_index,
-            ACT_THREE_VIEW_X
-            + ACT_THREE_VIEW_WIDTH // 2,
-            top=2,
-        )
+    draw_floor_indicator(
+        screen,
+        fonts["text"],
+        game_state.floor_index,
+        ACT_THREE_VIEW_X + ACT_THREE_VIEW_WIDTH // 2,
+        top=2,
+    )
     from acts.act_three.presentation.trials.berserker import draw_reset_hint
 
     draw_reset_hint(

@@ -138,6 +138,9 @@ def advance_floor_transition(game_state, current_time):
         from game.factories import create_floor_state
 
         game_state.visited_floors[game_state.floor_index] = game_state.floor
+        from acts.act_three.revisit.travel import prepare_floor
+
+        prepare_floor(game_state, target_index)
         target_floor = game_state.visited_floors.get(target_index)
 
         if target_floor is None:

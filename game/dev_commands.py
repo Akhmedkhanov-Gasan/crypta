@@ -22,6 +22,7 @@ CONSOLE_COMMANDS = (
     "level_1",
     "gold",
     "gold_10",
+    "teleport",
     "wake",
     "wake3",
     "wake3_warrior",
@@ -49,6 +50,7 @@ CONSOLE_HELP = (
     "level[_X] - add X levels and attribute points (default: 1)",
     "gold     - add 10 gold",
     "gold_X   - add X gold",
+    "teleport[_XX] - travel to a tower floor; omit XX to list available floors",
     *ACT_ONE_CONSOLE_HELP,
     *ACT_TWO_CONSOLE_HELP,
     *ACT_THREE_CONSOLE_HELP,
@@ -57,6 +59,12 @@ CONSOLE_HELP = (
     "W / S    - previous or next active suggestion",
     "Esc / ~  - close console",
 )
+
+
+def console_commands(game_state):
+    from game.floor_teleport import available_floors
+
+    return (*CONSOLE_COMMANDS, *(f"teleport_{number}" for number in sorted(available_floors(game_state))))
 
 
 def execute_console_command(
@@ -72,6 +80,11 @@ def execute_console_command(
 
     name = parts[0]
     player = game_state.player
+
+    if name == "teleport":
+        from game.floor_teleport import teleport_to_floor
+
+        return teleport_to_floor(game_state, parts, close_console)
 
     if name == "level":
         if len(parts) > 2:

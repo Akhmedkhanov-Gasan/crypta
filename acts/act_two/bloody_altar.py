@@ -37,13 +37,7 @@ def bloody_pact_is_available(player, pact_id: str) -> bool:
         return False
 
     if pact_id == BROKEN_SEAL:
-        return (
-            player.selected_rune_id is not None
-            or (
-                player.act_two.bloody_altar_from_console
-                and player.act_two.bloody_pact_id == BROKEN_SEAL
-            )
-        )
+        return player.selected_rune_id is not None
 
     return True
 
@@ -76,7 +70,7 @@ def interact_with_bloody_altar(game_state: GameState) -> bool:
     game_state.player_attack_targets = []
     add_log_message(
         game_state.combat_log,
-        "The altar offers four bloody pacts.",
+        f"The altar offers {sum(bloody_pact_is_available(game_state.player, pact_id) for pact_id in BLOODY_PACT_ORDER)} bloody pacts.",
         category="altar",
     )
     return True

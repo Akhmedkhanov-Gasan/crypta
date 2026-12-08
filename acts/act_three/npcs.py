@@ -92,6 +92,7 @@ def open_npc_dialog(game_state, npc, current_time):
 
 def close_npc_dialog(game_state, current_time):
     state = game_state.act_three
+    state.revisit_rune_menu = False
     if state.npc_menu_from_console is not None:
         state.npc_menu_from_console = None
         state.trader_tab = None
@@ -163,6 +164,10 @@ def continue_npc_dialog(game_state, current_time):
 
 
 def advance_npc_dialog(game_state, current_time):
+    from acts.act_three.revisit.pedestal import advance
+
+    if advance(game_state, current_time):
+        return
     state = game_state.act_three
     if state.npc_menu_from_console is not None:
         if state.npc_dialog_floor_index != game_state.floor_index or game_state.player.health <= 0 or game_state.game_won:

@@ -1,7 +1,6 @@
 import pygame
 
-from levels import FLOOR_CONFIGS
-from game.floor_identity import tower_floor_number
+from game.floor_identity import floor_location_act, tower_floor_number
 
 
 _ROMAN_VALUES = (
@@ -34,11 +33,8 @@ def roman_number(number):
 
 
 def floor_indicator_text(floor_index):
-    floor_config = FLOOR_CONFIGS[floor_index]
     tower_floor = tower_floor_number(floor_index)
-    act_number = roman_number(
-        floor_config.get("presentation_act", floor_config["act"])
-    )
+    act_number = roman_number(floor_location_act(floor_index))
 
     return (
         f"FLOOR {tower_floor}"

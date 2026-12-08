@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from acts.act_two.bloody_altar_catalog import BLOODY_PACTS
 
 
 @dataclass(frozen=True)
@@ -6,7 +7,7 @@ class Pact:
     id: str
     name: str
     description: str
-    rarity: str = "common"
+    rarity: str | None = "common"
     precursor: str | None = None
     icon: str | None = None
 
@@ -25,6 +26,8 @@ PACTS = (
     Pact("splintered_heart", "Splintered Heart", "+75% damage.\nLose 40% maximum HP, replacing Glass Heart's original sacrifice.", "rare", "glass_heart"),
     Pact("endless_hunger", "Endless Hunger", "Heal for 40% of direct hero damage.\nTake 50% more attack damage. All other healing is forbidden.", "rare", "blood_hunger"),
 )
+LEGACY_PACTS = tuple(Pact(pact.id, pact.name, f"{pact.reward}\n{pact.sacrifice}", rarity=None) for pact in BLOODY_PACTS)
+PACTS = (*PACTS, *LEGACY_PACTS)
 PACTS_BY_ID = {pact.id: pact for pact in PACTS}
 RARITY_WEIGHTS = {"common": 100, "rare": 35, "legendary": 6}
 RARITY_COLORS = {"common": (167, 167, 167), "rare": (184, 126, 192), "legendary": (211, 160, 75)}
@@ -41,5 +44,5 @@ def services_are_blocked(player):
 def eligible_pacts(player):
     if player.act_three.altar_pact_id is not None:
         return ()
-    return tuple(pact for pact in PACTS
-                 if pact.precursor is None or player.act_two.bloody_pact_id == pact.precursor)
+    return tuple(pact for pact in PACTS if pact.rarity is not None
+                 and (pact.precursor is None or player.act_two.bloody_pact_id == pact.precursor))

@@ -21,7 +21,7 @@ ACT_THREE_FLOORS = (
         "generated_piece_count": 11,
         "trial_room": True,
         "required_room_paths": (
-            "assets/maps/act_3/rooms/room_corner_se_01.tmx",
+            "assets/maps/act_3/rooms/key_rooms/room_corner_altar_se_01.tmx",
             "assets/maps/act_3/rooms/key_rooms/lantern_warden_room.tmx",
             "assets/maps/act_3/rooms/key_rooms/blacksmith_room.tmx",
         ),
@@ -54,7 +54,7 @@ ACT_THREE_FLOORS = (
         "act": 3,
         "act_floor": 4,
         "presentation_act": 3,
-        "location_id": "hidden_pre_oracle",
+        "location_id": "oracle_arena",
         "hidden_passage_room": True,
         "map_path": "assets/maps/act_3/rooms/act_2_rooms/act_2_pre_oracle.tmx",
     },

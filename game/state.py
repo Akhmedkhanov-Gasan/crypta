@@ -333,6 +333,7 @@ class FloorState(AttributeMapping):
     act_one_revisit: ActOneRevisitState | None = None
     trader_altar: tuple[int, int] | None = None
     act_three_bloody_altar: dict[str, Any] | None = None
+    act_three_revisit: dict[str, Any] | None = None
     trader_urn_effect: dict | None = None
     act_three_npcs: list[dict[str, Any]] = field(
         default_factory=list

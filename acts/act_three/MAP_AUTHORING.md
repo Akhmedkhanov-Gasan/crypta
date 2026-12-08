@@ -4,6 +4,18 @@ The current route contains the Oracle arena after awakening and two generated fl
 
 ## Room templates
 
+Act Three revisits of the lower floors are implemented in `acts/act_three/revisit`. They retain the original tower floor indices and use the current presentation and subclass controls. The Oracle refuge connects to floors 7, 6, 5 and finally the Warden's floor 4; the lower gate remains sealed. Each revisit layout is generated once and retained in `visited_floors`.
+
+The inherited rune pedestal belongs on floor 5, with three accessible north-facing wall runes. The old blood-pact altar belongs on floor 6. Their previous activation and claim states are carried over from the original floors. Previously completed rewards and sacrificed runes cannot be claimed again. The Warden room's `boss_corpse` entity currently triggers a comment only.
+
+Keep lower-floor story maps in `act_2_rooms`; that directory is excluded from the ordinary template pool. Ordinary templates in `regular` are shared with the upper floors. New template paths must retain valid relative TSX references when files move between folders.
+
+The lower floors use the explicit narrow-room pool in `acts/act_three/revisit/layout.py`: five small regular rooms, four L-corridors and two short straight corridors. Large halls, paired exits and large junctions are excluded. Entry template 03 has a single structural entrance; the three exit variants remain available. Add future lower-floor templates to this pool explicitly. Room selection prefers turns over consecutive rooms along the same axis.
+
+The floor indicator follows the original location's act and tower number, independently of the current presentation. The Oracle arena before and after awakening and the Oracle refuge all display floor 8, Act II.
+
+Console command `teleport_XX` uses the displayed tower floor number. `teleport` lists the allowed destinations, and Tab completion offers only the current stage's floors: 1–4 in the first stage, 1–8 in the second, and 4–11 in the current third-stage route. Third-stage floor 8 targets the Oracle refuge; floors 4–7 use their revisit versions. Teleporting does not grant missing rune or pact rewards or unlock the guide's route tutorial.
+
 Save room templates in `assets/maps/act_3/rooms` or its subdirectories as `room_*.tmx` or `corridor_*.tmx`. The generator discovers nested templates in both loose and packed resources. Keep story rooms in `key_rooms` and configure their paths explicitly. Put entry variants in `room_entry` and exit variants in `room_exit`. The generator randomly selects one template from each configured directory and excludes the other variants from the ordinary room pool.
 
 Use finite orthogonal maps with square 64 px tiles and CSV tile layers. Keep the existing rendering layer prefixes. Use the `Ground` layer for floor tiles and `Blocked` or `Collision` for solid collision rectangles. Thin `Barriers` rectangles block movement between cells.

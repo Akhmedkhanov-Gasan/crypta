@@ -225,6 +225,10 @@ def resolve_act_three_player_action(
         return ActThreePlayerActionResult(movement_blocked=True)
 
     from acts.act_three.quests.trader_urn import interact_with_trader_altar
+    from acts.act_three.revisit.pedestal import interact as interact_revisit
+
+    if interact_revisit(game_state, target, started_at):
+        return ActThreePlayerActionResult(movement_blocked=True)
 
     from acts.act_three.bloody_altar.runtime import altar_position, open_altar
 

@@ -11,6 +11,9 @@ def prepare_destination(game_state):
     if floor is None:
         floor = create_floor_state(index, trial_subclass=game_state.player.subclass)
         game_state.visited_floors[index] = floor
+    from acts.act_three.revisit.travel import ensure_refuge_exit
+
+    ensure_refuge_exit(floor)
     passage = floor.act_three_hidden_passage
     passage.update(revealed=True, opened=True)
     remove_wall_tiles(floor)
