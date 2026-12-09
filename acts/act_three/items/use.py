@@ -126,6 +126,9 @@ def valid_consumable_target(game_state, item_id, target):
 
 
 def _damage_enemy(game_state, enemy, amount, item_id):
+    from acts.act_three.enemies.armored.armor import absorb_armor_damage
+
+    amount = absorb_armor_damage(game_state, enemy, amount)
     amount = min(enemy.health, amount)
     enemy.health -= amount
     destination = (enemy.column, enemy.row)

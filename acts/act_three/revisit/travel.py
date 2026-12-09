@@ -32,10 +32,16 @@ def prepare_floor(game_state, index):
         return
     previous = game_state.visited_floors.get(index)
     if previous is not None and previous.act_three_revisit is not None:
+        from acts.act_three.enemies.armored.generation import configure_revisit
+
+        configure_revisit(previous, index)
         return
     from game.factories import create_floor_state
     from acts.act_three.revisit.progress import restore_progress
 
     floor = create_floor_state(index, floor_data=build_floor(index))
+    from acts.act_three.enemies.armored.generation import configure_revisit
+
+    configure_revisit(floor, index)
     restore_progress(game_state.player, floor, previous)
     game_state.visited_floors[index] = floor

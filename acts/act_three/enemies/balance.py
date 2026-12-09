@@ -99,12 +99,17 @@ def act_three_enemy_config(enemy_type, act_floor, base_config=None):
     }
     if "heal_amount" in config:
         config["heal_amount"] += damage_steps
+    if act_floor >= 5:
+        config["damage_by_mode"] = {
+            mode: (tuple(value + 1 for value in values), weights)
+            for mode, (values, weights) in config["damage_by_mode"].items()
+        }
     return config
 
 
 def enemy_config_for_spawn(game_state, enemy_type, position):
     from enemies import ENEMY_TYPES
-    from levels import FLOOR_CONFIGS
+    from acts.act_three.enemies.difficulty import combat_depth
 
     floor = game_state.floor
     rune_trial = floor.rune_trial
@@ -116,5 +121,5 @@ def enemy_config_for_spawn(game_state, enemy_type, position):
         return ENEMY_TYPES[enemy_type]
     return act_three_enemy_config(
         enemy_type,
-        FLOOR_CONFIGS[game_state.floor_index]["act_floor"],
+        combat_depth(game_state),
     )

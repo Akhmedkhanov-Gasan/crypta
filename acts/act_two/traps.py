@@ -86,7 +86,9 @@ def _damage_enemies_on_trap(
         ):
             continue
 
-        damage = min(SPIKE_TRAP_DAMAGE, enemy.health)
+        from acts.act_three.enemies.armored.armor import absorb_armor_damage
+
+        damage = min(absorb_armor_damage(game_state, enemy, SPIKE_TRAP_DAMAGE), enemy.health)
         damage = limit_oracle_phase_one_damage(
             enemy,
             damage,

@@ -19,6 +19,7 @@ def character_panel_rectangles(layout, player):
         rectangles[f"combat_stat:{name}"] = stat_row_rectangle(row)
     for index, rectangle in enumerate(get_act_two_belt_slot_rectangles(layout)):
         rectangles[f"belt:{index}"] = rectangle
+    rectangles["ability:e"] = figma_rect(layout["down_bar"]["ability"]["hitbox"])
     if any(pending.values()):
         rectangles["confirm"] = figma_rect(panel["confirm"]["hitbox"])
     return rectangles

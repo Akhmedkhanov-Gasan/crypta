@@ -18,7 +18,7 @@ from acts.act_three.progression import (
 )
 from application.directional_input import CHORD_MOVEMENT_KEYS, movement_direction_for_key
 from game.combat_log import add_log_message
-from presentation.directional_focus import move_focus
+from presentation.directional_focus import move_panel_focus
 
 
 def can_open_character_panel(game_state, movement_available):
@@ -45,6 +45,17 @@ def set_sidebar_tab(game_state, tab):
     game_state.act_three.journal_drag_offset = 0.0
     game_state.act_three.character_panel_focus = None
     game_state.act_three.character_panel_keyboard_focus = tab == "stats"
+    if tab == "stats":
+        layout = get_player_hud_layout(game_state.player)
+        panel = layout["right_bar"]["character_panel"]
+        belt_slots = layout["down_bar"]["consumable_belt"]["slots"]
+        rectangles = get_character_panel_focus_rectangles(
+            panel, belt_slots, game_state.player, layout["down_bar"]["abilities"]["slots"],
+        )
+        focus = next((name for name in rectangles if name.startswith("attribute:") and name.endswith(":plus")), None)
+        if focus is None:
+            focus = next((name for name in rectangles if name.startswith("belt:")), None)
+        game_state.act_three.character_panel_focus = focus
     if tab == "journal":
         game_state.act_three.journal_scroll_ratio = 1.0
 
@@ -93,7 +104,9 @@ def handle_character_panel_key(event, game_state, can_open):
     layout = get_player_hud_layout(game_state.player)
     panel = layout["right_bar"]["character_panel"]
     belt_slots = layout["down_bar"]["consumable_belt"]["slots"]
-    rectangles = get_character_panel_focus_rectangles(panel, belt_slots, game_state.player)
+    rectangles = get_character_panel_focus_rectangles(
+        panel, belt_slots, game_state.player, layout["down_bar"]["abilities"]["slots"],
+    )
     focus = resolve_character_panel_focus(rectangles, state.character_panel_focus)
     state.character_panel_focus = focus
     state.character_panel_keyboard_focus = True
@@ -116,9 +129,15 @@ def handle_character_panel_key(event, game_state, can_open):
         return True
 
     if event.key in CHORD_MOVEMENT_KEYS:
-        state.character_panel_focus = move_focus(
+        state.character_panel_focus = move_panel_focus(
             rectangles, focus, movement_direction_for_key(event.key),
         )
+    elif focus_parts[0] == "ability" and event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER):
+        if not getattr(event, "repeat", False):
+            set_sidebar_tab(game_state, "closed")
+            pygame.event.post(pygame.event.Event(
+                pygame.KEYDOWN, key={"e": pygame.K_e, "q": pygame.K_q, "f": pygame.K_f}[focus_parts[1]],
+            ))
     elif event.key == pygame.K_SPACE and not getattr(event, "repeat", False):
         confirm_character_panel_upgrades(game_state)
     elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and not getattr(event, "repeat", False):

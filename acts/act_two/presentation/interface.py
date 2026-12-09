@@ -23,6 +23,7 @@ from application.ground_items import ground_item_input_available
 from presentation.ground_items import draw_ground_item_window
 from presentation.status import draw_status
 from systems.player_combat import basic_attack_damage_range
+from presentation.window_transitions import WindowTransitions
 
 
 class ActTwoInterface:
@@ -43,6 +44,7 @@ class ActTwoInterface:
         self.bloody_altar_layout = bloody_altar_layout
         self.oracle_ui_layout = oracle_ui_layout
         self.oracle_ui_assets = oracle_ui_assets
+        self.window_transitions = WindowTransitions()
 
     def draw(
         self,
@@ -56,6 +58,7 @@ class ActTwoInterface:
         oracle_world_frame,
         continuous_movement_available,
     ):
+        self.window_transitions.reset_scope((id(game_state), id(game_state.floor), surface.get_size()))
         if game_state.class_selection_open:
             return
 
@@ -125,37 +128,51 @@ class ActTwoInterface:
             player.act_two.bloody_pact_id,
             dragged_consumable_slot=input_state.dragged_consumable_slot,
             keyboard_focus=keyboard_focus_rectangle(self.hud_layout, player) if game_state.act_two_stats_open else None,
+            panel_transitions=self.window_transitions,
+            transition_time=current_time,
         )
         if player.health > 0 and not game_state.game_won and game_state.floor_transition_started_at < 0:
             draw_minimap(surface, game_state, self.hud_layout, self.sprites)
-            if game_state.act_two_map_open:
-                draw_full_map(surface, game_state, self.fonts["log"], self.fonts["sidebar_heading"], self.hud_layout, self.sprites)
+            self.window_transitions.draw(
+                "map", surface, game_state.act_two_map_open, current_time,
+                lambda layer: draw_full_map(layer, game_state, self.fonts["log"], self.fonts["sidebar_heading"], self.hud_layout, self.sprites),
+                offset=(0, 0),
+            )
 
-        if game_state.rune_selection_open:
-            draw_rune_selection(
-                surface,
+        self.window_transitions.draw(
+            "runes", surface, game_state.rune_selection_open, current_time,
+            lambda layer: draw_rune_selection(
+                layer,
                 game_state,
                 self.fonts,
                 self.sprites,
                 mouse_position,
-            )
-        if game_state.trade_screen_open:
-            draw_act_two_trade_window(
-                surface,
+            ),
+            offset=(0, 0),
+        )
+        self.window_transitions.draw(
+            "trade", surface, game_state.trade_screen_open, current_time,
+            lambda layer: draw_act_two_trade_window(
+                layer,
                 self.sprites,
                 self.trade_layout,
                 self.fonts,
                 mouse_position,
                 keyboard_focus=player.act_two.trade_focus if player.act_two.trade_keyboard_focus else None,
-            )
-        if game_state.bloody_altar_open:
-            draw_bloody_altar_window(
-                surface,
+            ),
+            offset=(0, 0),
+        )
+        self.window_transitions.draw(
+            "altar", surface, game_state.bloody_altar_open, current_time,
+            lambda layer: draw_bloody_altar_window(
+                layer,
                 game_state,
                 self.sprites,
                 self.bloody_altar_layout,
                 mouse_position,
-            )
+            ),
+            offset=(0, 0),
+        )
         if ground_item_input_available(game_state):
             draw_ground_item_window(
                 surface,
@@ -164,7 +181,10 @@ class ActTwoInterface:
                 self.sprites,
                 self.fonts,
                 current_time,
+                transitions=self.window_transitions,
             )
+        else:
+            self.window_transitions.discard("loot")
 
         draw_act_two_death_dialogue_overlay(
             surface,

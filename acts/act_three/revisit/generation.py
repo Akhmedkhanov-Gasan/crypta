@@ -70,6 +70,7 @@ def place_pedestal(floor):
 
 def build_floor(index):
     from levels import FLOOR_CONFIGS
+    from acts.act_three.enemies.difficulty import revisit_depth
 
     original = FLOOR_CONFIGS[index]
     if original["act"] == 1:
@@ -98,7 +99,8 @@ def build_floor(index):
         populate_act_three_chests(floor, 2)
         populate_act_three_crates(floor)
     floor["presentation_act"] = 3
-    floor["population_stage"] = 2
+    floor["population_stage"] = revisit_depth(index)
+    floor["combat_depth"] = floor["population_stage"]
     floor["passage_targets"] = passage_targets(index)
     attach_act_three_passages(floor, index, len(FLOOR_CONFIGS))
     reachable = reachable_cells(floor["map"], floor["player_start"], floor["barriers"])

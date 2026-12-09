@@ -70,6 +70,8 @@ def _draw_charge_mask(screen, mask, ratio):
 def draw_belt_abilities(screen, player, assets, layout, mouse_position):
     slots = layout["down_bar"]["abilities"]["slots"]
     hovered = hovered_ability_slot(slots, mouse_position)
+    if hovered is not None and not is_ability_slot_unlocked(player, hovered):
+        hovered = None
     scale = assets.get("hud_render_scale", 1.0)
     now = pygame.time.get_ticks()
     for name, slot in slots.items():

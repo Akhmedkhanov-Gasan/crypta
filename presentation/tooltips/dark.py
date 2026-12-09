@@ -56,7 +56,7 @@ def _draw_panel(panel, scale, padding, title_height):
     panel.blit(_panel_background(panel.get_size(), scale, padding, title_height), (0, 0))
 
 
-def draw_tooltip(screen, content, anchor, *, scale=1.0, above=False, opacity=1.0):
+def draw_tooltip(screen, content, anchor, *, scale=1.0, above=False, opacity=1.0, beside=None, beside_gap=None):
     draw_shared_tooltip(
         screen, content, anchor,
         scale=scale,
@@ -65,4 +65,6 @@ def draw_tooltip(screen, content, anchor, *, scale=1.0, above=False, opacity=1.0
         title_color=(216, 216, 216),
         body_color=(190, 190, 190),
         panel_renderer=_draw_panel,
+        beside=beside,
+        beside_gap=beside_gap,
     )

@@ -107,7 +107,7 @@ def ability_tooltip_content(
     player,
     slot,
 ):
-    if slot is None:
+    if slot is None or not is_ability_slot_unlocked(player, slot):
         return None
 
     ability = get_ability_definition(
@@ -117,11 +117,6 @@ def ability_tooltip_content(
 
     if ability is None:
         return None
-
-    unlocked = is_ability_slot_unlocked(
-        player,
-        slot,
-    )
 
     if ability.inherited:
         selected_rune = RUNES_BY_ID.get(
@@ -148,16 +143,6 @@ def ability_tooltip_content(
     slot_title = (
         f"{slot.upper()}  |  {title}"
     )
-
-    if not unlocked:
-        return TooltipContent(
-            title=f"{slot_title}  |  LOCKED",
-            lines=(
-                *description_lines,
-                "This ability has not been unlocked.",
-            ),
-            accent=_LOCKED_ACCENT,
-        )
 
     from acts.act_three.abilities.charges import ability_is_passive
 

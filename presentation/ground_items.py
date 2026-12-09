@@ -112,7 +112,17 @@ def draw_ground_item_window(
     current_time,
     *,
     scale=1.0,
+    transitions=None,
 ):
+    if transitions is not None:
+        transitions.draw(
+            "loot", screen, window.is_open, current_time,
+            lambda layer: draw_ground_item_window(
+                layer, game_state, window, sprites, fonts, current_time, scale=scale,
+            ),
+            offset=(0, 0),
+        )
+        return
     if not window.is_open:
         return
 

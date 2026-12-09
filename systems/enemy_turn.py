@@ -77,7 +77,9 @@ def _advance_enemy_bleed(game_state: GameState, enemy) -> bool:
     if enemy.bleed_turns <= 0 or enemy.bleed_damage <= 0:
         return False
 
-    damage = min(enemy.health, enemy.bleed_damage)
+    from acts.act_three.enemies.armored.armor import absorb_armor_damage
+
+    damage = min(enemy.health, absorb_armor_damage(game_state, enemy, enemy.bleed_damage))
     damage = limit_oracle_phase_one_damage(
         enemy,
         damage,
@@ -246,6 +248,9 @@ def resolve_enemy_turn(
     maintain_safety(game_state)
     player_in_trial = player_is_safe(game_state.floor)
     if run_prelude:
+        from acts.act_three.enemies.armored.seals import advance_seals
+
+        advance_seals(game_state.floor, tick=True)
         update_oracle_projectiles(game_state)
         resolve_summoner_familiar_turn(game_state)
 
@@ -435,6 +440,11 @@ def resolve_enemy_turn(
                 hazard_costs,
             )
             continue
+        if game_state.floor.presentation_act == 3:
+            from acts.act_three.enemies.armored.behavior import resolve_armored_preparation
+
+            if resolve_armored_preparation(game_state, enemy):
+                continue
         if (
             enemy.behavior_state
             is EnemyBehaviorState.PREPARING_ATTACK
@@ -872,6 +882,11 @@ def resolve_enemy_turn(
             if not crate.is_broken
         )
         attack_blocking_positions.update(game_state.floor.trial_safe_cells)
+        if game_state.floor.presentation_act == 3:
+            from acts.act_three.enemies.armored.behavior import take_armored_turn
+
+            if take_armored_turn(game_state, enemy, occupied_positions, attack_blocking_positions, hazard_costs):
+                continue
         turn_handler = (
             enemy_turn_handlers.get(enemy.type)
             if enemy_turn_handlers is not None

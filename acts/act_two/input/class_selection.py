@@ -8,12 +8,12 @@ from presentation.layout import CLASS_SELECTION_READY_MS
 
 
 _CLASS_BY_KEY = {
-    pygame.K_1: "warrior",
-    pygame.K_KP1: "warrior",
-    pygame.K_2: "rogue",
-    pygame.K_KP2: "rogue",
-    pygame.K_3: "mage",
-    pygame.K_KP3: "mage",
+    pygame.K_1: "mage",
+    pygame.K_KP1: "mage",
+    pygame.K_2: "warrior",
+    pygame.K_KP2: "warrior",
+    pygame.K_3: "rogue",
+    pygame.K_KP3: "rogue",
 }
 
 

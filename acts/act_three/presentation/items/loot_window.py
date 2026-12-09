@@ -8,6 +8,7 @@ from acts.act_three.trader_catalog import TRADER_ITEMS, TRADER_SELL_ITEMS
 from presentation.figma_ui import get_figma_font
 from presentation.text import fit_text_to_width
 from presentation.tooltips.highlights import draw_selection_highlight
+from presentation.window_transitions import window_transitions
 
 
 def _font(family, size, scale):
@@ -134,8 +135,11 @@ def draw_native_loot_overlay(target, game_state, window, assets, fonts, current_
     from settings import GAME_HEIGHT, GAME_WIDTH
 
     scale = min(target.get_width() / GAME_WIDTH, target.get_height() / GAME_HEIGHT)
+    transitions = window_transitions(assets, "loot_window_transitions", target, game_state)
     draw_ground_item_window(
         target, game_state, window, assets["ground_item_window_sprites"], fonts, current_time,
         scale=scale,
+        transitions=transitions,
     )
-    draw_pickup_feedback(target, game_state, window, current_time, show_prompt=False, scale=scale)
+    if window.is_open:
+        draw_pickup_feedback(target, game_state, window, current_time, show_prompt=False, scale=scale)

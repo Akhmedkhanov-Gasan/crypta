@@ -71,12 +71,21 @@ def _tooltip_rectangle(
     height,
     scale=1.0,
     above=False,
+    beside=None,
+    beside_gap=None,
 ):
     screen_rectangle = screen.get_rect()
-    offset = round(_TOOLTIP_OFFSET * scale)
+    offset = round((_TOOLTIP_OFFSET if beside is None or beside_gap is None else beside_gap) * scale)
     margin = max(1, round(8 * scale))
     rectangle = pygame.Rect(0, 0, width, height)
-    if above:
+    if beside is not None:
+        left_space = beside.left - offset - screen_rectangle.left - margin
+        right_space = screen_rectangle.right - margin - beside.right - offset
+        if left_space >= width or left_space >= right_space:
+            rectangle.midright = (beside.left - offset, anchor[1])
+        else:
+            rectangle.midleft = (beside.right + offset, anchor[1])
+    elif above:
         rectangle.midbottom = (anchor[0], anchor[1] - offset)
         if rectangle.top < margin:
             rectangle.midtop = (anchor[0], anchor[1] + offset)
@@ -104,6 +113,8 @@ def draw_tooltip(
     title_color=None,
     body_color=(220, 213, 202),
     panel_renderer=None,
+    beside=None,
+    beside_gap=None,
 ):
     if anchor is None or opacity <= 0:
         return
@@ -163,6 +174,8 @@ def draw_tooltip(
         height,
         scale,
         above,
+        beside,
+        beside_gap,
     )
 
     shadow = pygame.Surface(

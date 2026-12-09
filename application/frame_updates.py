@@ -142,7 +142,7 @@ class ApplicationFrameUpdater:
         )
         if (
             game_state.class_selection_open
-            and game_state.class_selection_choice_started_at > 0
+            and game_state.class_selection_choice is not None
             and current_time - game_state.class_selection_choice_started_at
             >= CLASS_SELECTION_CHOICE_END_MS
         ):

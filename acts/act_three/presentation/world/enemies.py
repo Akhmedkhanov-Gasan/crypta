@@ -33,6 +33,7 @@ from acts.act_three.presentation.combat_effects import (
 )
 from acts.act_three.presentation.lighting import draw_actor_shadow
 from acts.act_three.presentation.enemies.combat_visibility import register_enemy_overlay
+from acts.act_three.presentation.enemies.armored_presence import draw_armored_presence
 from acts.act_three.presentation.status_effects import (
     _draw_healing_aura,
     _draw_warlock_curse_aura,
@@ -268,6 +269,7 @@ def draw_world_enemies(
             )
 
 
+        draw_armored_presence(context.view_surface, enemy, enemy_position, ACT_THREE_TILE_SIZE, current_time)
         if enemy.health > 0 and enemy.binding_turns > 0:
             draw_binding_chains(
                 context.view_surface, enemy_position,
@@ -284,6 +286,11 @@ def draw_world_enemies(
             fonts["sidebar_numbers"],
         )
         stun_started_at = stun_visuals.get(id(enemy))
+        from acts.act_three.presentation.enemies.armored import draw_armor_impact
+
+        draw_armored_presence(context.view_surface, enemy, enemy_position, ACT_THREE_TILE_SIZE,
+                              current_time, foreground=True)
+        draw_armor_impact(context.view_surface, enemy, enemy_position, current_time)
         if enemy.type == "goblin":
             draw_goblin_summoning(
                 context.view_surface, enemy, enemy_position, current_time,
@@ -334,7 +341,7 @@ def draw_world_enemies(
 
             draw_possession_mark(context.view_surface, enemy_position, enemy.footprint_width, current_time,
                                   height=enemy.footprint_height)
-        if enemy.health > 0 and enemy.is_aggro and not enemy.possessed_by_summoner:
+        if enemy.health > 0 and enemy.is_aggro and not enemy.possessed_by_summoner and not enemy.is_armored:
             pygame.draw.rect(
                 context.view_surface,
                 DANGER_BORDER_COLOR,

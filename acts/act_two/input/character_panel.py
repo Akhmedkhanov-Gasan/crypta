@@ -10,7 +10,7 @@ from acts.act_two.progression import (
 )
 from application.directional_input import CHORD_MOVEMENT_KEYS, movement_direction_for_key
 from game.combat_log import add_log_message
-from presentation.directional_focus import move_focus
+from presentation.directional_focus import move_panel_focus
 from presentation.journal import scroll_journal
 from systems.player_abilities import cancel_ability_aiming
 
@@ -91,9 +91,12 @@ def handle_panel_key(event, game_state, layout):
         player.act_two.interface_focus = f"attribute:{focus_parts[1]}"
         return True
     if event.key in CHORD_MOVEMENT_KEYS:
-        player.act_two.interface_focus = move_focus(rectangles, focus, movement_direction_for_key(event.key))
+        player.act_two.interface_focus = move_panel_focus(rectangles, focus, movement_direction_for_key(event.key))
     elif not getattr(event, "repeat", False):
-        if event.key == pygame.K_SPACE or (focus == "confirm" and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER)):
+        if focus.startswith("ability:") and event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER):
+            set_panel_open(game_state, False)
+            pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_e))
+        elif event.key == pygame.K_SPACE or (focus == "confirm" and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER)):
             confirmed, message = confirm_queued_act_two_attribute_upgrades(player)
             if confirmed:
                 add_log_message(game_state.combat_log, message, category="progress")

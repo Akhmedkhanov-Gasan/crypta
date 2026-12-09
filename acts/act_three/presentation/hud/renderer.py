@@ -3,9 +3,11 @@ from acts.act_three.abilities.paladin_runes import effective_dodge_chance
 from acts.act_three.bloody_altar.effects import critical_multiplier
 
 import pygame
+from presentation.window_transitions import window_transitions
 from acts.act_three.presentation.hud.belt_art import draw_belt_frame, draw_belt_abilities, draw_belt_image
 from acts.act_three.presentation.hud.status_effects import draw_player_statuses
-from acts.act_three.presentation.hud.slot_highlight import draw_slot_highlight
+from acts.act_three.presentation.hud.slot_highlight import draw_belt_slot_highlight, draw_slot_highlight
+from acts.act_three.presentation.hud.ability_tooltips import ability_tooltip_content
 
 from acts.act_three.equipment import equipment_rank_bonus
 from acts.act_three.items.use import HEALING_ITEMS
@@ -540,7 +542,7 @@ def _draw_consumables(
         is_drag_source = moving and drag.from_belt and drag.slot == index
         if moving and not is_drag_source and index < len(stored_items):
             if drag.from_belt or drag.item in TRADER_ITEMS:
-                draw_slot_highlight(screen, hitbox, scale=assets.get("hud_render_scale", 1.0), focused=is_hovered)
+                draw_belt_slot_highlight(screen, hitbox, scale=assets.get("hud_render_scale", 1.0), focused=is_hovered)
 
         if item is None or is_drag_source:
             continue
@@ -549,7 +551,7 @@ def _draw_consumables(
             hovered_item = item
 
         if not moving and (is_hovered or player.act_three.consumable_aim_slot == index):
-            draw_slot_highlight(
+            draw_belt_slot_highlight(
                 screen, hitbox, scale=assets.get("hud_render_scale", 1.0),
                 focused=player.act_three.consumable_aim_slot == index,
             )
@@ -730,7 +732,9 @@ def _draw_character_panel(
     pending_points = get_pending_attribute_points(player)
     panel = layout["right_bar"]["character_panel"]
     belt_slots = layout["down_bar"]["consumable_belt"]["slots"]
-    rectangles = get_character_panel_focus_rectangles(panel, belt_slots, player)
+    rectangles = get_character_panel_focus_rectangles(
+        panel, belt_slots, player, layout["down_bar"]["abilities"]["slots"],
+    )
     focus = resolve_character_panel_focus(rectangles, game_state.act_three.character_panel_focus)
     keyboard_focus = game_state.act_three.character_panel_keyboard_focus
     tooltip_position = rectangles[focus].midright if keyboard_focus else mouse_position
@@ -742,7 +746,7 @@ def _draw_character_panel(
     equipment_unlocked = player.act_three.inventory_unlocked and player.act_three.blacksmith_quest.get("completed", False)
     if not equipment_unlocked and hovered_item is not None and hovered_item[0] == "equipment":
         hovered_item = None
-    if keyboard_focus and focus_parts[0] not in ("inventory", "belt", "confirm"):
+    if keyboard_focus and focus_parts[0] not in ("inventory", "belt", "ability", "confirm"):
         hovered_item = tuple(focus_parts[:2])
     _blit_asset(
         screen,
@@ -931,18 +935,24 @@ def _draw_character_panel(
         slot_index = sorted(belt_slots).index(focus_parts[1])
         item_id = get_act_two_consumable_slots(player)[slot_index]
         tooltip_content = _belt_tooltip(player, item_id, healing_consumables_are_blocked(player))
+    if keyboard_focus and focus_parts[0] == "ability":
+        tooltip_content = ability_tooltip_content(player, focus_parts[1])
 
-    if keyboard_focus and (focus_parts[0] in ("belt", "confirm") or len(focus_parts) == 3):
-        draw_slot_highlight(
+    if keyboard_focus and (focus_parts[0] in ("belt", "ability", "confirm") or len(focus_parts) == 3):
+        draw_highlight = draw_belt_slot_highlight if focus_parts[0] in ("belt", "ability") else draw_slot_highlight
+        draw_highlight(
             screen, rectangles[focus], scale=assets.get("hud_render_scale", 1.0), focused=True,
         )
 
     if tooltip_content is not None:
+        above_ability = keyboard_focus and focus_parts[0] == "ability"
         draw_tooltip(
             screen,
             tooltip_content,
-            tooltip_position,
+            rectangles[focus].midtop if above_ability else tooltip_position,
             scale=assets.get("hud_render_scale", 1.0),
+            above=above_ability,
+            beside=figma_rect(panel["frame"]) if keyboard_focus and not above_ability else None,
         )
 
 
@@ -1145,6 +1155,8 @@ def draw_act_three_hud(
 ):
     layout = assets["act_three_hud_layout"]
     player = game_state.player
+    if game_state.sidebar_tab == "stats" and game_state.act_three.character_panel_keyboard_focus:
+        mouse_position = None
 
     _draw_top_bar(
         screen,
@@ -1214,23 +1226,31 @@ def draw_act_three_hud(
         "closed",
     )
 
-    if active_tab == "stats":
-        _draw_character_panel(
-            screen,
+    transitions = window_transitions(assets, "hud_window_transitions", screen, game_state)
+    scale = assets.get("hud_render_scale", 1.0)
+    transitions.draw(
+        "character", screen, active_tab == "stats", current_time,
+        lambda layer: _draw_character_panel(
+            layer,
             game_state,
             fonts,
             assets,
             layout,
             mouse_position,
-        )
-    elif active_tab == "journal":
-        _draw_journal_panel(
-            screen,
+        ),
+        offset=(round(8 * scale), 0),
+    )
+    transitions.draw(
+        "journal", screen, active_tab == "journal", current_time,
+        lambda layer: _draw_journal_panel(
+            layer,
             game_state,
             fonts,
             assets,
             layout,
-        )
+        ),
+        offset=(-round(8 * scale), 0),
+    )
     if hud_tooltip is not None and player.act_three.item_drag is None:
         draw_tooltip(
             screen,

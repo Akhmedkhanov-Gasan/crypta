@@ -166,6 +166,10 @@ class GameplayRenderer:
             defer_subclass_selection=current_act >= 3,
         )
         if current_act >= 3:
+            if not ground_item_input_available(game_state):
+                loot_transitions = self.act_three_gameplay_assets.get("loot_window_transitions")
+                if loot_transitions is not None:
+                    loot_transitions.discard("loot")
             native_overlay = None
             if game_state.subclass_selection_open:
                 native_overlay = lambda target: self._draw_native_subclass_selection(target, screen, game_state)
@@ -179,7 +183,7 @@ class GameplayRenderer:
                 native_overlay = lambda target: draw_native_rune_menu(
                     target, game_state, self.act_three_gameplay_assets, current_time, mouse_position,
                 )
-            elif ground_item_window.is_open and ground_item_input_available(game_state) and not self.dev_console.is_open:
+            elif ground_item_input_available(game_state) and not self.dev_console.is_open:
                 from acts.act_three.presentation.items.loot_window import draw_native_loot_overlay
 
                 native_overlay = lambda target: draw_native_loot_overlay(

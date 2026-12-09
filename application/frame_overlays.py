@@ -42,7 +42,7 @@ def draw_frame_overlays(
             game_state.class_selection_choice,
             (
                 None
-                if game_state.class_selection_choice_started_at == 0
+                if game_state.class_selection_choice is None
                 else (
                     current_time
                     - game_state.class_selection_choice_started_at

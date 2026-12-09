@@ -1,9 +1,7 @@
 
 import pygame
 
-from acts.act_three.presentation.npcs import draw_npc_dialog
-from acts.act_three.presentation.trader import draw_trader
-from acts.act_three.presentation.blacksmith import draw_blacksmith
+from acts.act_three.presentation.npc_windows import draw_npc_windows
 from acts.act_three.rune_master.presentation import draw_rune_menu
 from acts.act_three.presentation.dialogue_panel import draw_dialogue_panel
 from acts.act_three.presentation.sidebar import (
@@ -123,10 +121,8 @@ def draw_act_three_foreground(
     if not (
         (defer_rune_menu and game_state.act_three.rune_menu is not None)
         or draw_rune_menu(screen, game_state, assets, current_time, mouse_position)
-        or draw_trader(screen, game_state, assets, current_time, mouse_position)
-        or draw_blacksmith(screen, game_state, fonts, assets, current_time)
     ):
-        draw_npc_dialog(screen, game_state, fonts)
+        draw_npc_windows(screen, game_state, fonts, assets, current_time, mouse_position)
 
     queue = game_state.act_three.dialogue_queue
     if queue and queue[0]["started_at"] >= 0 and game_state.player.health > 0:

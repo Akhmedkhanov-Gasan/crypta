@@ -320,6 +320,9 @@ def _consume_scroll(player, slot_index: int) -> None:
 
 
 def _damage_enemy_with_arcane_impulse(game_state, enemy, damage_amount) -> None:
+    from acts.act_three.enemies.armored.armor import absorb_armor_damage
+
+    damage_amount = absorb_armor_damage(game_state, enemy, damage_amount)
     damage = min(damage_amount, enemy.health)
     damage = limit_oracle_phase_one_damage(
         enemy,
@@ -546,6 +549,9 @@ def _damage_enemy_with_fire(
     position,
     damage_amount,
 ) -> None:
+    from acts.act_three.enemies.armored.armor import absorb_armor_damage
+
+    damage_amount = absorb_armor_damage(game_state, enemy, damage_amount)
     damage = min(damage_amount, enemy.health)
     damage = limit_oracle_phase_one_damage(
         enemy,

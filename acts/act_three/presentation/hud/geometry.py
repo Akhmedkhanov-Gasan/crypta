@@ -1,4 +1,5 @@
 from presentation.figma_ui import figma_rect
+from acts.act_three.abilities.progression import is_ability_slot_unlocked
 from acts.act_two.presentation.stats_tooltips import stat_row_rectangle
 from acts.act_three.progression import can_queue_act_three_attribute_upgrade, get_pending_attribute_points
 
@@ -9,7 +10,7 @@ from acts.act_three.presentation.hud.layout import (
 )
 
 
-def get_character_panel_focus_rectangles(panel, belt_slots, player):
+def get_character_panel_focus_rectangles(panel, belt_slots, player, ability_slots):
     rectangles = {
         f"inventory:{name}": figma_rect(slot["hitbox"])
         for name, slot in sorted(panel["inventory"]["slots"].items())
@@ -19,6 +20,11 @@ def get_character_panel_focus_rectangles(panel, belt_slots, player):
     rectangles.update({
         f"belt:{name}": figma_rect(slot["hitbox"])
         for name, slot in sorted(belt_slots.items())
+    })
+    rectangles.update({
+        f"ability:{name.removeprefix('ability_')}": figma_rect(slot["hitbox"])
+        for name, slot in ability_slots.items()
+        if is_ability_slot_unlocked(player, name.removeprefix("ability_"))
     })
     for name, row in panel["attributes"]["rows"].items():
         rectangles[f"attribute:{name}"] = stat_row_rectangle(row)

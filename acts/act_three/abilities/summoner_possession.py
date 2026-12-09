@@ -121,7 +121,9 @@ def damage_host(game_state, damage):
     host = possession_host(game_state)
     if host is None:
         return 0
-    dealt = min(host.health, max(0, damage))
+    from acts.act_three.enemies.armored.armor import absorb_armor_damage
+
+    dealt = min(host.health, absorb_armor_damage(game_state, host, max(0, damage)))
     host.health -= dealt
     sync_host(game_state, host)
     if host.health <= 0:

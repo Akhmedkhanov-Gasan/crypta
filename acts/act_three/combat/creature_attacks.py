@@ -23,7 +23,9 @@ def damage_enemy_from_creature(game_state, attacker, victim, damage, mode):
     else:
         if victim.curse_turns > 0:
             damage = ceil(damage * WARLOCK_CURSE_DAMAGE_MULTIPLIER)
-        damage = min(victim.health, limit_oracle_phase_one_damage(victim, damage))
+        from acts.act_three.enemies.armored.armor import absorb_armor_damage
+
+        damage = min(victim.health, absorb_armor_damage(game_state, victim, limit_oracle_phase_one_damage(victim, damage)))
         victim.health -= damage
     game_state.emit(GameEvent(type=GameEventType.HIT, actor=attacker.name, target=victim.name,
                               origin=origin, destination=(victim.column, victim.row), amount=damage,

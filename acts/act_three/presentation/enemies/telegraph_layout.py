@@ -77,7 +77,8 @@ class TelegraphLayout:
                     transition = (radius, desired, current_time, created)
                 self.transitions[key] = transition
                 angle = math.atan2(enemy.row - target[1], enemy.column - target[0])
-                badge_origin = angle + (0.85 if enemy.prepared_attack_mode in ("ranged", "magic", "shield_bash") else 0)
+                directed = enemy.prepared_attack_mode in ("ranged", "magic", "shield_bash") or (enemy.prepared_attack_mode or "").startswith("iron_")
+                badge_origin = angle + (0.85 if directed else 0)
                 offsets = [0] + [sign * step * math.pi / 8 for step in range(1, 9) for sign in (-1, 1)]
                 candidates = [badge_origin + offset for offset in offsets]
                 def clearance(candidate):

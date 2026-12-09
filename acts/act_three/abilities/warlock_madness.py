@@ -70,7 +70,9 @@ def take_madness_turn(game_state, enemy):
         elif random.random() >= victim.dodge_chance:
             if victim.curse_turns > 0:
                 damage = ceil(damage * WARLOCK_CURSE_DAMAGE_MULTIPLIER)
-            dealt = min(victim.health, limit_oracle_phase_one_damage(victim, damage))
+            from acts.act_three.enemies.armored.armor import absorb_armor_damage
+
+            dealt = min(victim.health, absorb_armor_damage(game_state, victim, limit_oracle_phase_one_damage(victim, damage)))
             victim.health -= dealt
             if victim.health <= 0:
                 victim.behavior_state = EnemyBehaviorState.DEAD

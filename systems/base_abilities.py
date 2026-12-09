@@ -198,14 +198,16 @@ def request_class_ability(
     return AbilityRequestResult.IGNORED
 
 def cancel_ability_aiming(game_state: GameState) -> None:
+    was_aiming = game_state.player.directional_ability_aiming
     game_state.player.directional_ability_aiming = False
     game_state.player.act_two.ability_effect_target = None
     clear_act_two_ability_selection(game_state)
-    add_log_message(
-        game_state.combat_log,
-        "Ability aiming cancelled.",
-        category="ability",
-    )
+    if was_aiming:
+        add_log_message(
+            game_state.combat_log,
+            "Ability aiming cancelled.",
+            category="ability",
+        )
 
 
 def _warrior_cleave_knockback(

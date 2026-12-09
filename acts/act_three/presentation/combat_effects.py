@@ -2449,6 +2449,8 @@ def _draw_enemy_hit_feedback(
         else (238, 224, 205)
     )
     particle_count = 8 if enemy.hit_critical else 6
+    if enemy.is_armored and enemy.hit_blocked:
+        particle_color = (177, 191, 196)
     particle_distance = 10 + particle_progress * (
         20 if enemy.hit_critical else 14
     )
@@ -2498,6 +2500,8 @@ def _draw_enemy_hit_feedback(
         if enemy.hit_critical
         else str(enemy.hit_damage)
     )
+    if enemy.is_armored and enemy.hit_blocked:
+        number_color = (185, 199, 207)
     number_surface = damage_font.render(
         number_text,
         True,

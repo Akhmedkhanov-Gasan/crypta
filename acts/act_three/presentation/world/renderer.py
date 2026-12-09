@@ -1735,6 +1735,9 @@ def _draw_act_three_world(
     if passage_focus is not None:
         visibility_position = _view_position(passage_focus[0], passage_focus[1], camera_x, camera_y)
     draw_enemy_silhouettes(context, foreground_occlusion, current_time)
+    from acts.act_three.presentation.enemies.armored import draw_armored_world_effects
+
+    draw_armored_world_effects(context, current_time)
     draw_blood_sprays(context, game_state, current_time, hide_player=hide_player)
     draw_enemy_attack_directions(context, current_time)
     _draw_fog_of_war(

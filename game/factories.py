@@ -338,6 +338,7 @@ def create_floor_state(
         trader_altar=floor.get("trader_altar"),
         act_three_bloody_altar=floor.get("act_three_bloody_altar"),
         act_three_revisit=floor.get("act_three_revisit"),
+        combat_depth=floor.get("combat_depth", 0),
         act_three_npcs=floor.get("npcs", []),
         act_three_ores=floor.get("ores", []),
         shadow_step_trial=floor.get("shadow_step_trial"),

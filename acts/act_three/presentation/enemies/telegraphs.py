@@ -73,6 +73,12 @@ def draw_enemy_attack_markers(context, current_time):
         context.view_surface.blit(ground_marker(size, min(4, len(threats))), position)
         for threat in threats:
             enemy = threat.enemy
+            if enemy.prepared_attack_mode == "iron_seal":
+                from acts.act_three.presentation.enemies.armored import _seal_art
+
+                seal = _seal_art(size, frame, False).copy()
+                seal.set_alpha(threat.opacity)
+                context.view_surface.blit(seal, position)
             if enemy.type == "sentinel" and enemy.prepared_attack_mode == "shield_bash":
                 _draw_bash_sweep(context, threat, frame)
             angle_step = round(threat.source_angle * 96 / math.tau) % 96
@@ -109,8 +115,11 @@ def draw_enemy_attack_directions(context, current_time):
                 _draw_badge(context.view_surface, destination + radial * size * threat.radius,
                             threat, frame, round(size * 0.3))
             bash = enemy.type == "sentinel" and enemy.prepared_attack_mode == "shield_bash"
-            if enemy.prepared_attack_mode in ("ranged", "magic") or bash:
+            iron = (enemy.prepared_attack_mode or "").startswith("iron_")
+            iron_target = min(enemy.attack_targets, key=lambda target:
+                              abs(target[0] - player_cell[0]) + abs(target[1] - player_cell[1]), default=None)
+            if enemy.prepared_attack_mode in ("ranged", "magic") or bash or (iron and cell == iron_target):
                 draw_attack_direction(
                     context.view_surface, source, destination, size, current_time,
-                    enemy.type, index, emphasis=bash,
+                    enemy.type, index, emphasis=bash or iron,
                 )

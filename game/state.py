@@ -189,6 +189,14 @@ class EnemyState(AttributeMapping):
     spreading_curse: bool = False
     madness_turns: int = 0
     is_elite: bool = False
+    is_armored: bool = False
+    armor: int = 0
+    max_armor: int = 0
+    experience_reward: int = 0
+    armored_actions: int = 0
+    armored_recovery: int = 0
+    armor_hit_started_at: int = -1
+    armor_broken_started_at: int = -1
     possessed_by_summoner: bool = False
     binding_turns: int = 0
     stun_turns: int = 0
@@ -255,6 +263,10 @@ class EnemyState(AttributeMapping):
             attack_range=config["attack_range"],
             damage_by_mode=config["damage_by_mode"],
             is_elite=config.get("is_elite", False),
+            is_armored=config.get("is_armored", False),
+            armor=config.get("max_armor", 0),
+            max_armor=config.get("max_armor", 0),
+            experience_reward=config.get("experience_reward", 0),
             phase_two_damage_by_mode=config.get(
                 "phase_two_damage_by_mode"
             ),
@@ -334,6 +346,8 @@ class FloorState(AttributeMapping):
     trader_altar: tuple[int, int] | None = None
     act_three_bloody_altar: dict[str, Any] | None = None
     act_three_revisit: dict[str, Any] | None = None
+    combat_depth: int = 0
+    act_three_seals: list[dict[str, Any]] = field(default_factory=list)
     trader_urn_effect: dict | None = None
     act_three_npcs: list[dict[str, Any]] = field(
         default_factory=list

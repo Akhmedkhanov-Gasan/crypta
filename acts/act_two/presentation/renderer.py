@@ -145,7 +145,7 @@ def _awakening_player_movement(
     if (
         not game_state.class_selection_open
         or not game_state.class_transition_world_swapped
-        or game_state.class_selection_choice_started_at <= 0
+        or game_state.class_selection_choice is None
     ):
         return default_state
 
@@ -775,7 +775,7 @@ class ActTwoRenderer:
                 ),
             )
 
-            if game_state.class_selection_choice_started_at > 0:
+            if game_state.class_selection_choice is not None:
                 choice_elapsed = (
                     current_time
                     - game_state.class_selection_choice_started_at

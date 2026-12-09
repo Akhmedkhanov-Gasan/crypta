@@ -31,6 +31,7 @@ from acts.act_two.presentation.stats_tooltips import (
     draw_attribute_row_highlight,
     draw_combat_stat_row_highlight,
     hovered_row_at,
+    stat_row_rectangle,
 )
 from presentation.tooltips.dark import draw_tooltip
 from presentation.tooltips.highlights import draw_selection_highlight
@@ -527,7 +528,11 @@ def draw_act_two_sidebar(
     bloody_pact_id,
     dragged_consumable_slot=None,
     keyboard_focus=None,
+    panel_transitions=None,
+    transition_time=None,
 ):
+    transition_time = pygame.time.get_ticks() if transition_time is None else transition_time
+    stats_layer = panel_transitions.layer("stats", screen, transition_time) if panel_transitions is not None and stats_open else screen
     if stats_open and keyboard_focus is not None:
         mouse_position = keyboard_focus.center
     top_bar_layout = hud_layout["top_bar"]
@@ -924,20 +929,21 @@ def draw_act_two_sidebar(
 
     if stats_open:
         _blit_layout_image(
-            screen,
+            stats_layer,
             sprites["act_two_stats_panel"],
             stats_panel_layout["frame"],
         )
     if journal_open:
         journal_layout = hud_layout["journal_panel"]
+        journal_layer = panel_transitions.layer("journal", screen, transition_time) if panel_transitions is not None else screen
 
         _blit_layout_image(
-            screen,
+            journal_layer,
             sprites["act_two_journal_panel"],
             journal_layout["frame"],
         )
         _draw_act_two_journal_contents(
-            screen,
+            journal_layer,
             combat_log,
             journal_layout,
             journal_scroll,
@@ -963,16 +969,20 @@ def draw_act_two_sidebar(
         }
 
         _blit_layout_image(
-            screen,
+            journal_layer,
             sprites["act_two_journal_thumb"],
             runtime_thumb_layout,
         )
+    if panel_transitions is not None:
+        panel_transitions.present("journal", screen, journal_open, transition_time, offset=(-8, 0))
     ability_hovered = (
         mouse_position is not None
         and ability_hitbox.collidepoint(mouse_position)
     )
 
     if ability_hovered:
+        if stats_open and keyboard_focus is not None and ability_hitbox.collidepoint(keyboard_focus.center):
+            draw_selection_highlight(screen, ability_hitbox)
         hovered_tooltip = ability_tooltip_content(
             player_class,
             selected_rune,
@@ -1053,6 +1063,8 @@ def draw_act_two_sidebar(
 
 
     if not stats_open:
+        if panel_transitions is not None:
+            panel_transitions.present("stats", screen, False, transition_time, offset=(8, 0))
         if hovered_tooltip is not None:
             draw_tooltip(
                 screen,
@@ -1061,6 +1073,8 @@ def draw_act_two_sidebar(
             )
         return
 
+    base_screen = screen
+    screen = stats_layer
     class_name = (
             player_class or "UNBOUND"
     ).title()
@@ -1307,7 +1321,9 @@ def draw_act_two_sidebar(
                 confirm_rectangle,
             )
 
+    tooltip_row = None
     if hovered_combat_stat is not None:
+        tooltip_row = stat_row_rectangle(combat_stats_layout["rows"][hovered_combat_stat])
         hovered_tooltip = combat_stat_tooltip_content(
             hovered_combat_stat,
             combat_values[hovered_combat_stat],
@@ -1315,6 +1331,7 @@ def draw_act_two_sidebar(
         )
 
     if hovered_attribute is not None:
+        tooltip_row = stat_row_rectangle(attribute_rows[hovered_attribute])
         hovered_tooltip = attribute_tooltip_content(
             hovered_attribute,
             attribute_values[hovered_attribute],
@@ -1322,11 +1339,17 @@ def draw_act_two_sidebar(
         )
 
     if hovered_tooltip is not None:
+        above_ability = keyboard_focus is not None and ability_hitbox.collidepoint(keyboard_focus.center)
         draw_tooltip(
             screen,
             hovered_tooltip,
-            mouse_position,
+            ability_hitbox.midtop if above_ability else tooltip_row.center if tooltip_row is not None else mouse_position,
+            above=above_ability,
+            beside=tooltip_row,
+            beside_gap=8,
         )
+    if panel_transitions is not None:
+        panel_transitions.present("stats", base_screen, True, transition_time, offset=(8, 0))
 
 def get_act_two_sidebar_button_rectangles(hud_layout):
     buttons = hud_layout["right_bar"]["tabs"]["buttons"]

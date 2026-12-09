@@ -30,6 +30,12 @@ def advance_act_three_frame(game_state, current_act, current_time, sounds):
         if game_state.act_three.awakening.phase != "complete":
             return
     if current_act == 3:
+        from acts.act_three.enemies.armored.generation import configure_revisit
+
+        configure_revisit(game_state.floor, game_state.floor_index)
+        from acts.act_three.enemies.armored.seals import advance_seals
+
+        advance_seals(game_state.floor)
         from acts.act_three.enemies.confessor.scenes import advance as advance_confessor
 
         advance_confessor(game_state, current_time)

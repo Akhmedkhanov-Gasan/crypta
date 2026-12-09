@@ -74,6 +74,9 @@ def draw_enemy_health_overlays(context):
         if enemy.health <= 0 or enemy.type == "confessor" or not _known_enemy(context, overlay, hidden_rooms):
             continue
         rectangle = overlay.health_rectangle.copy()
+        if enemy.armor > 0:
+            rectangle.y -= 7
+            rectangle.height += 7
         if not rectangle.colliderect(context.view_surface.get_rect()):
             continue
         rectangle.clamp_ip(view)
@@ -92,4 +95,12 @@ def draw_enemy_health_overlays(context):
             rectangle = min(available, key=lambda candidate: abs(candidate.y - rectangle.y))
         occupied.append(rectangle)
         pygame.draw.rect(context.view_surface, (8, 9, 12), rectangle.inflate(4, 4), border_radius=2)
-        _draw_health_bar_in_rect(context.view_surface, rectangle, enemy.health, enemy.max_health, overlay.health_color)
+        health_rectangle = rectangle.copy()
+        health_rectangle.height = overlay.health_rectangle.height
+        health_rectangle.bottom = rectangle.bottom
+        _draw_health_bar_in_rect(context.view_surface, health_rectangle, enemy.health, enemy.max_health, overlay.health_color)
+        if enemy.armor > 0:
+            from acts.act_three.presentation.enemies.armored import draw_armor_bar
+
+            armor_rectangle = pygame.Rect(rectangle.x, rectangle.y, rectangle.width, 5)
+            draw_armor_bar(context.view_surface, armor_rectangle, enemy)

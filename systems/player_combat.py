@@ -461,6 +461,9 @@ def attack_enemy(
         damage,
     )
     enemy_health_before_hit = enemy.health
+    from acts.act_three.enemies.armored.armor import absorb_armor_damage
+
+    damage = absorb_armor_damage(game_state, enemy, damage)
     enemy.health = max(
         0,
         enemy.health - damage,
@@ -720,7 +723,7 @@ def resolve_enemy_defeat(
         record_original_kill(game_state, enemy)
         unlock_ultimate_after_boss(game_state, enemy)
     if current_act in (2, 3):
-        experience_reward = experience_reward_for_enemy(enemy.type)
+        experience_reward = enemy.experience_reward or experience_reward_for_enemy(enemy.type)
         levels_gained = grant_experience(player, experience_reward)
         add_log_message(
             game_state.combat_log,
