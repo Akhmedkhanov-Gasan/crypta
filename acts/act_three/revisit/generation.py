@@ -1,6 +1,5 @@
 import random
 
-from acts.act_three.layout_generation import generate_room_layout
 from acts.act_three.tmx_loader import load_tmx_floor
 from acts.act_three.room_generation import _passage_positions, attach_act_three_passages
 from acts.act_three.bloody_altar.generation import place_random_altar
@@ -10,7 +9,7 @@ from acts.act_three.world_geometry import reachable_cells
 from acts.act_three.enemies.generation import populate_act_three_enemies
 from acts.act_three.crate_generation import populate_act_three_crates
 from acts.act_three.chest_generation import populate_act_three_chests
-from acts.act_three.revisit.layout import layout_config
+from acts.act_three.revisit.layout import generate_revisit_layout, layout_config
 
 
 def revisit_indices():
@@ -18,7 +17,7 @@ def revisit_indices():
 
     return [i for i, config in enumerate(FLOOR_CONFIGS)
             if (config["act"] == 2 and config["act_floor"] <= 3)
-            or (config["act"] == 1 and config.get("boss_room_layout") == "warden_arena")]
+            or config["act"] == 1]
 
 
 def passage_targets(index):
@@ -29,7 +28,9 @@ def passage_targets(index):
     position = indices.index(index)
     upper = indices[position + 1] if position + 1 < len(indices) else refuge
     lower = indices[position - 1] if position else None
-    return {"exit_up": (upper, "exit_down"), "exit_down": (lower, "exit_up" if lower is not None else None)}
+    upper_arrival = "exit_down" if upper == refuge else "exit_up"
+    return {"exit_up": (lower, "exit_down" if lower is not None else None),
+            "exit_down": (upper, upper_arrival)}
 
 
 def place_pedestal(floor):
@@ -73,17 +74,29 @@ def build_floor(index):
     from acts.act_three.enemies.difficulty import revisit_depth
 
     original = FLOOR_CONFIGS[index]
-    if original["act"] == 1:
+    if original.get("boss_room_layout") == "warden_arena":
         floor = load_tmx_floor("assets/maps/act_3/rooms/act_2_rooms/warden_room.tmx")
         gate = next(item for item in floor["connectors"] if item["name"] == "exit_up")
         floor["player_start"] = _passage_positions(gate)[1]
         floor["enemies"] = []
         floor["act_three_revisit"] = {"boss_corpse": floor.get("boss_corpse"), "corpse_spoken": False}
     else:
-        config = layout_config(original["act_floor"])
+        config = layout_config(original["act"], original["act_floor"])
+        if original["act"] == 1 and original["act_floor"] == 1:
+            config["required_room_paths"] = ("assets/maps/act_3/rooms/act_2_rooms/dead_merchants.tmx",)
+        elif original.get("treasury_room"):
+            config["required_room_paths"] = ("assets/maps/act_3/rooms/act_2_rooms/treasury.tmx",)
         for attempt in range(8):
-            floor = generate_room_layout(config)
-            floor["act_three_revisit"] = {"original_act_floor": original["act_floor"]}
+            floor = generate_revisit_layout(config)
+            floor["act_three_revisit"] = {
+                "original_act": original["act"], "original_act_floor": original["act_floor"],
+                "merchant_bodies": floor.get("merchant_bodies", []),
+                "loop_version": floor.get("revisit_loop_version", 0),
+            }
+            if floor.get("revisit_treasury") is not None:
+                from acts.act_three.revisit.treasury import prepare_trial
+
+                prepare_trial(floor)
             try:
                 if original.get("rune_room"):
                     place_pedestal(floor)
@@ -103,6 +116,7 @@ def build_floor(index):
     floor["combat_depth"] = floor["population_stage"]
     floor["passage_targets"] = passage_targets(index)
     attach_act_three_passages(floor, index, len(FLOOR_CONFIGS))
+    floor["passages"] = [passage for passage in floor["passages"] if passage["target_floor_index"] is not None]
     reachable = reachable_cells(floor["map"], floor["player_start"], floor["barriers"])
     if any(passage["trigger_position"] not in reachable for passage in floor["passages"]):
         raise ValueError("Revisit floor has an unreachable staircase approach")

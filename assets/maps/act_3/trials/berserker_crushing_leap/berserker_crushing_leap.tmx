@@ -3,7 +3,7 @@
  <tileset firstgid="1" source="../../act3_floor_64.tsx"/>
  <tileset firstgid="9" source="../../my_tiles_textured.tsx"/>
  <tileset firstgid="117" source="../../torches/torches.tsx"/>
- <tileset firstgid="121" source="../../items.tsx"/>
+ <tileset firstgid="121" source="../../environment_props_01.tsx"/>
  <layer id="1" name="Ground" width="9" height="15">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,

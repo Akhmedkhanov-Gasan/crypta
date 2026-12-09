@@ -77,6 +77,11 @@ def resolve_enemy_turn(
     player_position_before_action,
     rogue_ability_activated,
 ):
+    from acts.act_three.enemies.brute_aftershocks import advance_aftershocks
+
+    advance_aftershocks(game_state)
+    if game_state.player.health <= 0:
+        return
     advance_phantom_retinue(game_state, player_position_before_action)
     resolve_archer_barrage_hits(game_state)
     damaged_enemy_names = frozenset(

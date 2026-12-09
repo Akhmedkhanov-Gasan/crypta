@@ -49,6 +49,7 @@ def apply_movement_interruptions(state, game_state, current_time):
             GameEventType.PREPARE_ATTACK,
             GameEventType.PREPARE_SUMMON,
         )
+        or event.data.get("kind") == "brute_aftershock_warning"
         for event in events
     )
     player_is_targeted = any(
@@ -56,6 +57,11 @@ def apply_movement_interruptions(state, game_state, current_time):
         and position in enemy.attack_targets
         for enemy in floor.enemies
     )
+    if floor.presentation_act == 3:
+        player_is_targeted = player_is_targeted or any(
+            shock["phase"] == "warning" and position in shock["cells"]
+            for shock in floor.act_three_brute_aftershocks
+        )
     safe_kill = (
         floor.presentation_act == 3
         and player.health > 0

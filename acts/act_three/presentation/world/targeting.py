@@ -162,6 +162,9 @@ def draw_world_targeting(
 
 
 def draw_world_attack_markers(context, game_state, current_time):
+    from acts.act_three.presentation.enemies.brute_aftershocks import draw_aftershock_warnings
+
+    draw_aftershock_warnings(context, current_time)
     draw_enemy_attack_markers(context, current_time)
 
     for enemy in context.floor.enemies:

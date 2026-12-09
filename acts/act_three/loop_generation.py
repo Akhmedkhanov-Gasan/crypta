@@ -10,7 +10,7 @@ def _distance(position, targets):
     return min(abs(position[0] - target[0]) + abs(position[1] - target[1]) for target in targets)
 
 
-def connect_openings(placements, frontier, connections, corridors, node_budget=None, maximum_nodes=1500):
+def connect_openings(placements, frontier, connections, corridors, node_budget=None, maximum_nodes=1500, *, maximum_size=None):
     if len(frontier) < 2:
         return
     start_index = min(
@@ -47,7 +47,7 @@ def connect_openings(placements, frontier, connections, corridors, node_budget=N
             index for index, opening in enumerate(current_frontier)
             if opening["position"] == position and opening["direction"] == direction
         )
-        options = placement_options(current_placements, current_frontier, corridors, opening_index)
+        options = placement_options(current_placements, current_frontier, corridors, opening_index, maximum_size=maximum_size)
         for option in options:
             box = _bounds(option[1], option[3])
             if box[0] < left or box[1] < top or box[2] > right or box[3] > bottom:

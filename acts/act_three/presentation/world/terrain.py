@@ -6,6 +6,7 @@ from acts.act_three.presentation.tile_layers import (
     draw_tile_layer_shadows,
     draw_tile_layers,
     layer_names_by_prefix,
+    passage_wall_cells,
 )
 
 
@@ -86,6 +87,22 @@ def draw_world_terrain(context, game_state, current_time, *, hide_player=False):
     from acts.act_three.secrets.presentation import draw_secret_walls
 
     draw_secret_walls(context, current_time)
+    passage_cells = passage_wall_cells(floor)
+    if passage_cells:
+        draw_tile_layers(
+            context.view_surface,
+            floor,
+            tile_assets,
+            layer_names_by_prefix(floor, "WallsFront"),
+            context.first_column,
+            context.first_row,
+            context.last_column,
+            context.last_row,
+            context.camera_x,
+            context.camera_y,
+            current_time,
+            cell_filter=lambda name, column, row: (column, row) in passage_cells,
+        )
     draw_tile_layers(
         context.view_surface,
         floor,

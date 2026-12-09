@@ -121,7 +121,7 @@ def load_act_three_consumable_assets():
         },
         "act_three_chest_frames": {
             appearance: load_chest_frames(appearance)
-            for appearance in ("standard", "secret_slate")
+            for appearance in ("standard", "secret_slate", "treasury")
         },
         "act_three_special_item_sprites": special_icons,
         "act_three_consumable_belt_sprites": belt_sprites,

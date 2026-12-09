@@ -55,7 +55,16 @@ def extend_layout(placements, frontier, connections, option):
     )
 
 
-def placement_options(placements, frontier, templates, opening_index=None):
+def layout_fits(placements, maximum_size):
+    if maximum_size is None:
+        return True
+    boxes = [_bounds(template, offset) for template, offset in placements]
+    width = max(box[2] for box in boxes) - min(box[0] for box in boxes)
+    height = max(box[3] for box in boxes) - min(box[1] for box in boxes)
+    return width <= maximum_size[0] and height <= maximum_size[1]
+
+
+def placement_options(placements, frontier, templates, opening_index=None, *, maximum_size=None):
     options = []
     seen_placements = set()
     bounds = [_bounds(template, offset) for template, offset in placements]
@@ -76,6 +85,8 @@ def placement_options(placements, frontier, templates, opening_index=None):
             if placement_key in seen_placements:
                 continue
             candidate_bounds = _bounds(template, offset)
+            if not layout_fits([*placements, (template, offset)], maximum_size):
+                continue
             if any(_bounds_overlap(candidate_bounds, placed_bounds) for placed_bounds in bounds):
                 continue
             option = frontier_index, template, connector, offset

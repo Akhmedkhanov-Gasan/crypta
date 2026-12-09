@@ -116,6 +116,12 @@ def finish_upgrade_descent(game_state, started_at):
 
 
 def advance_floor_transition(game_state, current_time):
+    if game_state.player.health <= 0:
+        game_state.floor_transition_started_at = -1
+        game_state.floor_transition_target_index = None
+        game_state.floor_transition_target_passage_id = None
+        game_state.floor_transition_swapped = False
+        return
     started_at = game_state.floor_transition_started_at
     target_index = game_state.floor_transition_target_index
     if started_at < 0 or target_index is None:

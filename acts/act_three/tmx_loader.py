@@ -382,6 +382,8 @@ def load_tmx_floor(path):
         {"position": position, "contains": props.get("contains", "gold")}
         for position, props in by_name.get("chest", [])
     ]
+    chests.extend({"position": position, "contains": "gold", "requires_key": False, "appearance": "treasury"}
+                  for position, _ in by_name.get("crypt_treasury_chest", []))
     if by_name.get("secret_slate_chest"):
         import random
 
@@ -490,6 +492,8 @@ def load_tmx_floor(path):
     return {
         "confessor_position": next((position for position, _ in by_name.get("prisoner_confessor", [])), None),
         "boss_corpse": next((position for position, _ in by_name.get("boss_corpse", [])), None),
+        "treasury_chest": next((position for position, _ in by_name.get("crypt_treasury_chest", [])), None),
+        "merchant_bodies": [position for index in range(1, 5) for position, _ in by_name.get(f"body_{index:02d}", [])],
         "rune_trial": rune_trial,
         "trader_altar": next((position for position, _ in by_name.get("trader_altar", [])), None),
         "lantern_encounter": lantern_encounter,

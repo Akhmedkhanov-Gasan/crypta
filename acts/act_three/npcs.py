@@ -164,7 +164,7 @@ def continue_npc_dialog(game_state, current_time):
 
 
 def advance_npc_dialog(game_state, current_time):
-    from acts.act_three.revisit.pedestal import advance
+    from acts.act_three.revisit.runtime import advance
 
     if advance(game_state, current_time):
         return

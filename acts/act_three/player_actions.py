@@ -226,6 +226,11 @@ def resolve_act_three_player_action(
 
     from acts.act_three.quests.trader_urn import interact_with_trader_altar
     from acts.act_three.revisit.pedestal import interact as interact_revisit
+    from acts.act_three.revisit.treasury import interact as interact_treasury
+
+    treasury_result = interact_treasury(game_state, target, started_at)
+    if treasury_result is not None:
+        return ActThreePlayerActionResult(player_acted=treasury_result, movement_blocked=not treasury_result)
 
     if interact_revisit(game_state, target, started_at):
         return ActThreePlayerActionResult(movement_blocked=True)

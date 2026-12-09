@@ -33,7 +33,7 @@ def prepare_refuge(data):
             item["name"] = "exit_down"
     index = next(i for i, config in enumerate(FLOOR_CONFIGS) if config.get("hidden_passage_room"))
     target = next(i for i, config in enumerate(FLOOR_CONFIGS) if config["act"] == 2 and config["act_floor"] == 3)
-    data["passage_targets"] = {"exit_down": (target, "exit_up")}
+    data["passage_targets"] = {"exit_down": (target, "exit_down")}
     attach_act_three_passages(data, index, len(FLOOR_CONFIGS))
     return data
 

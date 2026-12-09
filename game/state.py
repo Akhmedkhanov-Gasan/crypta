@@ -348,6 +348,7 @@ class FloorState(AttributeMapping):
     act_three_revisit: dict[str, Any] | None = None
     combat_depth: int = 0
     act_three_seals: list[dict[str, Any]] = field(default_factory=list)
+    act_three_brute_aftershocks: list[dict[str, Any]] = field(default_factory=list)
     trader_urn_effect: dict | None = None
     act_three_npcs: list[dict[str, Any]] = field(
         default_factory=list

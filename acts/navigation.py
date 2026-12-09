@@ -36,12 +36,16 @@ def player_attack_warnings(game_state):
         return act_two_attack_warnings(game_state)
 
     position = (floor.player_column, floor.player_row)
-    return tuple(
+    warnings = tuple(
         enemy.attack_targets
         for enemy in floor.enemies
         if enemy.health > 0 and not enemy.possessed_by_summoner
         and position in enemy.attack_targets
     )
+    if floor.presentation_act == 3:
+        warnings += tuple(shock["cells"] for shock in floor.act_three_brute_aftershocks
+                          if shock["phase"] == "warning" and position in shock["cells"])
+    return warnings
 
 
 def navigation_target_info(game_state, target):

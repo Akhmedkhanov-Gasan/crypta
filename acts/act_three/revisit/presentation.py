@@ -60,6 +60,9 @@ def draw_world(context, assets, now):
 
 
 def draw_effects(context, now):
+    from acts.act_three.revisit.treasury_effects import draw_seal
+
+    draw_seal(context, now)
     pedestal = pedestal_at(context.floor)
     if pedestal is None or pedestal["claimed"]:
         return

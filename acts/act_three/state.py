@@ -56,6 +56,7 @@ class ActThreePlayerState:
 
     level_up_effect_started_at: int = -1
     level_up_effect_amount: int = 1
+    treasury_trap_seen: bool = False
     consumable_aim_slot: int | None = None
     item_drag: ItemDragState | None = None
     consumable_aim_target: tuple[int, int] | None = None

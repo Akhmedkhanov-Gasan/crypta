@@ -7,6 +7,8 @@ from presentation.layout import ACT_THREE_TILE_SIZE, PROJECT_ROOT
 def load_chest_frames(appearance="standard"):
     if appearance == "secret_slate":
         root = PROJECT_ROOT / "assets/maps/act_3/rooms/secrets/secret_slate_chest"
+    elif appearance == "treasury":
+        root = PROJECT_ROOT / "assets/maps/act_3/environment_objects/crypt_treasury_chest"
     else:
         root = PROJECT_ROOT / "assets/maps/act_3/environment_objects/crypt_iron_chest"
     return tuple(

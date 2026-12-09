@@ -9,6 +9,7 @@ from acts.act_three.cartography.lifecycle import map_visible, minimap_visible
 from acts.act_three.cartography.terrain import get_terrain
 from acts.act_three.npcs import get_npc_cells
 from acts.act_three.presentation.player_locomotion import sample_player_locomotion
+from game.floor_identity import tower_floor_number
 from presentation.layout import ACT_THREE_TILE_SIZE
 from presentation.movement import smoothstep
 
@@ -131,10 +132,12 @@ def _draw_plan(surface, game_state, viewport, images, current_time, full, render
             surface.blit(marker, marker.get_rect(center=center))
 
         for passage in floor.passages:
+            if passage.target_floor_index is None:
+                continue
             if not passage.discovered and not {passage.wall_position, passage.trigger_position}.intersection(floor.explored_cells):
                 continue
             target = passage.target_floor_index
-            up = target > game_state.floor_index if target is not None else passage.passage_id in ("exit", "exit_down")
+            up = tower_floor_number(target) > tower_floor_number(game_state.floor_index)
             color = _UP if up else _DOWN
             x, y = point(passage.trigger_position)
             radius = max(3, round((5 if full else 3) * render_scale))

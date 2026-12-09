@@ -3,7 +3,7 @@
  <properties>
   <property name="enemy_spawn_mode" type="bool" value="false"/>
  </properties>
- <tileset firstgid="1" source="../../items.tsx"/>
+ <tileset firstgid="1" source="../../environment_props_01.tsx"/>
  <tileset firstgid="169" source="../../act3_floor_64.tsx"/>
  <tileset firstgid="177" source="../../my_tiles_textured.tsx"/>
  <tileset firstgid="350" source="../../torches/torches.tsx"/>

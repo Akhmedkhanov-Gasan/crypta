@@ -171,6 +171,10 @@ def _open_debug_menu(game_state, name, close_console):
 
 
 def _teleport_to_room(game_state, room_name, label):
+    from acts.act_three.revisit.treasury import active as treasury_active
+
+    if treasury_active(game_state.floor):
+        return "Defeat the treasury guardians before teleporting."
     from application.input_policy import gameplay_cutscene_active
     from game.factories import create_floor_state
     from levels import FLOOR_CONFIGS
@@ -247,6 +251,10 @@ def _teleport_to_room(game_state, room_name, label):
 
 
 def _teleport_to_trial(game_state):
+    from acts.act_three.revisit.treasury import active as treasury_active
+
+    if treasury_active(game_state.floor):
+        return "Defeat the treasury guardians before teleporting."
     from game.factories import create_floor_state
     from levels import FLOOR_CONFIGS
 

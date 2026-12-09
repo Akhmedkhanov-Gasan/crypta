@@ -63,6 +63,10 @@ def teleport_to_floor(game_state, parts, close_console):
     if number not in targets:
         return f"Floor {number} is unavailable at this stage. Available floors: {choices}."
     from application.input_policy import gameplay_cutscene_active
+    from acts.act_three.revisit.treasury import active as treasury_active
+
+    if treasury_active(game_state.floor):
+        return "Defeat the treasury guardians before teleporting."
 
     state = game_state.act_three
     if game_state.player.health <= 0 or game_state.game_won:

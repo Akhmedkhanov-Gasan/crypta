@@ -158,6 +158,11 @@ def generate_room_layout(config, trial_path=None):
 
 
 def _generate_room_layout(config, trial, entry, exit_room, templates, required_templates, *, thorough=True):
+    maximum_size = config.get("maximum_layout_size")
+
+    def placement_options(placements, frontier, templates):
+        return _options(placements, frontier, templates, maximum_size=maximum_size)
+
     allow_dead_ends = config.get("allow_dead_ends", True)
     dead_ends = [
         template for template in templates
@@ -221,7 +226,7 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             return
         remaining_attempts -= 1
         candidates_by_group = [[] for _ in groups]
-        for option in _options(placements, frontier, connecting_rooms):
+        for option in placement_options(placements, frontier, connecting_rooms):
             state = _extend(placements, frontier, connections, option)
             matched_positions = {first for first, _ in state[2][len(connections):]}
             for index, group in enumerate(groups):
@@ -285,7 +290,7 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             if not branching_indices and any(_opening_deficits(frontier, demands).values()):
                 return None
             choices = [
-                (index, _options(placements, frontier, [required[index]]))
+                (index, placement_options(placements, frontier, [required[index]]))
                 for index in (branching_indices or range(len(required)))
             ]
             required_index, options = min(choices, key=lambda choice: len(choice[1]))
@@ -294,13 +299,13 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             if not allow_dead_ends:
                 if len(frontier) % 2:
                     return None
-                for state in connect_openings(placements, frontier, connections, corridors, loop_budget):
+                for state in connect_openings(placements, frontier, connections, corridors, loop_budget, maximum_size=maximum_size):
                     result = finish(*state, required)
                     if result is not None:
                         return result
                 return None
             options_by_opening = [[] for _ in frontier]
-            for option in _options(placements, frontier, dead_ends):
+            for option in placement_options(placements, frontier, dead_ends):
                 options_by_opening[option[0]].append(option)
             options = min(options_by_opening, key=len)
             next_required = required
@@ -328,7 +333,7 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
         remaining_attempts -= 1
 
         usage = Counter(template["source_path"] for template, _ in placements)
-        options = _options(placements, frontier, layout_rooms)
+        options = placement_options(placements, frontier, layout_rooms)
         needs_branches = any(deficits.values())
         placed_by_origin = {offset: room for room, offset in placements}
         boxes = [_bounds(room, offset) for room, offset in placements]

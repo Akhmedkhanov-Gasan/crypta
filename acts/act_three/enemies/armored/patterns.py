@@ -60,6 +60,9 @@ def attack_pattern(floor, enemy, target, mode, blockers):
         occupied = {(other.column, other.row) for other in floor.enemies if other.health > 0}
         threats = {cell for other in floor.enemies if other is not enemy and other.health > 0
                    for cell in other.attack_targets}
+        from acts.act_three.enemies.brute_aftershocks import warning_cells
+
+        threats.update(warning_cells(floor))
         for pattern in (result, [target]):
             safe = any(
                 (cell := (player[0] + x, player[1] + y)) not in set(pattern) | threats | occupied | blockers

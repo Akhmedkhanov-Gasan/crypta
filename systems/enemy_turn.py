@@ -478,6 +478,10 @@ def resolve_enemy_turn(
                 )
             )
 
+            if game_state.floor.presentation_act == 3 and enemy.type == "brute":
+                from acts.act_three.enemies.brute_aftershocks import create_aftershock
+
+                create_aftershock(game_state, enemy, attack_targets, attack_mode)
             if enemy.type == "lantern_warden" and enemy.prepared_attack_target == "hero":
                 from acts.act_three.combat.lantern_summon_hits import resolve_lantern_summon_hits
 

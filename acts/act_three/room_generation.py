@@ -148,12 +148,24 @@ def _compose(placements, connections):
     trial_entrance = None
     trial_safe_cells = set()
     open_connectors = []
+    revisit_treasury = None
+    merchant_bodies = []
 
     for template, original_offset in placements:
         offset = (
             original_offset[0] + normalization[0],
             original_offset[1] + normalization[1],
         )
+        merchant_bodies.extend(_translated(position, offset) for position in template.get("merchant_bodies", ()))
+        if template.get("treasury_chest") is not None:
+            if revisit_treasury is not None:
+                raise ValueError("Only one treasury trial is supported per floor")
+            revisit_treasury = {
+                "chest": _translated(template["treasury_chest"], offset),
+                "bounds": _bounds(template, offset),
+                "cells": {_translated((x, y), offset) for y, row in enumerate(template["map"]) for x, tile in enumerate(row) if tile == "."},
+                "gates": [_translated(item["position"], offset) for item in _structural_connectors(template)],
+            }
         if template.get("trader_altar") is not None:
             if trader_altar is not None:
                 raise ValueError("Only one trader altar is supported per floor")
@@ -333,6 +345,8 @@ def _compose(placements, connections):
         "width": width,
         "height": height,
         "player_start": player_start,
+        "revisit_treasury": revisit_treasury,
+        "merchant_bodies": merchant_bodies,
         "enemies": enemies,
         "npcs": npcs,
         "ores": ores,

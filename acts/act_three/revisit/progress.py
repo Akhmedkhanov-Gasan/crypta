@@ -1,7 +1,10 @@
-from acts.act_two.state import RunePuzzlePhase
+from acts.act_two.state import RunePuzzlePhase, TreasuryTrialPhase
 
 
 def restore_progress(player, floor, previous):
+    old_treasury = previous.treasury_room if previous is not None else None
+    if old_treasury is not None and old_treasury.phase is not TreasuryTrialPhase.DORMANT:
+        player.act_three.treasury_trap_seen = True
     altar = floor.act_three_bloody_altar
     if altar is not None and altar.get("legacy"):
         old = previous.bloody_altar if previous is not None else None

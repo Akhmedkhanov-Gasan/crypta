@@ -34,7 +34,9 @@ def trial_active(floor):
 
 
 def permits_destination(floor, destination):
-    return not trial_active(floor) or destination in floor.rune_trial["cells"]
+    from acts.act_three.revisit.treasury import permits_destination as treasury_permits_destination
+
+    return treasury_permits_destination(floor, destination) and (not trial_active(floor) or destination in floor.rune_trial["cells"])
 
 
 def _blocked_cells(game_state):
