@@ -151,8 +151,6 @@ def _complete_non_act_two_turn(
             )
 
     if game_state.act_three.barrage_turn is None:
-        if current_act == 3:
-            game_state.player.act_three.ironblood_guard = False
         if current_act == 3 and not getattr(
             event,
             "paladin_sacred_ground_turn",

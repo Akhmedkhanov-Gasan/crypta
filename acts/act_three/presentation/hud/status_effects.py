@@ -112,7 +112,11 @@ def _active_statuses(player):
                     "act_three_archer_barrage_zone",
                 )
     if state.ironblood_guard:
-        yield Status("ironblood_guard", "Ironblood Guard", "Halves the next damaging hit.", 1, "hit")
+        yield Status(
+            "ironblood_guard", "Ironblood Guard",
+            "Halves incoming damage, rounding down. Spent only on damaging hits; no turn limit. Refreshes without stacking.",
+            state.ironblood_guard, "hits",
+        )
     if state.warlock_demon_form_active:
         from acts.act_three.abilities.warlock_runes import demon_attack_cost, demon_damage_multiplier
 

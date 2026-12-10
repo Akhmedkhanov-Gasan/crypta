@@ -8,6 +8,7 @@ from acts.act_three.trader_catalog import (
     FIRE_BOMB_IMPACT,
     HEALING_SCROLL_HEALING,
     IRONBLOOD_HEALING,
+    IRONBLOOD_GUARD_HITS,
     POTION_HEALING,
     REGENERATION_HEALING,
     REGENERATION_TICKS,
@@ -278,8 +279,16 @@ def use_belt_item(game_state, slot, target, current_time):
             player.act_three.regeneration_ticks = REGENERATION_TICKS
             _heal(game_state, item_id, REGENERATION_HEALING)
         else:
-            player.act_three.ironblood_guard = True
+            if player.health >= player.max_health and player.act_three.ironblood_guard >= IRONBLOOD_GUARD_HITS:
+                add_log_message(game_state.combat_log, "Ironblood protection is already full.", category="warning")
+                return False
+            player.act_three.ironblood_guard = IRONBLOOD_GUARD_HITS
             _heal(game_state, item_id, IRONBLOOD_HEALING)
+            add_log_message(
+                game_state.combat_log,
+                f"Ironblood protects the next {IRONBLOOD_GUARD_HITS} damaging hits. No turn limit.",
+                category="buff",
+            )
         player.potion_effect_started_at = current_time
     else:
         _use_area_item(game_state, item_id, target, current_time)

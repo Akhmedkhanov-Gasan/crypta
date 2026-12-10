@@ -10,6 +10,7 @@ from acts.act_three.presentation.items.throwables import (
 )
 from acts.act_three.presentation.items.stoneflesh import draw_protection_burst
 from acts.act_three.presentation.items.binding_chains import draw_binding_invocation
+from acts.act_three.presentation.items.ironblood import draw_ironblood_burst, draw_ironblood_guard
 
 
 _DURATIONS = {
@@ -20,6 +21,7 @@ _DURATIONS = {
     "scroll_of_arcane_impulse": IMPULSE_EFFECT_MS,
     "scroll_of_binding": 650,
     "ironblood_absorb": 650,
+    "ironblood_guard": 900,
     "stoneflesh_absorb": 700,
 }
 _HEALING_COLORS = {
@@ -52,28 +54,13 @@ def _healing(surface, position, color, progress):
     surface.blit(layer, (position[0] - 16, position[1] - 24))
 
 
-def _guard(surface, position, progress, broken=False):
-    layer = pygame.Surface((96, 96), pygame.SRCALPHA)
-    alpha = round(190 * (1 - progress))
-    spread = progress * 17 if broken else 0
-    for index in range(10):
-        angle = index * math.tau / 10
-        x = 48 + math.cos(angle) * (26 + spread)
-        y = 48 + math.sin(angle) * (25 + spread)
-        points = [(round(x), round(y - 6)), (round(x + 4), round(y)),
-                  (round(x), round(y + 6)), (round(x - 4), round(y))]
-        pygame.draw.polygon(layer, (122, 45, 38, alpha), points)
-        pygame.draw.lines(layer, (208, 135, 91, alpha), True, points, 1)
-    surface.blit(layer, (position[0] - 16, position[1] - 16))
-
-
-def draw_player_consumable_status(surface, player, position, current_time):
+def draw_player_consumable_status(surface, player, position, current_time, player_bounds):
     if player.health <= 0:
         return
     if player.act_three.regeneration_ticks > 0:
         _healing(surface, position, _HEALING_COLORS["regeneration_draught"], current_time % 1400 / 1400)
     if player.act_three.ironblood_guard:
-        _guard(surface, position, 0.15 + math.sin(current_time / 180) * 0.05)
+        draw_ironblood_guard(surface, player_bounds, current_time, player.act_three.ironblood_guard)
 
 
 def _flash(context, effect, progress):
@@ -138,7 +125,7 @@ def draw_consumable_effects(context, game_state, assets, current_time, player_po
         elif kind in _HEALING_COLORS:
             _healing(context.view_surface, player_position, _HEALING_COLORS[kind], progress)
         elif kind in ("ironblood_guard", "ironblood_absorb"):
-            _guard(context.view_surface, player_position, progress, broken=kind == "ironblood_absorb")
+            draw_ironblood_burst(context.view_surface, player_bounds, progress, broken=kind == "ironblood_absorb")
         elif kind in ("scroll_of_stoneflesh", "stoneflesh_absorb"):
             draw_protection_burst(context.view_surface, player_bounds, progress, broken=kind == "stoneflesh_absorb")
         elif kind == "scroll_of_binding":

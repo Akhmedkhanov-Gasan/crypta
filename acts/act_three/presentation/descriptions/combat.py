@@ -206,6 +206,9 @@ def armor_lines(player):
     if player.act_two.stoneflesh_hits > 0:
         lines.append(f"Stoneflesh: 60% less physical damage; {player.act_two.stoneflesh_hits} damaging hits left.")
     if player.act_three.ironblood_guard:
-        lines.append("Ironblood Tonic: the next damaging hit is halved.")
+        lines.append(
+            f"Ironblood Tonic: {player.act_three.ironblood_guard} protected hits left; "
+            "damage halved and rounded down. No turn limit."
+        )
     lines.append("Reductions multiply; positive physical damage cannot fall below 1 after armor.")
     return tuple(lines)

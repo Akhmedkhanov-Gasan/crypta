@@ -13,6 +13,7 @@ HEALING_SCROLL_HEALING = 12
 REGENERATION_HEALING = 3
 REGENERATION_TICKS = 3
 IRONBLOOD_HEALING = 5
+IRONBLOOD_GUARD_HITS = 2
 ARCANE_IMPULSE_DAMAGE = 8
 ARCANE_IMPULSE_FIRE_DAMAGE = 2
 ARCANE_IMPULSE_FIRE_TURNS = 3
@@ -39,7 +40,9 @@ TRADER_ITEMS = {
         f"Restores {REGENERATION_HEALING} HP now and for the next {REGENERATION_TICKS - 1} turns.",
     ),
     "ironblood_tonic": TraderItem(
-        "Ironblood Tonic", 8, f"Restores {IRONBLOOD_HEALING} HP and halves the next hit this turn.",
+        "Ironblood Tonic", 8,
+        f"Restores {IRONBLOOD_HEALING} HP and halves the next {IRONBLOOD_GUARD_HITS} damaging hits, "
+        "rounding damage down. No turn limit. Refreshes protection; does not stack.",
     ),
     "scroll_of_arcane_impulse": TraderItem(
         "Scroll of Arcane Impulse", 7, _impulse_description(ARCANE_IMPULSE_DAMAGE),

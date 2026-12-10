@@ -1605,7 +1605,7 @@ def _draw_act_three_world(
         )
 
     if not hide_player:
-        draw_player_consumable_status(view_surface, game_state.player, player_effect_position, current_time)
+        draw_player_consumable_status(view_surface, game_state.player, player_effect_position, current_time, player_ward_bounds)
     draw_consumable_effects(context, game_state, assets, current_time, player_effect_position, player_ward_bounds)
 
     draw_trial_layer(context, "front")

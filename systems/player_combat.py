@@ -184,12 +184,19 @@ def damage_player(
     if damage_kind == "physical":
         damage = apply_armor_bonus(player, damage)
     if damage > 0 and player.act_three.ironblood_guard:
-        damage = ceil(damage / 2)
-        player.act_three.ironblood_guard = False
+        absorbed = damage - damage // 2
+        damage //= 2
+        player.act_three.ironblood_guard -= 1
+        add_log_message(
+            game_state.combat_log,
+            f"Ironblood absorbs {absorbed} damage; {player.act_three.ironblood_guard} protected hits left.",
+            category="defense",
+        )
         if game_state.floor.presentation_act == 3:
             game_state.emit(GameEvent(
                 type=GameEventType.ABILITY,
                 actor="hero",
+                amount=absorbed,
                 destination=(game_state.floor.player_column, game_state.floor.player_row),
                 data={"kind": "ironblood_absorb"},
             ))

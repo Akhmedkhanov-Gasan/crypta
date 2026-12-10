@@ -62,7 +62,7 @@ class ActThreePlayerState:
     consumable_aim_target: tuple[int, int] | None = None
     consumable_aim_repeat_at: int = 0
     regeneration_ticks: int = 0
-    ironblood_guard: bool = False
+    ironblood_guard: int = 0
     mining: dict | None = None
     blacksmith_quest: dict[str, bool] = field(default_factory=dict)
     rune_trial_quest: dict[str, bool] = field(default_factory=dict)
