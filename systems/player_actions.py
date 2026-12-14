@@ -323,11 +323,19 @@ def _resolve_floor_exit(
     reached_end_of_act_two = (
         game_state.floor.presentation_act == 2
         and target_floor_index is not None
-        and target_floor_index > game_state.floor_index
-        and target_act != 2
+        and target_act == 3
     )
 
     if reached_end_of_act_two:
+        from acts.act_two.oracle_completion import can_leave_oracle_arena
+
+        if not can_leave_oracle_arena(game_state, target_floor_index):
+            add_log_message(
+                game_state.combat_log,
+                "Defeat the Oracle before leaving the second act.",
+                category="warning",
+            )
+            return False
         if (
             game_state.player.player_class
             in ("warrior", "rogue", "mage")
