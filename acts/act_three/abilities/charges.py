@@ -1,6 +1,7 @@
 from acts.act_three.abilities.catalog import (
     get_ability_definition,
 )
+from acts.act_three.abilities.paladin_runes import crusade_active, paladin_ultimate_active
 from acts.act_three.abilities.progression import (
     charge_ability_slots,
     is_ability_slot_unlocked,
@@ -75,7 +76,7 @@ def ability_is_passive(player, slot):
     return slot == "e" and player.selected_rune_id in PASSIVE_RUNES
 
 
-def charge_subclass_abilities(player):
+def charge_subclass_abilities(player, *, skip_ultimate_charge=False):
     if player.subclass == "assassin" and player.ultimate_animation_active:
         return
     if player.subclass in ("archer", "warlock"):
@@ -84,8 +85,12 @@ def charge_subclass_abilities(player):
     for slot, (field, required) in _SUBCLASS_CHARGES.get(player.subclass, {}).items():
         if not is_ability_slot_unlocked(player, slot) or ability_is_passive(player, slot):
             continue
-        if slot == "f" and ability_active(player, slot):
-            continue
+        if slot == "f":
+            ultimate_charge_blocked = (
+                crusade_active(player) if player.subclass == "paladin" else ability_active(player, slot)
+            )
+            if skip_ultimate_charge or ultimate_charge_blocked:
+                continue
         if player.subclass == "summoner" and slot == "q":
             if player.act_three.summoner_loss_turns > 0:
                 continue
@@ -120,7 +125,7 @@ def ability_charge_hint(player, slot):
 
         if player.act_three.summoner_loss_turns > 0:
             return f"Familiar recovery: {player.act_three.summoner_loss_turns} turns remaining."
-        return f"Requires {familiar_recharge_requirement(player)} successful attack charges. Q is disabled during the ultimate."
+        return f"Requires {familiar_recharge_requirement(player)} successful attack charges."
     if player.debug_unlimited_abilities:
         return "Free use."
     if ability_is_passive(player, slot):
@@ -129,6 +134,12 @@ def ability_charge_hint(player, slot):
         return "Gains one charge per successful hit or damaging hit received while inactive."
     if player.subclass == "berserker" and slot == "f":
         return "Gains one charge per successful hit or damaging hit received while Last Rage is inactive."
+    if player.subclass == "paladin" and slot == "f":
+        from acts.act_three.rune_master.definitions import has_ability_rune
+
+        if crusade_active(player) or has_ability_rune(player, "rune_of_fervent_crusade"):
+            return "Gains one charge per successful hit outside Fervent Crusade."
+        return "Gains one charge per successful attack, even while Sacred Ground is active."
     if slot == "e":
         return f"Requires {ability_charge_required(player)} successful hits."
     if slot in ("q", "f"):
@@ -142,13 +153,13 @@ def ability_active(player, slot):
     if slot == "q" and player.subclass == "summoner":
         return player.summoner_familiar_active
     if slot == "f":
-        from acts.act_three.abilities.paladin_runes import paladin_ultimate_active
+        from acts.act_three.abilities.summoner_runes import summoner_ultimate_active
 
         return {
             "berserker": player.berserker_last_rage_hits > 0,
             "paladin": paladin_ultimate_active(player),
             "warlock": player.warlock_demon_form_active,
-            "summoner": bool(player.act_three.summoner_manifestation and player.act_three.summoner_manifestation["health"] > 0) or player.act_three.summoner_absorption_attacks > 0 or player.act_three.summoner_manifestation_aiming,
+            "summoner": summoner_ultimate_active(player) or player.act_three.summoner_manifestation_aiming,
             "archer": bool(player.archer_phantoms),
         }.get(player.subclass, False)
     return False

@@ -7,13 +7,13 @@ The Figma altar UI, animated world object and twelve new pacts are integrated.
 
 ## Progression
 
-Act I and Act II keep their existing attribute rank limit of 10, combat-stat
-limits, XP curve, one attribute point per level, and attribute health gains.
+Act I uses its own descent upgrades. Act II retains the attribute rank limit
+of 10, combat-stat limits, and one attribute point per earned level.
 An awakened Act III character uses the following rules, including when
 revisiting earlier floors:
 
 - Attribute ranks have no limit. Each level earned after awakening grants
-  two attribute points. The existing XP curve and enemy XP rewards stay intact.
+  one attribute point. The existing XP curve and enemy XP rewards stay intact.
 - Valor keeps its alternating physical damage growth, +0.05 critical damage
   per rank, and +1 maximum HP every two ranks.
 - Will keeps magical attack scaling and +0.03 critical damage per rank.
@@ -28,19 +28,22 @@ revisiting earlier floors:
   critical chance to approximately 67.1% and dodge to approximately 52.5%.
 - Attribute previews must not mutate real ranks, current health, or pact costs.
 
-E continues to require four successful hits, two with Broken Seal, or one
-with its Shattered Seal evolution.
-Passive E runes do not charge. Every successful qualifying hit grants one
-charge to Q and F. There is no mastery progression or charge-rate multiplier.
+For charge-based subclasses, E requires four successful hits, two with
+Broken Seal, or one with its Shattered Seal evolution. Passive E runes do not
+charge. Warlock skills use Blood Magic and spend HP. Qualifying hits grant
+one charge to charge-based slots when their recharge conditions are met.
+Sacred Ground can recharge while its zone is active. All six Fervent Crusade
+hits are excluded from F recharge. Rune of Absorption also pauses F recharge
+until all empowered attacks have finished.
 Q remains a reward for the subclass trial. F is reserved for defeating the
 designated boss on tower floor 11, not for earning character levels.
 Newly unlocked abilities receive one full charge in their actual
 subclass counter; repeated unlock requests do not refill them.
 At level rewards, the log reports the actual number of attribute points gained.
 
-Floor 11 and its boss are not yet authored. When adding that floor, set its
-`ultimate_unlock_boss` configuration field to the boss enemy type. The defeat
-handler requires this exact type, tower floor 11, Act III presentation, a dead
+The Confessor is the designated boss on tower floor 11. The floor sets
+`ultimate_unlock_boss` to `confessor`. The defeat handler requires this exact
+type, tower floor 11, Act III presentation, a dead
 non-summoned enemy, and a player who has not already unlocked F. Ordinary
 enemies, other bosses, other floors, levels, and repeated rewards do not unlock
 or refill F. The existing unlocked-slot set persists the reward.
@@ -218,11 +221,11 @@ Implemented pact effects and interactions:
 
 ## Validation and playtest targets
 
-`tools/check_act_three_balance.py` covers rank isolation, diminishing returns,
+`tests/check_act_three_balance.py` covers rank isolation, diminishing returns,
 critical-damage growth, preview isolation, health-sacrifice persistence,
 level rewards and boss-gated F, subclass charge counters, magical scaling above
 rank ten, final damage rounding, companion inheritance, and depth scaling.
-`tools/check_act_three_altar.py` covers all twelve pact effects, eligibility,
+`tests/check_act_three_altar.py` covers all twelve pact effects, eligibility,
 rarity and persistent offers, actual E casts for all three base classes,
 NPC service refusal, save roundtrips, mouse/keyboard confirmation, UI and
 animation assets, floor-ten reachability and floor-nine generation for all

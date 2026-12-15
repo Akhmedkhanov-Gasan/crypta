@@ -481,10 +481,11 @@ def attack_enemy(
             - enemy.health
     )
 
+    spent_crusade_hit = False
     if attacker_name == "hero":
         from acts.act_three.abilities.paladin_runes import consume_crusade_hit
 
-        consume_crusade_hit(game_state, damage_dealt)
+        spent_crusade_hit = consume_crusade_hit(game_state, damage_dealt)
         from acts.act_three.abilities.berserker_runes import record_rage_damage
 
         record_rage_damage(player, damage_dealt)
@@ -568,7 +569,7 @@ def attack_enemy(
             player.ability_kill_charge + 1,
         )
     elif grant_ability_charge and player.subclass is not None and attacker_name == "hero":
-        charge_subclass_abilities(player)
+        charge_subclass_abilities(player, skip_ultimate_charge=spent_crusade_hit)
     if (
         grant_ability_charge
         and attacker_name == "hero"

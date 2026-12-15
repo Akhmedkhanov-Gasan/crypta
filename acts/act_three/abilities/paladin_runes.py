@@ -37,10 +37,11 @@ def round_tower_damage(player, damage):
 def consume_crusade_hit(game_state, damage):
     player = game_state.player
     if damage <= 0 or not crusade_active(player):
-        return
+        return False
     player.act_three.paladin_crusade_hits -= 1
     if player.act_three.paladin_crusade_hits == 0:
         add_log_message(game_state.combat_log, "Fervent Crusade fades. Guard and evasion return.", category="ability")
+    return True
 
 
 def paladin_ultimate_active(player):
