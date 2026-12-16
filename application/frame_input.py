@@ -73,6 +73,10 @@ def prepare_frame_input(
         movement_state.resonance_cursor_active = False
 
     current_time = pygame.time.get_ticks()
+    if current_act == 3:
+        from acts.act_three.penitent_gate import advance_opening
+
+        advance_opening(game_state.floor, current_time)
     if gameplay_cutscene_active(game_state):
         movement_state.reset_held_movement()
         movement_state.cancel_auto_move()

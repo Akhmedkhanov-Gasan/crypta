@@ -10,6 +10,7 @@ from acts.act_three.room_generation import (
     _structural_connectors,
     _template_paths,
     _passage_positions,
+    _translated,
 )
 from acts.act_three.room_connections import (
     extend_layout as _extend,
@@ -98,10 +99,11 @@ def _seal_boundaries(floor, placements, connections):
                 ))))
 
 
-def _valid_floor(floor):
+def _valid_floor(floor, reachable=None):
     if _structural_connectors(floor):
         return False
-    reachable = reachable_cells(floor["map"], floor["player_start"], floor["barriers"])
+    if reachable is None:
+        reachable = reachable_cells(floor["map"], floor["player_start"], floor["barriers"])
     exits = [item for item in floor["connectors"] if item["name"] in ("exit_down", "exit_next_floor")]
     if not exits:
         return False
@@ -259,12 +261,32 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             ordered_placements = [entry_placement] + [placement for placement in placements if placement is not entry_placement]
             floor = _compose(ordered_placements, connections)
             _seal_boundaries(floor, placements, connections)
-            if not _valid_floor(floor):
+            reachable = reachable_cells(floor["map"], floor["player_start"], floor["barriers"])
+            if not _valid_floor(floor, reachable):
                 return None
+            arena = None
+            if config.get("random_penitent_arena"):
+                from acts.act_three.penitent_gate import choose_placement
+
+                arena = choose_placement(floor, ordered_placements, reachable)
+                if arena is None:
+                    return None
+                room, offset = arena
+                original_start = floor["player_start"]
+                original_stairs = floor["stairs"]
+                ordered_placements.append((room, offset))
+                floor = _compose(ordered_placements, connections)
+                shift = tuple(new - old for new, old in zip(floor["player_start"], original_start))
+                floor["stairs"] = _translated(original_stairs, shift)
+                _seal_boundaries(floor, ordered_placements, connections)
             if config.get("random_secret_room"):
                 from acts.act_three.secrets.placement import attach_random_secret_room
 
-                return attach_random_secret_room(floor, ordered_placements, connections)
+                floor = attach_random_secret_room(floor, ordered_placements, connections)
+            if floor is not None and arena is not None:
+                from acts.act_three.penitent_gate import install
+
+                install(floor)
             return floor
 
         if _paired_openings(frontier):

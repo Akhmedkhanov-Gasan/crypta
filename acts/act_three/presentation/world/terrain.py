@@ -87,6 +87,9 @@ def draw_world_terrain(context, game_state, current_time, *, hide_player=False):
     from acts.act_three.secrets.presentation import draw_secret_walls
 
     draw_secret_walls(context, current_time)
+    from acts.act_three.presentation.penitent_gate import draw_panel
+
+    draw_panel(context, current_time)
     passage_cells = passage_wall_cells(floor)
     if passage_cells:
         draw_tile_layers(

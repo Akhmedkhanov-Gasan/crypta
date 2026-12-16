@@ -838,6 +838,20 @@ def handle_act_three_pointer_event(
                     game_state,
                     game_mouse_position,
                 )
+                from acts.act_three.penitent_gate import begin_opening
+                from acts.navigation import navigation_cell_is_visible
+
+                floor = game_state.floor
+                if (
+                    target_cell is not None
+                    and navigation_cell_is_visible(game_state, target_cell)
+                    and begin_opening(floor, target_cell, pygame.time.get_ticks())
+                ):
+                    movement_state.reset_held_movement()
+                    movement_state.cancel_auto_move()
+                    if (floor.player_column, floor.player_row) != floor.penitent_gate["approach"]:
+                        start_auto_move(movement_state, game_state, floor.penitent_gate["approach"])
+                    return True
                 npc = get_npc_at(game_state.floor, target_cell)
                 if npc is not None:
                     movement_state.reset_held_movement()

@@ -27,6 +27,9 @@ def room_entrances(floor):
 
 def reserved_spawn_positions(floor):
     positions = {floor["player_start"], floor["stairs"]}
+    gate = floor.get("penitent_gate")
+    if gate is not None:
+        positions.update((gate["position"], gate["approach"]))
     revisit = floor.get("act_three_revisit") or {}
     pedestal = revisit.get("pedestal")
     if pedestal is not None:

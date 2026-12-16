@@ -33,6 +33,102 @@ def state_at(index):
 
 
 class NavigationChecks(unittest.TestCase):
+    def test_penitent_panel_lifts_and_overlay_preserves_the_wall_under_it(self):
+        from acts.act_three.penitent_gate import SLIDE_MS
+        from acts.act_three.presentation.penitent_gate import draw_overlay, draw_panel
+        from presentation.layout import ACT_THREE_TILE_SIZE
+
+        size = ACT_THREE_TILE_SIZE
+        background = (35, 40, 45)
+        brick = (84, 72, 65)
+        trim = (140, 122, 97)
+        view = pygame.Surface((size, size))
+        panel = pygame.Surface((size, size))
+        panel.fill(brick)
+        beam = pygame.Surface((size, size), pygame.SRCALPHA)
+        beam.fill(trim, (0, 0, size, size // 4))
+        floor = SimpleNamespace(
+            penitent_gate={"position": (0, 0), "opening_at": 100, "panel_tiles": [1]},
+            tile_layers={},
+        )
+        context = SimpleNamespace(
+            floor=floor, view_surface=view, tile_assets={"tmx_tiles": {1: panel, 2: beam}},
+            first_column=0, first_row=0, last_column=1, last_row=1, camera_x=0, camera_y=0,
+        )
+        view.fill(background)
+        draw_panel(context, 100)
+        self.assertEqual(view.get_at((1, size - 1))[:3], brick)
+        view.fill(background)
+        draw_panel(context, 100 + SLIDE_MS // 2)
+        self.assertEqual(view.get_at((1, 1))[:3], brick)
+        self.assertEqual(view.get_at((1, size - 1))[:3], background)
+
+        view.fill(brick)
+        floor.tile_layers["secret_walls"] = [[2]]
+        draw_overlay(context)
+        self.assertEqual(view.get_at((1, 1))[:3], trim)
+        self.assertEqual(view.get_at((1, size - 1))[:3], brick)
+
+    def test_penitent_panel_opens_the_only_route_into_the_empty_arena(self):
+        from acts.act_three.penitent_gate import SLIDE_MS, advance_opening, begin_opening
+
+        index = next(i for i, config in enumerate(FLOOR_CONFIGS) if config.get("random_penitent_arena"))
+        random_state = random.getstate()
+        try:
+            for seed in (23, 71):
+                with self.subTest(floor=index, seed=seed):
+                    random.seed(seed)
+                    floor = create_floor_state(index, trial_subclass="archer")
+                    gate = floor.penitent_gate
+                    self.assertIsNotNone(gate)
+                    left, top, right, bottom = gate["bounds"]
+                    self.assertEqual((right - left, bottom - top), (12, 9))
+                    self.assertEqual(gate["position"], (right, top + 4))
+                    inside = (right - 2, top + 4)
+                    start = floor.player_column, floor.player_row
+                    before = reachable_cells(floor.map, start, floor.barriers)
+                    self.assertIn(gate["approach"], before)
+                    self.assertNotIn(inside, before)
+                    self.assertFalse(any(enemy.type == "the_penitent_blade" for enemy in floor.enemies))
+                    x, y = gate["position"]
+                    self.assertEqual(floor.map[y + 1][x - 1:x + 2], "##.")
+                    for adjacent_row in (y - 1, y + 1):
+                        self.assertIn((x + 1, adjacent_row), before)
+                        self.assertEqual(floor.map[adjacent_row][x:x + 2], "#.")
+                        self.assertTrue(floor.tile_layers["Ground"][adjacent_row][x + 1])
+                    old_wall = {layer[y][x] for name, layer in floor.tile_layers.items()
+                                if name.startswith(("WallsBack", "WallsFront")) and layer[y][x]}
+                    self.assertTrue(old_wall)
+                    overlay_tiles = gate["overlay_tiles"]
+                    self.assertTrue(any(row < y for _, row, _ in overlay_tiles))
+                    self.assertTrue(any(row > y for _, row, _ in overlay_tiles))
+                    self.assertNotIn("secret_walls", floor.tile_layers)
+                    ordinary_tiles = {
+                        (name, column, row): layer[row][column]
+                        for name, layer in floor.tile_layers.items()
+                        if name.startswith(("WallsBack", "WallsFront"))
+                        for column, row, _ in overlay_tiles
+                    }
+
+                    floor.player_column, floor.player_row = gate["approach"]
+                    self.assertTrue(begin_opening(floor, gate["position"], 100))
+                    self.assertTrue(old_wall <= set(gate["panel_tiles"]))
+                    advance_opening(floor, 100 + SLIDE_MS - 1)
+                    self.assertNotIn(gate["position"], reachable_cells(floor.map, start, floor.barriers))
+                    advance_opening(floor, 100 + SLIDE_MS)
+                    after = reachable_cells(floor.map, start, floor.barriers)
+                    self.assertTrue(gate["open"])
+                    for column, row, gid in overlay_tiles:
+                        self.assertNotEqual(gid, 0)
+                        self.assertEqual(floor.tile_layers["secret_walls"][row][column], gid)
+                    for (name, column, row), gid in ordinary_tiles.items():
+                        if (column, row) != gate["position"]:
+                            self.assertEqual(floor.tile_layers[name][row][column], gid)
+                    self.assertIn(inside, after)
+                    self.assertTrue(before <= after)
+        finally:
+            random.setstate(random_state)
+
     def test_quest_states_never_block_available_internal_transitions(self):
         for phase in (None, "carrying", "broken", "delivered", "rewarded"):
             for origin, target in ((START, START + 1), (START + 1, START),
@@ -170,6 +266,20 @@ class NavigationChecks(unittest.TestCase):
         self.assertEqual((floor.player_column, floor.player_row), (3, 4))
         self.assertEqual(floor.act_three_bloody_altar["offers"], ["final_word"])
         self.assertFalse(state.act_three.altar_menu_open)
+
+    def test_penitent_uses_the_cached_floor_without_generating_it_again(self):
+        state = state_at(START)
+        target_index = next(i for i, config in enumerate(FLOOR_CONFIGS) if config.get("random_penitent_arena"))
+        floor = create_floor_state(START)
+        floor.map = ["#####", "#...#", "#####"]
+        floor.enemies = []
+        floor.penitent_gate = {"approach": (2, 1)}
+        state.visited_floors[target_index] = floor
+        with patch("game.factories.create_floor_state", side_effect=AssertionError("Cached floor regenerated")):
+            result = execute_console_command(state, "penitent", Mock(), Mock())
+        self.assertEqual(result, "Teleported to the Penitent arena room entrance.")
+        self.assertIs(state.floor, floor)
+        self.assertEqual((floor.player_column, floor.player_row), (2, 1))
 
     def test_baltar_is_act_three_only_and_validates_arguments(self):
         state = state_at(START)

@@ -209,6 +209,10 @@ def resolve_act_three_player_action(
     if totem_blocks_cell(player, target):
         return ActThreePlayerActionResult(movement_blocked=True)
     started_at = pygame.time.get_ticks()
+    from acts.act_three.penitent_gate import begin_opening
+
+    if begin_opening(floor, target, started_at):
+        return ActThreePlayerActionResult(movement_blocked=True)
     from acts.act_three.hidden_passages.runtime import interact as interact_hidden_passage
     from acts.act_three.hidden_passages.world import interactable as hidden_passage_target
 

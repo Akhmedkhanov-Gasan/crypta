@@ -1632,8 +1632,10 @@ def _draw_act_three_world(
             player_sprite,
             player_position,
         )
+    from acts.act_three.presentation.penitent_gate import draw_overlay
     from acts.act_three.hidden_passages.presentation import draw_wall_marks
 
+    draw_overlay(context)
     draw_wall_marks(context, current_time)
     torch_layer_names = layer_names_by_prefix(floor, "Torches")
     torch_layers = [

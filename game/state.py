@@ -392,6 +392,7 @@ class FloorState(AttributeMapping):
     )
     tmx_origin: tuple[int, int] = (0, 0)
     secret_walls: list[dict[str, Any]] = field(default_factory=list)
+    penitent_gate: dict[str, Any] | None = None
     barriers: set[
         tuple[tuple[int, int], tuple[int, int]]
     ] = field(default_factory=set)

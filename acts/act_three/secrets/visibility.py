@@ -1,5 +1,8 @@
 def hidden_room_bounds(floor):
-    return (
+    gate = floor.penitent_gate
+    if gate is not None and not gate["open"]:
+        yield gate["bounds"]
+    yield from (
         wall["bounds"] for wall in floor.secret_walls
         if wall["started_at"] < 0 and "bounds" in wall
     )
