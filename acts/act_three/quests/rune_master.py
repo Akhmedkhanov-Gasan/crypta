@@ -81,6 +81,10 @@ def rune_master_dialogue(game_state):
                 (speaker, familiar if met_smith and met_trader else surprise),
                 ("rune_master", "I'm the Rune Master. I can help you strengthen your abilities."),
             )
+        lines += (
+            (speaker, "Can your runes tell me what that old man keeps doing to me?"),
+            ("rune_master", "I can read what your power does. I can't tell you who put it there, or why."),
+        )
     if not has_first_rune(player):
         lines += (("rune_master", "For your first runes, you'll need to return to the lower halls. Here, I can awaken runes for your second ability."),)
     if not is_ability_slot_unlocked(player, "q"):

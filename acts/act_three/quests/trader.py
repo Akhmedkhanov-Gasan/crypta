@@ -1,4 +1,4 @@
-from acts.act_three.quests.trader_lines import ACCEPT, CLUTTER, GREETING_REPLIES, PACK_REPLIES
+from acts.act_three.quests.trader_lines import ACCEPT, CLUTTER, FIRST_VOICE_REPLIES, GREETING_REPLIES, PACK_REPLIES
 from acts.act_two.consumables import store_act_two_consumable
 from game.combat_log import add_log_message
 
@@ -33,10 +33,14 @@ def trader_dialogue(game_state):
         return (("trader", "How's my delivery? Not yet? I trust you're working on it. Need supplies before you go?"),)
     if not quest.get("introduced"):
         greeting, reply = GREETING_REPLIES.get(speaker, GREETING_REPLIES["assassin"])
+        recognition, question = FIRST_VOICE_REPLIES.get(speaker, FIRST_VOICE_REPLIES["assassin"])
         return (
-            ("trader", "Well, look who's stopped to talk! Come closer. It's good to hear a familiar voice instead of claws on stone."),
+            ("trader", "Well, look who made it. Come closer, let me see you."),
             (speaker, greeting),
             ("trader", "After you brought back my guild seal? Of course I'm pleased. Most people down here take things. You actually returned something."),
+            ("trader", recognition),
+            (speaker, question),
+            ("trader", "I wish I knew. I keep to the halls my seal gets me through. The rest is guesswork."),
             ("trader", "How have you been keeping? You look as though the road's been arguing with you."),
             (speaker, reply),
             ("trader", "Good. The usual supplies are here. I also buy monster parts now, along with gems, silverware and old relics. Bring what you find."),

@@ -109,12 +109,18 @@ def on_loot_closed(game_state):
 
 def blacksmith_dialogue(game_state):
     player = game_state.player
-    if not player.act_three.inventory_unlocked:
-        return (
-            ("blacksmith", "Improve your gear? Where will you put the ore, in your teeth? Find yourself a pack first. The trader said he had one."),
-        )
     quest = player.act_three.blacksmith_quest
     speaker = player.subclass or "assassin"
+    questions = ()
+    if "blacksmith" not in game_state.act_three.npc_conversations_completed and not quest.get("introduced"):
+        questions = (
+            (speaker, "You've lived here a while. Do you know who was locked up in the cells below?"),
+            ("blacksmith", "Never went that far down. Heard plenty of stories, and every one of them ends differently."),
+        )
+    if not player.act_three.inventory_unlocked:
+        return questions + (
+            ("blacksmith", "Improve your gear? Where will you put the ore, in your teeth? Find yourself a pack first. The trader said he had one."),
+        )
     surprise, equipment, tools, danger, delivery = BLACKSMITH_REPLIES.get(speaker, BLACKSMITH_REPLIES["assassin"])
     has_iron = IRON_ORE_CHUNK in get_inventory_slots(player)
     reward = (
@@ -126,6 +132,7 @@ def blacksmith_dialogue(game_state):
         introduction = (
             (speaker, surprise),
             ("blacksmith", "I'm the blacksmith. Lived here so long, I've stopped being surprised by anything. Even visitors."),
+        ) + questions + (
             (speaker, equipment),
             ("blacksmith", "I can improve weapons and armour. Bring me ore. You'll find veins throughout the crypt, even in the old passages."),
         )

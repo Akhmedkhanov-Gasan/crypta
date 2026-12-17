@@ -30,6 +30,13 @@ PASSAGE_EXPLANATION = (
 )
 
 ARRIVAL = (
-    "Here we are. The collapse is on the other side. Touch a marked passage to choose where to go.",
-    "Look for the same mark near those who dwell in the crypt. Open their passages, and you can return to them. The other ways are yours to find.",
+    ("prisoner", "Here we are. The collapse is on the other side."),
+    ("player", "We're back here? You promised to show me a passage. I thought you knew how to get out."),
+    ("prisoner", "I know where the way out is. I can't open it."),
+    ("player", "Then give me a straight answer for once. The old man keeps changing me, and I don't even know who I was before."),
+    ("player", "Why did I wake up locked away down there? Who the fuck am I?"),
+    ("prisoner", "I don't know who you are. But I saw them lock the last door. The Penitent Blade took the key. He still has it."),
+    ("prisoner", "I saw him heading down. Get the key and come back here. I'll show you the way."),
+    ("prisoner", "Touch a marked passage to choose where to go. Look for the same mark near those who dwell in the crypt."),
+    ("prisoner", "Open their passages, and you can return to them. The other ways are yours to find."),
 )

@@ -97,7 +97,17 @@ def advance(game_state, now):
         return
     if phase == "release" and elapsed >= RELEASE_MS:
         _stage(journey, "intro", now)
-        _queue(game_state, INTRO)
+        from acts.act_three.dialogue.runtime import queue_dialogue
+
+        _queue(game_state, INTRO[:1])
+        queue_dialogue(
+            game_state, game_state.player.subclass or "assassin",
+            "You were locked up too. Did you ever see who brought prisoners down here?",
+        )
+        _queue(game_state, (
+            "I heard boots and voices through the stone. Never saw their faces.",
+            *INTRO[1:],
+        ))
     elif phase in ("intro", "reveal") and not game_state.act_three.dialogue_queue and not game_state.dialogue.active:
         from acts.act_three.enemies.confessor.geometry import route
 

@@ -6,6 +6,32 @@ GREETING_REPLIES = {
     "warlock": ("Such a warm welcome. Business must be dreadful.", "A merchant with a conscience? Now I really must inspect the merchandise."),
     "summoner": ("There you are! We were beginning to miss a voice that wasn't threatening us.", "We're all right. Mostly. And no, friend, the merchandise isn't food."),
 }
+FIRST_VOICE_REPLIES = {
+    "assassin": (
+        "You look different. And you talk now. Last time I had to read your hands.",
+        "My voice came back after the Oracle fell. Have you seen the old man who found me there?",
+    ),
+    "archer": (
+        "That's the first word I've ever heard from you. I'd hardly have known you in that gear.",
+        "I only found my voice after the Oracle fell. Do you know where these halls lead?",
+    ),
+    "berserker": (
+        "You found your voice, then. And something that looks like it's been chewing on your armour.",
+        "Came back after I killed the Oracle. Now tell me what the fuck I'm supposed to be climbing toward.",
+    ),
+    "paladin": (
+        "You speak now. And that armour... I would have taken you for a knight come to collect a debt.",
+        "I could speak again after the Oracle fell. Do you know why I was kept below?",
+    ),
+    "warlock": (
+        "I thought you'd never say a word. Now even the air around you feels different.",
+        "The Oracle fell and my voice returned. Then the old man changed me again. Do you know what he wants?",
+    ),
+    "summoner": (
+        "So you can talk! And you've brought company. Last time I couldn't even get a word out of you.",
+        "I could speak again after the Oracle fell. Have you seen anyone else come back from down there changed like us?",
+    ),
+}
 PACK_REPLIES = {
     "assassin": "I've been choosing between supplies and things worth selling. It's getting old.",
     "archer": "I could use one. A belt is a poor substitute for a proper pack.",

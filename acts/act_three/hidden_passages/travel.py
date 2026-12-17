@@ -119,8 +119,12 @@ def finish_travel(game_state, journey, now):
 
             floor.act_three_hidden_passage["guide"] = position
             occupy_guide(floor)
-        for text in ARRIVAL:
-            queue_dialogue(game_state, "prisoner", text)
+        for speaker, text in ARRIVAL:
+            queue_dialogue(
+                game_state,
+                (player.subclass or "assassin") if speaker == "player" else speaker,
+                text,
+            )
         state.passage_journey = {"phase": "arrival", "elapsed": 0, "updated_at": now, "wall": wall}
     else:
         state.passage_journey = {"phase": "arriving", "elapsed": 0, "updated_at": now, "wall": route["wall"]}
