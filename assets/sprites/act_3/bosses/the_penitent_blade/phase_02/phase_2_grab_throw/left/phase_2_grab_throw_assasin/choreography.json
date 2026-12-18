@@ -1,0 +1,23 @@
+{
+  "status": "visual_prototype",
+  "frame_size": [128, 64],
+  "frame_count": 16,
+  "intended_boss_cell": [64, 0, 64, 64],
+  "intended_boss_anchor": [96, 59],
+  "anchor_alignment_verified": false,
+  "segments": [
+    {"frames": [1, 4], "action": "boss_only_rush", "world_motion": "external"},
+    {"frames": [5, 7], "action": "combined_grab_and_lift"},
+    {"frames": [8, 10], "action": "combined_release_and_flight"},
+    {"frames": [11, 12], "action": "boss_returns_to_idle_victim_descends"},
+    {"frames": [13, 16], "action": "victim_only_landing_and_settle"}
+  ],
+  "release_frame": 8,
+  "last_boss_frame": 12,
+  "hold_final_frame": true,
+  "known_limitations": [
+    "Victim is smaller than intended relative to boss.",
+    "Victim contacts ground early around frame 12 and rises again in frame 13.",
+    "Combined frames require character separation and anchor validation before runtime integration."
+  ]
+}
