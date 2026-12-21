@@ -21,6 +21,6 @@ def restore_progress(player, floor, previous):
     old = previous.rune_room if previous is not None else None
     claimed = bool(player.selected_rune_id or player.act_two.bloody_pact_id == "broken_seal"
                    or player.act_three.altar_pact_id == "shattered_seal"
-                   or old is not None and old.phase is not RunePuzzlePhase.DORMANT)
+                   or old is not None and old.phase is RunePuzzlePhase.CLAIMED)
     pedestal["claimed"] = claimed
     pedestal["activated"] = set(range(3)) if claimed else set(old.activated_runes) if old is not None else set()

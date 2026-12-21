@@ -13,8 +13,10 @@ from acts.act_three.forge import can_forge_upgrade, forge_rank, forge_recipe, fo
 from acts.act_three.items.inventory import get_inventory_slots, store_inventory_item
 from acts.act_three.items.use import use_belt_item
 from acts.act_three.player_actions import resolve_act_three_player_action
+from acts.act_three.revisit.progress import restore_progress
 from acts.act_three.trader_catalog import trader_item
 from acts.act_two.consumables import store_act_two_consumable
+from acts.act_two.state import RunePuzzlePhase
 from enemies import ENEMY_TYPES
 from game.events import GameEventType
 from game.state import EnemyState, FloorState, GameState, PlayerState
@@ -22,6 +24,29 @@ from logic import can_player_move_between, move_enemy
 
 
 class ActThreeGameplayChecks(unittest.TestCase):
+    def test_revisit_preserves_unclaimed_rune_reward(self):
+        for phase, act_two_pact, act_three_pact, claimed in (
+            (RunePuzzlePhase.REWARD_AVAILABLE, None, None, False),
+            (RunePuzzlePhase.CLAIMED, None, None, True),
+            (RunePuzzlePhase.REWARD_AVAILABLE, "broken_seal", None, True),
+            (RunePuzzlePhase.REWARD_AVAILABLE, None, "shattered_seal", True),
+        ):
+            with self.subTest(phase=phase, act_two_pact=act_two_pact, act_three_pact=act_three_pact):
+                hero = PlayerState(40, 20, 1, 1, player_class="rogue", subclass="assassin")
+                hero.act_two.bloody_pact_id = act_two_pact
+                hero.act_three.altar_pact_id = act_three_pact
+                pedestal = {}
+                floor = SimpleNamespace(act_three_bloody_altar=None, act_three_revisit={"pedestal": pedestal})
+                previous = SimpleNamespace(
+                    treasury_room=None,
+                    rune_room=SimpleNamespace(phase=phase, activated_runes={0, 1, 2}),
+                )
+
+                restore_progress(hero, floor, previous)
+
+                self.assertIs(pedestal["claimed"], claimed)
+                self.assertEqual(pedestal["activated"], {0, 1, 2})
+
     def test_forge_completes_every_available_weapon_and_armor_rank(self):
         for upgrade in ("weapon", "armor"):
             hero = PlayerState(40, 20, 10, 10, player_class="rogue", subclass="archer")
