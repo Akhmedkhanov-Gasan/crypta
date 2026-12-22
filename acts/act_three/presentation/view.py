@@ -335,9 +335,28 @@ def _get_act_three_visibility(floor):
             visible.add(encounter["home"])
         if encounter["enemy"].health > 0 or encounter["scene"] == "death":
             visible.update(get_enemy_occupied_positions(encounter["enemy"]))
+    penitent = _penitent_fog_focus(floor)
+    if penitent is not None:
+        x, y = penitent
+        for row in range(max(0, y - 1), min(map_height, y + 2)):
+            for column in range(max(0, x - 1), min(map_width, x + 2)):
+                cell = column, row
+                if _line_of_sight(floor.map, penitent, cell, closed_doors, transparent_cells):
+                    visible.add(cell)
     floor.explored_cells.update(visible)
     floor.visible_cells = visible
     return visible
+
+
+def _penitent_fog_focus(floor):
+    from acts.act_three.enemies.penitent_encounter import TYPE, inside
+
+    gate = floor.penitent_gate
+    if (not gate or not gate.get("open") or gate.get("phase") not in ("waiting", "turn", "intro")
+            or not inside(gate, (floor.player_column, floor.player_row))):
+        return None
+    enemy = next((enemy for enemy in floor.enemies if enemy.type == TYPE), None)
+    return (enemy.column, enemy.row) if enemy is not None else None
 
 
 def _fog_shape_points(
@@ -603,4 +622,10 @@ def _draw_fog_of_war(
         from acts.act_three.presentation.bosses.confessor.lighting import reveal_actors
 
         reveal_actors(fog, floor, camera_x, camera_y)
+    penitent = _penitent_fog_focus(floor)
+    if penitent is not None:
+        size = ACT_THREE_TILE_SIZE
+        reveal = _fog_reveal_surface(round(size * .64), round(size * 1.65))
+        center = (round((penitent[0] + .5) * size - camera_x), round((penitent[1] + .5) * size - camera_y))
+        fog.blit(reveal, reveal.get_rect(center=center), special_flags=pygame.BLEND_RGBA_SUB)
     view_surface.blit(fog, (0, 0))

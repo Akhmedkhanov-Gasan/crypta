@@ -46,6 +46,7 @@ class ApplicationEventGate:
             return EventGateResult(False, movement_profile)
         from acts.act_three.enemies.lantern_warden.encounter import cinematic_active
         from acts.act_three.hidden_passages.runtime import cinematic_active as passage_cinematic_active
+        from acts.act_three.enemies.penitent_encounter import cinematic_active as penitent_cinematic_active
 
         if app_runtime.game_started and not app_runtime.menu_open and not self.dev_console.is_open:
             if handle_dialogue_event(game_state, event, pygame.time.get_ticks()):
@@ -67,7 +68,8 @@ class ApplicationEventGate:
                 self.movement_state.reset_held_movement()
                 self.movement_state.cancel_auto_move()
                 return EventGateResult(True, movement_profile)
-        if (cinematic_active(game_state.floor) or passage_cinematic_active(game_state)) and event.type in (
+        if (cinematic_active(game_state.floor) or passage_cinematic_active(game_state)
+                or penitent_cinematic_active(game_state.floor)) and event.type in (
             pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEWHEEL,
         ):
             self.movement_state.reset_held_movement()

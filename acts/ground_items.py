@@ -2,7 +2,7 @@ from functools import partial
 
 from acts.act_one.settings import ACT_ONE_BELT_SIZE
 from acts.act_three.items.inventory import ORE_ITEM_NAMES, store_inventory_item
-from acts.act_three.items.special import PICKAXE, SPECIAL_ITEM_NAMES
+from acts.act_three.items.special import PENITENT_KEY, PICKAXE, SPECIAL_ITEM_NAMES
 from acts.act_three.trader_catalog import TRADER_ITEMS, TRADER_SELL_ITEMS
 from acts.act_two.consumables import store_act_two_consumable
 from acts.act_two.ground_items import (
@@ -18,6 +18,9 @@ from systems import ground_items as shared_ground_items
 
 
 def _store_act_three_item(player, kind):
+    if kind == PENITENT_KEY:
+        player.act_three.penitent_key_found = True
+        return True
     if not player.act_three.inventory_unlocked:
         stored = store_act_two_consumable(player, kind)
         if stored and kind == "monster_parts":

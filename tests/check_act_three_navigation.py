@@ -69,7 +69,7 @@ class NavigationChecks(unittest.TestCase):
         self.assertEqual(view.get_at((1, 1))[:3], trim)
         self.assertEqual(view.get_at((1, size - 1))[:3], brick)
 
-    def test_penitent_panel_opens_the_only_route_into_the_empty_arena(self):
+    def test_penitent_panel_opens_the_only_route_into_the_arena(self):
         from acts.act_three.penitent_gate import SLIDE_MS, advance_opening, begin_opening
 
         index = next(i for i, config in enumerate(FLOOR_CONFIGS) if config.get("random_penitent_arena"))
@@ -89,7 +89,7 @@ class NavigationChecks(unittest.TestCase):
                     before = reachable_cells(floor.map, start, floor.barriers)
                     self.assertIn(gate["approach"], before)
                     self.assertNotIn(inside, before)
-                    self.assertFalse(any(enemy.type == "the_penitent_blade" for enemy in floor.enemies))
+                    self.assertEqual(sum(enemy.type == "the_penitent_blade" for enemy in floor.enemies), 1)
                     x, y = gate["position"]
                     self.assertEqual(floor.map[y + 1][x - 1:x + 2], "##.")
                     for adjacent_row in (y - 1, y + 1):
@@ -280,6 +280,336 @@ class NavigationChecks(unittest.TestCase):
         self.assertEqual(result, "Teleported to the Penitent arena room entrance.")
         self.assertIs(state.floor, floor)
         self.assertEqual((floor.player_column, floor.player_row), (2, 1))
+
+    def test_penitent_first_zero_starts_second_bar_and_only_final_defeat_opens_travel(self):
+        from acts.act_three.enemies.penitent_encounter import (
+            DEATH_MS, DRAW_MS, GET_UP_MS, GRAB_FRAME_MS, GRAB_HOLD_MS, GRAB_MS, KNEEL_MS, RISE_MS, TURN_MS,
+            advance, intercept_defeat, throw_elapsed,
+        )
+        from acts.act_three.enemies.penitent_settings import CONFIG
+        from acts.act_three.items.special import PENITENT_KEY
+        from game.state import EnemyState
+        from logic import can_move_to
+        from systems.player_combat import resolve_enemy_defeat
+
+        state = state_at(START)
+        floor = state.floor
+        floor.map = ["########", "#.....##", "#.......", "#.....##", "########"]
+        floor.barriers.clear()
+        floor.chests.clear()
+        floor.breakable_crates.clear()
+        floor.dropped_consumables.clear()
+        floor.player_column, floor.player_row = 5, 2
+        floor.penitent_gate = {"bounds": (1, 0, 6, 5), "position": (6, 2), "approach": (7, 2),
+                               "phase": "waiting", "open": True}
+        boss = EnemyState.from_config(enemy_type="the_penitent_blade", column=3, row=2,
+                                      name=CONFIG["display_name"], config=CONFIG, belongs_to_boss_group=False)
+        floor.enemies = [boss]
+        edge = ((5, 2), (6, 2))
+        advance(state, 100)
+        self.assertIn(edge, floor.barriers)
+        self.assertEqual(floor.penitent_gate["phase"], "turn")
+        advance(state, 100 + TURN_MS)
+        self.assertEqual([line["speaker"] for line in state.act_three.dialogue_queue],
+                         ["the_penitent_blade", "archer", "the_penitent_blade"])
+        state.act_three.dialogue_queue.clear()
+        advance(state, 1000)
+        boss.health = 0
+        self.assertTrue(intercept_defeat(state, boss, now=1100))
+        self.assertEqual(boss.health, 1)
+        self.assertFalse(boss.defeat_rewards_claimed)
+        self.assertNotIn("penitent", state.act_three.passage_routes)
+        advance(state, 1100 + KNEEL_MS)
+        state.act_three.dialogue_queue.clear()
+        advance(state, 2000)
+        advance(state, 2000 + RISE_MS)
+        advance(state, 2000 + RISE_MS + DRAW_MS)
+        self.assertEqual(boss.health, boss.max_health)
+        self.assertTrue(boss.second_phase_announced)
+        self.assertEqual(floor.penitent_gate["phase"], "throw")
+        self.assertEqual(floor.penitent_gate["throw"]["subclass"], "archer")
+        self.assertEqual(floor.player_row, boss.row)
+        self.assertEqual(abs(floor.player_column - boss.column), 1)
+        throw_started = floor.penitent_gate["started_at"]
+        advance(state, throw_started + GRAB_HOLD_MS - 1)
+        self.assertFalse(state.act_three.dialogue_queue)
+        hold_until = throw_started + GRAB_HOLD_MS + 4000
+        advance(state, throw_started + GRAB_HOLD_MS)
+        advance(state, hold_until)
+        self.assertEqual(throw_elapsed(floor.penitent_gate, hold_until) // GRAB_FRAME_MS, 6)
+        self.assertEqual(len(state.act_three.dialogue_queue), 1)
+        self.assertEqual((floor.player_column, floor.player_row), floor.penitent_gate["throw"]["start"])
+        self.assertEqual(state.act_three.dialogue_queue[0]["message"], "Aren't you tired of dying? Start remembering already!")
+        state.act_three.dialogue_queue.clear()
+        advance(state, hold_until)
+        self.assertEqual(throw_elapsed(floor.penitent_gate, hold_until), GRAB_HOLD_MS)
+        throw_finished = hold_until + GRAB_MS + GET_UP_MS - GRAB_HOLD_MS
+        advance(state, throw_finished)
+        self.assertEqual(floor.penitent_gate["phase"], "second")
+        player_xp = state.player.experience
+        boss.health = 0
+        resolve_enemy_defeat(state, boss)
+        self.assertEqual(floor.penitent_gate["phase"], "farewell")
+        self.assertEqual(state.act_three.dialogue_queue[0]["speaker"], "the_penitent_blade")
+        self.assertFalse(boss.defeat_rewards_claimed)
+        self.assertNotIn("penitent", state.act_three.passage_routes)
+        state.act_three.dialogue_queue.clear()
+        advance(state, throw_finished + 100)
+        self.assertEqual(floor.penitent_gate["phase"], "dying")
+        advance(state, throw_finished + 100 + DEATH_MS)
+        advance(state, throw_finished + 200 + DEATH_MS)
+        self.assertNotIn(edge, floor.barriers)
+        self.assertIn("penitent", state.act_three.passage_routes)
+        self.assertEqual(state.player.experience, player_xp)
+        self.assertFalse(can_move_to(floor.map, boss.column, boss.row))
+        self.assertEqual([drop.kind for drop in floor.dropped_consumables], [PENITENT_KEY])
+        self.assertTrue(can_move_to(floor.map, *floor.dropped_consumables[0].destination))
+
+    def test_penitent_decoys_do_not_damage_their_marked_cells(self):
+        from acts.act_three.enemies.penitent_blade import real_attack_cells
+
+        targets = [(3, 3), (4, 3), (5, 3)]
+        floor = SimpleNamespace(penitent_gate={"feint": {"targets": targets, "real": (4, 3)}})
+        self.assertEqual(real_attack_cells(floor, "penitent_feint", targets), ((4, 3),))
+        self.assertEqual(real_attack_cells(floor, "penitent_combo", targets), targets)
+
+    def test_penitent_keeps_its_warning_and_repositions_before_the_next_blind_attack(self):
+        from acts.act_three.ai.registry import ACT_THREE_ENEMY_TURN_HANDLERS
+        from acts.act_three.enemies.penitent_settings import CONFIG
+        from game.events import GameEventType
+        from game.state import EnemyBehaviorState, EnemyState
+        from systems.enemy_turn import resolve_enemy_turn
+
+        state = state_at(START)
+        floor = state.floor
+        floor.map = ["########", "#......#", "#......#", "#......#", "########"]
+        floor.barriers.clear()
+        floor.chests.clear()
+        floor.breakable_crates.clear()
+        floor.player_column, floor.player_row = hero = (6, 3)
+        floor.penitent_gate = {"phase": "first", "bounds": (1, 1, 7, 4)}
+        boss = EnemyState.from_config(enemy_type="the_penitent_blade", column=3, row=2,
+                                      name=CONFIG["display_name"], config=CONFIG, belongs_to_boss_group=False)
+        boss.behavior_state = EnemyBehaviorState.PREPARING_ATTACK
+        boss.penitent_direction = "left"
+        boss.prepared_attack_mode = "penitent_lunge"
+        boss.attack_targets = [(2, 2), (1, 2)]
+        floor.enemies = [boss]
+        state.player.invisibility_turns = 3
+
+        for _ in range(2):
+            previous_cell = boss.column, boss.row
+            previous_targets = tuple(boss.attack_targets)
+            state.clear_events()
+            with patch("acts.act_three.enemies.penitent_blade.random.choice", side_effect=lambda options: options[0]):
+                resolve_enemy_turn(state, hero, False, enemy_turn_handlers=ACT_THREE_ENEMY_TURN_HANDLERS,
+                                   run_prelude=False, run_postlude=False)
+            strikes = [event.positions for event in state.events if event.type is GameEventType.ATTACK]
+            self.assertEqual(strikes, [previous_targets])
+            self.assertEqual(boss.behavior_state, EnemyBehaviorState.PREPARING_ATTACK)
+            self.assertNotEqual((boss.column, boss.row), previous_cell)
+            self.assertNotEqual((boss.column, boss.row), hero)
+            self.assertNotIn(hero, boss.attack_targets)
+        self.assertEqual(state.player.invisibility_turns, 3)
+
+    def test_penitent_half_health_arms_successive_waves_of_damaging_clones(self):
+        from acts.act_three.ai.registry import ACT_THREE_ENEMY_TURN_HANDLERS
+        from acts.act_three.enemies.penitent_blade import (
+            ONSLAUGHT_COOLDOWN, advance_pressure_animation, advance_pressure_turn, real_attack_cells, take_penitent_turn,
+        )
+        from acts.act_three.enemies.penitent_encounter import KNEEL_MS, RISE_MS, cinematic_active
+        from acts.act_three.enemies.penitent_settings import CONFIG
+        from game.events import GameEvent, GameEventType
+        from game.state import EnemyState
+        from systems.enemy_turn import resolve_enemy_turn
+
+        state = state_at(START)
+        floor = state.floor
+        floor.map = ["#########", "#.......#", "#...#...#", "#.......#", "#.......#", "#########"]
+        floor.barriers.clear()
+        floor.chests.clear()
+        floor.breakable_crates.clear()
+        floor.player_column, floor.player_row = hero = (5, 3)
+        floor.penitent_gate = {"phase": "second", "bounds": (1, 1, 8, 5)}
+        boss = EnemyState.from_config(enemy_type="the_penitent_blade", column=3, row=3,
+                                      name=CONFIG["display_name"], config=CONFIG, belongs_to_boss_group=False)
+        boss.second_phase_announced = True
+        boss.health = boss.max_health // 2
+        floor.enemies = [boss]
+
+        with patch("acts.act_three.enemies.penitent_blade.ONSLAUGHT_WAVES", (2,)):
+            take_penitent_turn(state, boss, {hero}, set(), {})
+        self.assertTrue(floor.penitent_gate["enraged"])
+        floor.penitent_gate["onslaught_cycle"]["pause_at"] = 2
+        self.assertEqual(boss.prepared_attack_mode, "penitent_onslaught")
+        targets = tuple(boss.attack_targets)
+        self.assertGreaterEqual(len(set(targets)), 8)
+        self.assertIn(hero, targets)
+        self.assertNotIn((4, 2), targets)
+        self.assertEqual({target for _, target, _ in floor.penitent_gate["onslaught"]["strikes"]}, set(targets))
+        self.assertEqual(real_attack_cells(floor, boss.prepared_attack_mode, targets), targets)
+
+        safe = next(cell for cell in ((4, 3), (5, 2), (5, 4), (6, 3)) if cell not in targets
+                    and cell != (boss.column, boss.row))
+        floor.player_column, floor.player_row = safe
+        state.clear_events()
+        resolve_enemy_turn(state, hero, False, enemy_turn_handlers=ACT_THREE_ENEMY_TURN_HANDLERS,
+                           run_prelude=False, run_postlude=False)
+        strikes = [event.positions for event in state.events if event.type is GameEventType.ATTACK]
+        self.assertEqual(strikes, [targets])
+        self.assertEqual(boss.prepared_attack_mode, "penitent_onslaught")
+        self.assertIn(safe, boss.attack_targets)
+
+        arena_cells = {(x, y) for y, row in enumerate(floor.map) for x, tile in enumerate(row) if tile == "."}
+        anchor = boss.column, boss.row
+        unmarked = min(arena_cells - set(boss.attack_targets) - {anchor})
+        floor.player_column, floor.player_row = unmarked
+        state.clear_events()
+        resolve_enemy_turn(state, safe, False, enemy_turn_handlers=ACT_THREE_ENEMY_TURN_HANDLERS,
+                           run_prelude=False, run_postlude=False)
+        self.assertEqual((boss.column, boss.row), anchor)
+        self.assertEqual(floor.penitent_gate["onslaught_cycle"]["stage"], "exposed")
+        self.assertNotIn("pause_at", floor.penitent_gate["onslaught_cycle"])
+        damaging = set(real_attack_cells(floor, boss.prepared_attack_mode, boss.attack_targets))
+        self.assertTrue(damaging < set(boss.attack_targets))
+
+        unmarked = min(arena_cells - damaging - {anchor})
+        floor.player_column, floor.player_row = unmarked
+        state.clear_events()
+        state.emit(GameEvent(type=GameEventType.HIT, actor="hero", target="afterimage", amount=5))
+        resolve_enemy_turn(state, unmarked, False, enemy_turn_handlers=ACT_THREE_ENEMY_TURN_HANDLERS,
+                           run_prelude=False, run_postlude=False)
+        self.assertNotEqual((boss.column, boss.row), anchor)
+        self.assertEqual(floor.penitent_gate["onslaught_cycle"]["stage"], "exposed")
+
+        damaging = set(real_attack_cells(floor, boss.prepared_attack_mode, boss.attack_targets))
+        unmarked = min(arena_cells - damaging - {(boss.column, boss.row)})
+        floor.player_column, floor.player_row = unmarked
+        state.clear_events()
+        resolve_enemy_turn(state, unmarked, False, enemy_turn_handlers=ACT_THREE_ENEMY_TURN_HANDLERS,
+                           run_prelude=False, run_postlude=False)
+        cycle = floor.penitent_gate["onslaught_cycle"]
+        self.assertEqual(cycle["stage"], "exposed")
+        self.assertEqual(cycle["waves_completed"], 4)
+        self.assertEqual(boss.prepared_attack_mode, "penitent_onslaught")
+        self.assertFalse(cinematic_active(floor))
+
+        state.clear_events()
+        hit_cell = boss.column, boss.row
+        state.emit(GameEvent(type=GameEventType.HIT, actor="hero", target=boss.name, destination=hit_cell, amount=5))
+        resolve_enemy_turn(state, unmarked, False, enemy_turn_handlers=ACT_THREE_ENEMY_TURN_HANDLERS,
+                           run_prelude=False, run_postlude=False)
+        self.assertFalse(any(event.type is GameEventType.ATTACK for event in state.events))
+        cycle = floor.penitent_gate["onslaught_cycle"]
+        self.assertEqual(cycle["stage"], "kneeling")
+        self.assertTrue(cinematic_active(floor))
+        self.assertFalse(boss.attack_targets)
+        self.assertNotIn("strike_trails", floor.penitent_gate)
+        advance_pressure_animation(floor.penitent_gate, boss, cycle["started_at"] + KNEEL_MS - 1)
+        self.assertEqual(cycle["stage"], "kneeling")
+        advance_pressure_animation(floor.penitent_gate, boss, cycle["started_at"] + KNEEL_MS)
+        self.assertEqual(cycle["stage"], "recovery")
+        self.assertFalse(cinematic_active(floor))
+
+        state.clear_events()
+        for _ in range(2):
+            self.assertTrue(advance_pressure_turn(state, boss))
+        self.assertEqual(cycle["stage"], "rising")
+        self.assertTrue(cinematic_active(floor))
+        advance_pressure_animation(floor.penitent_gate, boss, cycle["started_at"] + RISE_MS - 1)
+        self.assertEqual(cycle["stage"], "rising")
+        advance_pressure_animation(floor.penitent_gate, boss, cycle["started_at"] + RISE_MS)
+        for _ in range(ONSLAUGHT_COOLDOWN):
+            self.assertFalse(advance_pressure_turn(state, boss))
+            self.assertEqual(floor.penitent_gate["onslaught_cycle"]["stage"], "cooldown")
+        self.assertFalse(advance_pressure_turn(state, boss))
+        self.assertNotIn("onslaught_cycle", floor.penitent_gate)
+
+        take_penitent_turn(state, boss, {unmarked}, set(), {})
+        self.assertEqual(floor.penitent_gate["onslaught_cycle"]["stage"], "mobile")
+        state.emit(GameEvent(type=GameEventType.HIT, actor="hero", target=boss.name, amount=5))
+        self.assertTrue(advance_pressure_turn(state, boss))
+        self.assertEqual(floor.penitent_gate["onslaught_cycle"]["stage"], "kneeling")
+        self.assertEqual(floor.penitent_gate["onslaught_cycle"]["remaining"], 2)
+
+    def test_ground_details_01_draws_over_02_for_both_map_layer_orders(self):
+        from acts.act_three.presentation.tile_layers import layer_names_by_prefix
+
+        for suffixes in (("01", "02"), ("02", "01")):
+            floor = SimpleNamespace(tile_layers=dict.fromkeys(
+                ("Ground", *(f"GroundDetails_{number}" for number in suffixes),
+                 *(f"secret_room_GroundDetails_{number}" for number in suffixes), "WallsFront")
+            ))
+            self.assertEqual(layer_names_by_prefix(floor, "Ground", "GroundDetails", "WallsFront"),
+                             ("Ground", "GroundDetails_02", "GroundDetails_01", "WallsFront"))
+            self.assertEqual(layer_names_by_prefix(floor, "secret_room_GroundDetails"),
+                             ("secret_room_GroundDetails_02", "secret_room_GroundDetails_01"))
+
+    def test_penitent_moves_before_telegraphing_even_when_already_in_range(self):
+        from acts.act_three.enemies.penitent_blade import take_penitent_turn
+        from acts.act_three.enemies.penitent_settings import CONFIG
+        from game.state import EnemyState
+
+        state = state_at(START)
+        floor = state.floor
+        floor.map = ["#######", "#.....#", "#.....#", "#.....#", "#######"]
+        floor.barriers = {((2, 2), (2, 3))}
+        floor.player_column, floor.player_row = 3, 2
+        floor.penitent_gate = {"phase": "first", "bounds": (1, 1, 6, 4)}
+        boss = EnemyState.from_config(enemy_type="the_penitent_blade", column=2, row=2,
+                                      name=CONFIG["display_name"], config=CONFIG, belongs_to_boss_group=False)
+        floor.enemies = [boss]
+
+        take_penitent_turn(state, boss, {(3, 2), (2, 3)}, set(), {})
+
+        self.assertNotIn((boss.column, boss.row), {(2, 2), (2, 3), (3, 2)})
+        self.assertEqual(abs(boss.column - 2) + abs(boss.row - 2), 1)
+        self.assertEqual(boss.penitent_blink_started_at, -1)
+        self.assertIn((3, 2), boss.attack_targets)
+        self.assertIn(boss.prepared_attack_mode, ("penitent_cut", "penitent_lunge"))
+
+    def test_penitent_second_phase_starts_with_three_separate_strikes_when_in_range(self):
+        from acts.act_three.enemies.penitent_blade import real_attack_cells, take_penitent_turn
+        from acts.act_three.enemies.penitent_settings import CONFIG
+        from game.state import EnemyState
+
+        state = state_at(START)
+        floor = state.floor
+        floor.map = ["#######", "#.....#", "#.....#", "#.....#", "#######"]
+        floor.barriers = {((3, 1), (3, 2))}
+        floor.player_column, floor.player_row = 3, 2
+        floor.penitent_gate = {"phase": "second", "bounds": (1, 1, 6, 4)}
+        boss = EnemyState.from_config(enemy_type="the_penitent_blade", column=1, row=2,
+                                      name=CONFIG["display_name"], config=CONFIG, belongs_to_boss_group=False)
+        boss.second_phase_announced = True
+        floor.enemies = [boss]
+
+        take_penitent_turn(state, boss, {(3, 2)}, set(), {})
+
+        self.assertEqual(boss.prepared_attack_mode, "penitent_feint")
+        self.assertEqual(len(set(boss.attack_targets)), 3)
+        self.assertNotIn((3, 1), boss.attack_targets)
+        self.assertEqual({target for _, target, _ in floor.penitent_gate["feint"]["strikes"]}, set(boss.attack_targets))
+        real = real_attack_cells(floor, boss.prepared_attack_mode, boss.attack_targets)
+        self.assertEqual(len(real), 1)
+        self.assertIn(real[0], boss.attack_targets)
+
+    def test_penitent_throw_stops_at_a_sealed_edge(self):
+        from acts.act_three.enemies.penitent_encounter import start_throw
+
+        state = state_at(START)
+        floor = state.floor
+        floor.map = ["########", "#......#", "########"]
+        floor.player_column, floor.player_row = 3, 1
+        floor.penitent_gate = {"bounds": (1, 1, 7, 2), "phase": "second"}
+        floor.enemies = []
+        floor.chests = []
+        floor.breakable_crates = []
+        floor.barriers = {((4, 1), (5, 1))}
+        start_throw(state, SimpleNamespace(column=2), now=100)
+        self.assertEqual(floor.penitent_gate["throw"]["destination"], (4, 1))
+        self.assertEqual(floor.penitent_gate["phase"], "throw")
+        self.assertTrue(floor.penitent_gate["grab_used"])
 
     def test_baltar_is_act_three_only_and_validates_arguments(self):
         state = state_at(START)

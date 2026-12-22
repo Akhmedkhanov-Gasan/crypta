@@ -73,6 +73,13 @@ from systems.player_combat import (
 )
 
 
+def _attack_blocking_positions(floor):
+    positions = {(chest.column, chest.row) for chest in floor.chests if not chest.is_open}
+    positions.update((crate.column, crate.row) for crate in floor.breakable_crates if not crate.is_broken)
+    positions.update(floor.trial_safe_cells)
+    return positions
+
+
 def _advance_enemy_bleed(game_state: GameState, enemy) -> bool:
     if enemy.bleed_turns <= 0 or enemy.bleed_damage <= 0:
         return False
@@ -132,6 +139,11 @@ def _advance_enemy_bleed(game_state: GameState, enemy) -> bool:
 
     if enemy.health > 0:
         return False
+    if enemy.type == "the_penitent_blade":
+        from acts.act_three.enemies.penitent_encounter import intercept_defeat
+
+        if intercept_defeat(game_state, enemy):
+            return True
 
     enemy.behavior_state = EnemyBehaviorState.DEAD
     game_state.emit(
@@ -306,6 +318,11 @@ def resolve_enemy_turn(
             if not _advance_enemy_bleed(game_state, enemy):
                 take_turn(game_state, enemy)
             continue
+        if enemy.type == "the_penitent_blade":
+            from acts.act_three.enemies.penitent_encounter import can_fight
+
+            if not can_fight(game_state.floor, enemy):
+                continue
         if not enemy["is_active"]:
             enemy.behavior_state = EnemyBehaviorState.INACTIVE
             continue
@@ -328,6 +345,11 @@ def resolve_enemy_turn(
 
         if _advance_enemy_bleed(game_state, enemy):
             continue
+        if enemy.type == "the_penitent_blade":
+            from acts.act_three.enemies.penitent_blade import advance_pressure_turn
+
+            if advance_pressure_turn(game_state, enemy):
+                continue
         if enemy.possessed_by_summoner:
             continue
         if (
@@ -370,7 +392,7 @@ def resolve_enemy_turn(
 
             take_madness_turn(game_state, enemy)
             continue
-        if game_state.player.invisibility_turns > 0:
+        if game_state.player.invisibility_turns > 0 and enemy.type != "the_penitent_blade":
             if (
                 game_state.player.selected_rune_id == "rune_of_the_veil"
                 and enemy.type in ("warden", "oracle")
@@ -455,10 +477,12 @@ def resolve_enemy_turn(
 
             attack_targets = enemy["attack_targets"]
             attack_mode = enemy["prepared_attack_mode"]
+            damage_targets = attack_targets
             if enemy.type == "the_penitent_blade":
-                from acts.act_three.enemies.penitent_blade import note_attack
+                from acts.act_three.enemies.penitent_blade import real_attack_cells, record_strike
 
-                note_attack(enemy, attack_mode)
+                damage_targets = real_attack_cells(game_state.floor, attack_mode, attack_targets)
+                record_strike(game_state, enemy, attack_mode, attack_targets)
             if enemy.type == "sentinel" and attack_mode == "shield_bash":
                 enemy.sentinel.recovery_turns = 1
             enemy["attack_targets"] = []
@@ -547,7 +571,7 @@ def resolve_enemy_turn(
             if (
                 game_state.floor["player_column"],
                 game_state.floor["player_row"],
-            ) in attack_targets:
+            ) in damage_targets:
                 is_lethal_oracle_shockwave = (
                     enemy["type"] == "oracle"
                     and attack_mode == "shockwave"
@@ -685,6 +709,10 @@ def resolve_enemy_turn(
                     game_state,
                     enemy,
                 )
+            elif enemy.type == "the_penitent_blade":
+                from acts.act_three.enemies.penitent_blade import continue_pressure_attack
+
+                continue_pressure_attack(game_state, enemy, attack_mode, _attack_blocking_positions(game_state.floor))
 
             continue
 
@@ -875,17 +903,7 @@ def resolve_enemy_turn(
         spirit = game_state.player.act_three.summoner_manifestation
         if spirit is not None and spirit["health"] > 0 and spirit["floor"] == game_state.floor_index:
             occupied_positions.add(tuple(spirit["position"]))
-        attack_blocking_positions = {
-            (chest["column"], chest["row"])
-            for chest in game_state.floor["chests"]
-            if not chest["is_open"]
-        }
-        attack_blocking_positions.update(
-            (crate.column, crate.row)
-            for crate in game_state.floor.breakable_crates
-            if not crate.is_broken
-        )
-        attack_blocking_positions.update(game_state.floor.trial_safe_cells)
+        attack_blocking_positions = _attack_blocking_positions(game_state.floor)
         if game_state.floor.presentation_act == 3:
             from acts.act_three.enemies.armored.behavior import take_armored_turn
 

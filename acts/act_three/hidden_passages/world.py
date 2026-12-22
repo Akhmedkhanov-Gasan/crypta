@@ -79,6 +79,10 @@ def interactable(game_state, target):
     passage = passage_at(floor, target)
     journey = game_state.act_three.passage_journey
     learned = game_state.act_three.passage_tutorial_complete or (journey is not None and journey["phase"] == "follow")
+    guide = floor.act_three_hidden_passage
+    if (journey is None and learned and guide is not None and guide["location"] == "pre_oracle"
+            and guide.get("guide") == target):
+        return True
     if journey is not None and not learned:
         passage = None
     return bool((prisoner and target == encounter["home"]) or (passage and (passage["revealed"] or learned)))

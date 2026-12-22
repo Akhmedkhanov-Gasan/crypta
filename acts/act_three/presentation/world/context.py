@@ -113,12 +113,21 @@ def create_world_render_context(
 
         focus = confessor_focus(encounter)
         camera_player_position = focus[0] * ACT_THREE_TILE_SIZE, focus[1] * ACT_THREE_TILE_SIZE
+    gate = floor.penitent_gate
+    penitent_dialogue = gate and gate.get("phase") in ("turn", "intro", "kneel", "vow", "rise", "draw", "throw", "farewell", "dying")
+    if penitent_dialogue:
+        boss = next((enemy for enemy in floor.enemies if enemy.type == "the_penitent_blade"), None)
+        if boss is not None:
+            camera_player_position = (
+                (floor.player_column + boss.column) * ACT_THREE_TILE_SIZE / 2,
+                (floor.player_row + boss.row) * ACT_THREE_TILE_SIZE / 2,
+            )
 
     update_act_three_camera(
         floor,
         current_time,
         player_position=camera_player_position,
-        cinematic=killing_spree_camera is not None or trial_focus is not None or lantern_focus is not None or confessor_cinematic or passage_focus is not None,
+        cinematic=killing_spree_camera is not None or trial_focus is not None or lantern_focus is not None or confessor_cinematic or passage_focus is not None or bool(penitent_dialogue),
     )
     _get_act_three_visibility(floor)
     if passage_focus is not None:

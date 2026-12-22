@@ -32,3 +32,17 @@ def maintain_guide(game_state):
         remove_guide(game_state.floor)
     else:
         occupy_guide(game_state.floor)
+
+
+def restore_refuge_guide(game_state, floor, approach):
+    passage = floor.act_three_hidden_passage
+    if passage is None or passage["location"] != "pre_oracle":
+        return
+    game_state.act_three.passage_prisoner_departed = False
+    if "guide" not in passage:
+        x, y = approach
+        for column, row in ((x - 1, y), (x + 1, y), (x, y + 1)):
+            if 0 <= row < len(floor.map) and 0 <= column < len(floor.map[row]) and floor.map[row][column] == ".":
+                passage["guide"] = column, row
+                break
+    occupy_guide(floor)

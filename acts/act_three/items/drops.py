@@ -52,7 +52,7 @@ DROP_ITEM_IDS = frozenset(
 )
 
 
-def place_ground_drop(floor, item, position, current_time, *, animate=False, amount=1, counts_as_income=True):
+def place_ground_drop(floor, item, position, current_time, *, animate=False, amount=1, counts_as_income=True, origin=None):
     if item == "coin":
         item = "gold"
     elif item == "pile_of_coins":
@@ -61,7 +61,7 @@ def place_ground_drop(floor, item, position, current_time, *, animate=False, amo
     floor.dropped_consumables.append(
         DroppedConsumableState(
             kind=item,
-            origin=position,
+            origin=position if origin is None else origin,
             destination=position,
             thrown_at=current_time if animate else current_time - DROPPED_ITEM_FLIGHT_MS,
             amount=amount,

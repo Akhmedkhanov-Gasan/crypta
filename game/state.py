@@ -167,7 +167,6 @@ class EnemyState(AttributeMapping):
     penitent_direction: str = "down"
     confessor: dict[str, Any] | None = None
     penitent_actions: int = 0
-    penitent_recovery: int = 0
     penitent_blink_started_at: int = -1
     second_phase_announced: bool = False
     boss_group: bool = False

@@ -501,6 +501,11 @@ def _draw_act_three_world(
     from acts.act_three.hidden_passages.presentation import player_entry
 
     player_sprite, player_position = player_entry(context, game_state, player_sprite, player_position)
+    from acts.act_three.presentation.enemies.penitent_blade import player_throw_sprite
+
+    player_sprite, player_position = player_throw_sprite(
+        context, assets, game_state, player_sprite, player_position, current_time,
+    )
 
     if hide_player:
         player_sprite = pygame.Surface(player_sprite.get_size(), pygame.SRCALPHA)
@@ -1683,6 +1688,7 @@ def _draw_act_three_world(
         current_time,
         ACT_THREE_TILE_SIZE,
     )
+    from acts.act_three.presentation.enemies.penitent_effects import draw_strikes, draw_telegraphs
     draw_lit_atmosphere(
         view_surface,
         floor.torches,
@@ -1745,6 +1751,8 @@ def _draw_act_three_world(
     draw_aftershock_eruptions(context, current_time)
     draw_blood_sprays(context, game_state, current_time, hide_player=hide_player)
     draw_enemy_attack_directions(context, current_time)
+    draw_telegraphs(context, current_time)
+    draw_strikes(context, assets, current_time)
     _draw_fog_of_war(
         view_surface,
         floor,
@@ -1827,4 +1835,7 @@ def _draw_act_three_world(
     )
 
     screen.blit(view_surface, viewport)
+    from acts.act_three.presentation.enemies.penitent_blade import draw_boss_health
+
+    draw_boss_health(screen, floor, fonts["text"])
     return (camera_x, camera_y), player_position

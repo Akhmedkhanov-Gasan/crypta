@@ -88,10 +88,6 @@ def finish_travel(game_state, journey, now):
 
     state = game_state.act_three
     route = state.passage_routes[journey["destination"]]
-    if state.passage_tutorial_complete and not state.passage_prisoner_departed:
-        from acts.act_three.hidden_passages.guide import dismiss_guide
-
-        dismiss_guide(game_state)
     floor = game_state.floor if route["floor_index"] == game_state.floor_index else game_state.visited_floors[route["floor_index"]]
     game_state.visited_floors[game_state.floor_index] = game_state.floor
     game_state.floor_index = route["floor_index"]
@@ -127,4 +123,8 @@ def finish_travel(game_state, journey, now):
             )
         state.passage_journey = {"phase": "arrival", "elapsed": 0, "updated_at": now, "wall": wall}
     else:
+        if journey["destination"] == "pre_oracle":
+            from acts.act_three.hidden_passages.guide import restore_refuge_guide
+
+            restore_refuge_guide(game_state, floor, route["approach"])
         state.passage_journey = {"phase": "arriving", "elapsed": 0, "updated_at": now, "wall": route["wall"]}

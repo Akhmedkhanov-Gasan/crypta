@@ -71,7 +71,7 @@ def draw_enemy_health_overlays(context):
     view = context.view_surface.get_rect().inflate(-4, -4)
     for overlay in sorted(context.enemy_overlays, key=lambda item: item.health_rectangle.y):
         enemy = overlay.enemy
-        if enemy.health <= 0 or enemy.type == "confessor" or not _known_enemy(context, overlay, hidden_rooms):
+        if enemy.health <= 0 or enemy.type in ("confessor", "the_penitent_blade") or not _known_enemy(context, overlay, hidden_rooms):
             continue
         rectangle = overlay.health_rectangle.copy()
         if enemy.armor > 0:

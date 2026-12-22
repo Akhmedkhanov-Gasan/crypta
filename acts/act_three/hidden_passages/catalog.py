@@ -1,6 +1,7 @@
 LOCATIONS = (
     ("confessor", "III", "Confessor's Hall", "The prison beneath the crypt."),
     ("pre_oracle", "II", "Before the Oracle", "The old entrance. The way ahead is buried."),
+    ("penitent", "III", "The Penitent Blade", "The passage beside the fallen keeper."),
 )
 
 SERVICE_NAMES = {
@@ -36,7 +37,7 @@ ARRIVAL = (
     ("player", "Then give me a straight answer for once. The old man keeps changing me, and I don't even know who I was before."),
     ("player", "Why did I wake up locked away down there? Who the fuck am I?"),
     ("prisoner", "I don't know who you are. But I saw them lock the last door. The Penitent Blade took the key. He still has it."),
-    ("prisoner", "I saw him heading down. Get the key and come back here. I'll show you the way."),
+    ("prisoner", "I saw him descend to the first halls below the crypt entrance. Get the key and come back here. I'll show you the way."),
     ("prisoner", "Touch a marked passage to choose where to go. Look for the same mark near those who dwell in the crypt."),
     ("prisoner", "Open their passages, and you can return to them. The other ways are yours to find."),
 )

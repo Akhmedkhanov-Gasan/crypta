@@ -59,7 +59,7 @@ def layer_names_by_prefix(floor, *prefixes):
             )
         ]
 
-        if prefix == "WallsBack":
+        if prefix in ("WallsBack", "GroundDetails", "secret_room_GroundDetails"):
             matching_names.sort(
                 key=_layer_number,
                 reverse=True,

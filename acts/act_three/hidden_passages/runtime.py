@@ -25,6 +25,16 @@ def interact(game_state, target, now):
     origin = floor.player_column, floor.player_row
     if not can_reach_adjacent_cell(floor.map, origin, target, floor.barriers, target_must_be_walkable=False):
         return False
+    guide = floor.act_three_hidden_passage
+    if guide is not None and guide["location"] == "pre_oracle" and guide.get("guide") == target:
+        from acts.act_three.dialogue.runtime import queue_dialogue
+
+        if not game_state.act_three.dialogue_queue:
+            if game_state.player.act_three.penitent_key_found:
+                queue_dialogue(game_state, "prisoner", "So he did let go of it. Keep that seal close. The last door won't open without it.")
+            else:
+                queue_dialogue(game_state, "prisoner", "The Penitent Blade still has the seal. Look below, in the first halls of the crypt.")
+        return True
     encounter = floor.confessor_encounter
     if encounter is not None and target == encounter["home"] and not encounter.get("prisoner_released"):
         passage = floor.act_three_hidden_passage

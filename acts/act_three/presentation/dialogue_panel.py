@@ -34,6 +34,7 @@ def dialogue_portrait(speaker_id):
         paths = (
             ASSET_ROOT / "act_3/npcs" / speaker_id / "portrait.png",
             ASSET_ROOT / "act_3/enemies" / speaker_id / "portrait.png",
+            ASSET_ROOT / "act_3/bosses" / speaker_id / "portrait.png",
         )
     else:
         return None

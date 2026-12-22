@@ -136,6 +136,9 @@ def roll_enemy_damage(enemy, attack_mode):
     )[0]
 
 
+PENITENT_CORPSE_TILE = "X"
+
+
 def can_move_to(dungeon_map, column, row):
     if not (
         0 <= row < len(dungeon_map)
@@ -153,6 +156,7 @@ def can_move_to(dungeon_map, column, row):
         "T",
         "M",
         "A",
+        PENITENT_CORPSE_TILE,
     )
 
 

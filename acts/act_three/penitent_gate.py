@@ -25,7 +25,7 @@ def arena_template():
         raise ValueError("The Penitent arena requires a solid lower edge beneath its entrance")
     if OVERLAY_LAYER not in room["tile_layers"]:
         raise ValueError("The Penitent arena requires the secret_walls overlay layer")
-    return {**room, "connectors": [], "enemies": []}, door
+    return {**room, "connectors": []}, door
 
 
 def _arena_inside_edge(room, edge_column):
@@ -87,6 +87,9 @@ def install(floor):
     approach = x + 1, y
     bounds = region["left"], region["top"], region["right"], region["bottom"]
     left, top, right, bottom = bounds
+    for enemy in floor["enemies"]:
+        if enemy["type"] == "the_penitent_blade" and left <= enemy["position"][0] < right and top <= enemy["position"][1] < bottom:
+            enemy["movement_bounds"] = (left, top, right - 1, bottom - 1)
     torches = [cell for cell in floor["torches"]
                if left <= cell[0] < right and top <= cell[1] < bottom]
     floor["torches"] = [cell for cell in floor["torches"] if cell not in torches]
@@ -97,6 +100,7 @@ def install(floor):
         "torches": torches,
         "opening_at": None,
         "open": False,
+        "phase": "waiting",
         "ground_tile": layers["Ground"][door_y][door_x],
         "overlay_tiles": [
             (region["left"] + column, region["top"] + row, gid)
@@ -149,4 +153,4 @@ def advance_opening(floor, now):
     floor.torches.extend(cell for cell in gate.get("torches", ()) if cell not in floor.torches)
     gate["open"] = True
     gate["opening_at"] = None
-    gate.pop("panel_tiles", None)
+    gate["closed_panel_tiles"] = gate.pop("panel_tiles", ())

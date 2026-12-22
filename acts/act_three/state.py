@@ -42,6 +42,7 @@ class ItemDragState:
 
 @dataclass
 class ActThreePlayerState:
+    penitent_key_found: bool = False
     altar_pact_id: str | None = None
     altar_health_penalty: int = 0
     altar_attack_chain: int = 0

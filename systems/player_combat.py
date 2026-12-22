@@ -322,6 +322,11 @@ def attack_enemy(
     damage_multiplier: float = 1.0,
     basic_attack: bool = False,
 ) -> bool:
+    if enemy.type == "the_penitent_blade":
+        from acts.act_three.enemies.penitent_encounter import can_fight
+
+        if not can_fight(game_state.floor, enemy):
+            return False
     player = game_state.player
     if basic_attack and player.subclass is not None:
         from acts.act_three.bloody_altar.effects import begin_basic_attack
@@ -669,6 +674,11 @@ def attack_enemy(
         )
 
     if enemy.health <= 0:
+        if enemy.type == "the_penitent_blade":
+            from acts.act_three.enemies.penitent_encounter import intercept_defeat
+
+            if intercept_defeat(game_state, enemy):
+                return False
         enemy.behavior_state = EnemyBehaviorState.DEAD
         game_state.emit(
             GameEvent(
@@ -692,6 +702,11 @@ def resolve_enemy_defeat(
     game_state: GameState,
     enemy: EnemyState,
 ) -> None:
+    if enemy.type == "the_penitent_blade":
+        from acts.act_three.enemies.penitent_encounter import intercept_defeat
+
+        if intercept_defeat(game_state, enemy):
+            return
     if enemy.defeat_rewards_claimed:
         return
 

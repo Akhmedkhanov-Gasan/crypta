@@ -14,13 +14,23 @@ def _lift_progress(progress):
 
 def draw_panel(context, now):
     gate = context.floor.penitent_gate
-    if gate is None or gate["opening_at"] is None:
+    if gate is None:
+        return
+    sealed = gate.get("phase") not in (None, "waiting", "complete") and gate["open"]
+    if gate["opening_at"] is None and not sealed:
         return
     x, y = gate["position"]
     if not (context.first_column <= x < context.last_column
             and context.first_row <= y < context.last_row):
         return
     size = ACT_THREE_TILE_SIZE
+    if sealed:
+        destination = x * size - context.camera_x, y * size - context.camera_y
+        for gid in gate.get("closed_panel_tiles", ()):
+            tile = _tile_for_gid(context.tile_assets["tmx_tiles"], gid)
+            if tile is not None:
+                context.view_surface.blit(tile, destination)
+        return
     progress = min(1, max(0, now - gate["opening_at"]) / SLIDE_MS)
     shift = round(size * _lift_progress(progress))
     screen_x = x * size - context.camera_x
