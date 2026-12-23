@@ -945,14 +945,14 @@ def _draw_character_panel(
         )
 
     if tooltip_content is not None:
-        above_ability = keyboard_focus and focus_parts[0] == "ability"
+        above_slot = keyboard_focus and focus_parts[0] in ("belt", "ability")
         draw_tooltip(
             screen,
             tooltip_content,
-            rectangles[focus].midtop if above_ability else tooltip_position,
+            rectangles[focus].midtop if above_slot else tooltip_position,
             scale=assets.get("hud_render_scale", 1.0),
-            above=above_ability,
-            beside=figma_rect(panel["frame"]) if keyboard_focus and not above_ability else None,
+            above=above_slot,
+            beside=figma_rect(panel["frame"]) if keyboard_focus and not above_slot else None,
         )
 
 

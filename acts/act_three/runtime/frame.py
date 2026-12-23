@@ -30,6 +30,11 @@ def advance_act_three_frame(game_state, current_act, current_time, sounds):
         if game_state.act_three.awakening.phase != "complete":
             return
     if current_act == 3:
+        from acts.act_three.penitent_gate import advance_discovery, retire_misplaced_arena
+        from acts.act_three.revisit.travel import refresh_penitent_revisit
+
+        refresh_penitent_revisit(game_state)
+        retire_misplaced_arena(game_state)
         from acts.act_three.enemies.armored.generation import configure_revisit
 
         configure_revisit(game_state.floor, game_state.floor_index)
@@ -42,6 +47,7 @@ def advance_act_three_frame(game_state, current_act, current_time, sounds):
         from acts.act_three.enemies.penitent_encounter import advance as advance_penitent
 
         advance_penitent(game_state, current_time)
+        advance_discovery(game_state)
         from acts.act_three.hidden_passages.runtime import advance as advance_hidden_passages
 
         advance_hidden_passages(game_state, current_time)

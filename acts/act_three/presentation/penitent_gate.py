@@ -1,3 +1,5 @@
+import math
+
 import pygame
 
 from acts.act_three.penitent_gate import OVERLAY_LAYER, SLIDE_MS
@@ -68,3 +70,38 @@ def draw_overlay(context):
         context.first_column, context.first_row, context.last_column, context.last_row,
         context.camera_x, context.camera_y,
     )
+
+
+def draw_draft(context, now):
+    floor = context.floor
+    gate = floor.penitent_gate
+    if (not gate or not gate.get("draft_noticed") or gate.get("open") or gate.get("opening_at") is not None
+            or gate["approach"] not in floor.visible_cells):
+        return
+
+    size = ACT_THREE_TILE_SIZE
+    x, y = gate["approach"]
+    bounds = pygame.Rect(round(x * size - context.camera_x), round(y * size - context.camera_y), size, size)
+    if not context.view_surface.get_rect().colliderect(bounds):
+        return
+    draft = pygame.Surface(bounds.size, pygame.SRCALPHA)
+    gust = .34 + .66 * (.5 + .5 * math.sin(now / 610)) ** 2
+    for index in range(3):
+        life = ((now + index * 490) % 1850) / 1850
+        start = life * .78
+        length = min(.24, .98 - start)
+        alpha = round(43 * gust * math.sin(math.pi * life))
+        points = [
+            (round(size * (start + length * step / 7)),
+             round(size * (.75 + .045 * index + .025 * math.sin(life * 7 + step / 4 + index))))
+            for step in range(8)
+        ]
+        pygame.draw.lines(draft, (157, 162, 151, alpha), False, points)
+    for index in range(13):
+        life = ((now + index * 257) % 2300) / 2300
+        progress = life * (.56 + (index % 5) * .085)
+        height = .72 + (index % 4) * .043 + .055 * math.sin(index * 1.3 + life * 6) * life
+        alpha = round((84 if index % 4 else 119) * gust * math.sin(math.pi * life))
+        point = round(size * progress), round(size * height)
+        pygame.draw.circle(draft, (179, 179, 159, alpha), point, 1 if index % 4 else 2)
+    context.view_surface.blit(draft, bounds.topleft)

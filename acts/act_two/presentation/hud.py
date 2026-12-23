@@ -1339,13 +1339,18 @@ def draw_act_two_sidebar(
         )
 
     if hovered_tooltip is not None:
-        above_ability = keyboard_focus is not None and ability_hitbox.collidepoint(keyboard_focus.center)
+        slot = None
+        if keyboard_focus is not None:
+            slot = ability_hitbox if ability_hitbox.collidepoint(keyboard_focus.center) else next(
+                (rectangle for rectangle in get_act_two_belt_slot_rectangles(hud_layout)
+                 if rectangle.collidepoint(keyboard_focus.center)), None,
+            )
         draw_tooltip(
             screen,
             hovered_tooltip,
-            ability_hitbox.midtop if above_ability else tooltip_row.center if tooltip_row is not None else mouse_position,
-            above=above_ability,
-            beside=tooltip_row,
+            slot.midtop if slot is not None else tooltip_row.center if tooltip_row is not None else mouse_position,
+            above=slot is not None,
+            beside=tooltip_row if slot is None else None,
             beside_gap=8,
         )
     if panel_transitions is not None:

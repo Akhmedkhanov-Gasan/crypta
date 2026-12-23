@@ -76,13 +76,20 @@ def handle_death_event(event, game_state, current_time, position, size):
     from application.dialogue_input import handle_dialogue_event
     from acts.act_three.presentation.death_scene import menu_button_rect
 
-    if handle_dialogue_event(game_state, event, current_time):
-        return None
+    if (event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE)
+            and not getattr(event, "repeat", False)):
+        return "menu"
     scene = game_state.act_three.death_scene
-    if scene is None or scene["elapsed"] < END_MS:
+    if scene is None or handle_dialogue_event(game_state, event, current_time):
         return None
-    if event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE):
-        return "menu"
-    if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and position is not None and menu_button_rect(size).collidepoint(position):
-        return "menu"
+    if scene["elapsed"] >= END_MS:
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and position is not None and menu_button_rect(size).collidepoint(position):
+            return "menu"
+    elif (event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE and not getattr(event, "repeat", False)
+          or event.type == pygame.MOUSEBUTTONDOWN and event.button == 1):
+        if scene["elapsed"] < DIALOGUE_MS:
+            scene["elapsed"] = DIALOGUE_MS
+        else:
+            scene["elapsed"] = END_MS
+        scene["updated_at"] = current_time
     return None

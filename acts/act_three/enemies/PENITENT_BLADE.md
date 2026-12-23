@@ -1,6 +1,6 @@
 # The Penitent Blade
 
-The generated arena on the first procedural floor of Act III uses the `the_penitent_blade` TMX point as the keeper's position. The `penitent` console command lands outside the panel. Approach within three cells inside the arena to trigger the turn and introduction. The threshold stays sealed throughout the fight.
+The generated arena on the Act I floor 1 revisit uses the `the_penitent_blade` TMX point as the keeper's position. The `penitent` console command lands outside the panel on the same revisit floor. After the prisoner provides the lead, a draft reveals the panel. Approach within three cells inside the arena to trigger the turn and introduction. The threshold stays sealed throughout the fight.
 
 The first health bar uses a two-cell cut and a three-cell lunge. The boss changes angle on foot, with an occasional blink. The first lethal hit starts the kneel, dialogue, rise and sword draw, then refills the bar and plays the class-specific throw and recovery. The throw holds frame seven for dialogue and stops before walls, sealed edges and occupied cells. Phase two uses a staggered sweep, a four-cell thrust and longer blinks. If the hero vanishes, the boss finishes the current warning, searches random reachable positions and strikes without aiming at the hidden position.
 

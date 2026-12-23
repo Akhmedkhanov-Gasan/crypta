@@ -33,7 +33,7 @@ def interact(game_state, target, now):
             if game_state.player.act_three.penitent_key_found:
                 queue_dialogue(game_state, "prisoner", "So he did let go of it. Keep that seal close. The last door won't open without it.")
             else:
-                queue_dialogue(game_state, "prisoner", "The Penitent Blade still has the seal. Look below, in the first halls of the crypt.")
+                queue_dialogue(game_state, "prisoner", "The Penitent Blade still has the seal. Go back to the first floor of the old crypt, where you first woke up.")
         return True
     encounter = floor.confessor_encounter
     if encounter is not None and target == encounter["home"] and not encounter.get("prisoner_released"):

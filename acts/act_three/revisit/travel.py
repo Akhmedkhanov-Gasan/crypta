@@ -1,4 +1,5 @@
 from acts.act_three.revisit.generation import build_floor, revisit_indices
+from acts.act_three.penitent_gate import revisit_floor_index
 
 
 def ensure_refuge_exit(floor):
@@ -49,17 +50,18 @@ def refresh_passages(floor, index):
 def prepare_floor(game_state, index):
     if index not in revisit_indices() or game_state.floor.presentation_act != 3:
         return
-    previous = game_state.visited_floors.get(index)
+    previous = game_state.floor if game_state.floor_index == index else game_state.visited_floors.get(index)
     needs_first_floor_loop = (
-        index == min(revisit_indices()) and previous is not None
+        index == revisit_floor_index() and previous is not None
         and previous.act_three_revisit is not None
-        and previous.act_three_revisit.get("loop_version", 0) < 1
+        and (previous.act_three_revisit.get("loop_version", 0) < 2 or previous.penitent_gate is None)
     )
     if previous is not None and previous.act_three_revisit is not None and not needs_first_floor_loop:
         refresh_passages(previous, index)
         from acts.act_three.enemies.armored.generation import configure_revisit
 
         configure_revisit(previous, index)
+        game_state.visited_floors[index] = previous
         return
     from game.factories import create_floor_state
     from acts.act_three.revisit.progress import restore_progress
@@ -71,4 +73,31 @@ def prepare_floor(game_state, index):
     restore_progress(game_state.player, floor, previous)
     if needs_first_floor_loop:
         floor.act_three_revisit["merchants_spoken"] = previous.act_three_revisit.get("merchants_spoken", False)
+        discovered = {passage.passage_id for passage in previous.passages if passage.discovered}
+        for passage in floor.passages:
+            passage.discovered = passage.passage_id in discovered
     game_state.visited_floors[index] = floor
+
+
+def refresh_penitent_revisit(game_state):
+    old = game_state.floor
+    index = game_state.floor_index
+    if (old.penitent_gate is not None or old.act_three_revisit is None
+            or index != revisit_floor_index() or game_state.floor_transition_started_at >= 0):
+        return
+    prepare_floor(game_state, index)
+    updated = game_state.visited_floors[index]
+    old_exit = next((passage.trigger_position for passage in old.passages if passage.passage_id == "exit_down"), None)
+    new_exit = next((passage.trigger_position for passage in updated.passages if passage.passage_id == "exit_down"), None)
+    if old_exit is not None and new_exit is not None:
+        from logic import can_move_to, get_enemy_occupied_positions
+
+        x = old.player_column + new_exit[0] - old_exit[0]
+        y = old.player_row + new_exit[1] - old_exit[1]
+        if can_move_to(updated.map, x, y) and not any(
+            enemy.health > 0 and (x, y) in get_enemy_occupied_positions(enemy) for enemy in updated.enemies
+        ):
+            updated.player_column, updated.player_row = x, y
+    game_state.floor = updated
+    game_state.player.movement_origin = None
+    game_state.player_attack_targets = []

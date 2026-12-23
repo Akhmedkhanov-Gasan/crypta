@@ -2,9 +2,11 @@ import random
 from pathlib import Path
 
 from acts.act_three.layout_generation import _seal_boundaries, _valid_floor, _validate_template
+from acts.act_three.penitent_gate import choose_placement, install
 from acts.act_three.room_connections import extend_layout, placement_options
-from acts.act_three.room_generation import _compose, _passage_positions, _structural_connectors
+from acts.act_three.room_generation import _compose, _passage_positions, _structural_connectors, _translated
 from acts.act_three.tmx_loader import load_tmx_floor
+from acts.act_three.world_geometry import reachable_cells
 
 
 ROOM_ROOT = "assets/maps/act_3/rooms"
@@ -97,8 +99,21 @@ def generate_revisit_layout(config):
                 continue
             floor = _compose(placements, connections)
             _seal_boundaries(floor, placements, connections)
-            if _valid_floor(floor):
-                if first_floor:
-                    floor["revisit_loop_version"] = 1
-                return floor
+            reachable = reachable_cells(floor["map"], floor["player_start"], floor["barriers"])
+            if not _valid_floor(floor, reachable):
+                continue
+            if first_floor:
+                arena = choose_placement(floor, placements, reachable)
+                if arena is None:
+                    continue
+                previous_start = floor["player_start"]
+                previous_stairs = floor["stairs"]
+                placements.append(arena)
+                floor = _compose(placements, connections)
+                shift = tuple(new - old for new, old in zip(floor["player_start"], previous_start))
+                floor["stairs"] = _translated(previous_stairs, shift)
+                _seal_boundaries(floor, placements, connections)
+                install(floor)
+                floor["revisit_loop_version"] = 2
+            return floor
     raise ValueError("Compact revisit recipes no longer fit their room connectors; check the edited TMX rooms")

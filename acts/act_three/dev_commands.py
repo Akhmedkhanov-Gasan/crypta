@@ -13,7 +13,7 @@ ACT_THREE_CONSOLE_HELP = (
     "runetrial - teleport to the rune trial entrance (Act III, floor 10)",
     "lantern - teleport to the Lantern Warden room entrance (Act III)",
     "confessor - teleport to the Confessor room south entrance (Act III, floor 11)",
-    "penitent - teleport beside the Penitent arena panel (Act III)",
+    "penitent - teleport beside the Penitent arena panel (Act I floor 1 revisit)",
     "confessor_win - defeat Confessor and teleport beside the bound prisoner (Act III)",
     "blacksmith - teleport to the blacksmith room entrance (Act III, floor 9)",
     "trialwin - complete your trial and preview the unlock effect (repeatable)",
@@ -196,16 +196,27 @@ def _teleport_to_room(game_state, room_name, label):
 
     if trial_active(game_state.floor):
         return "Defeat every rune trial wave before teleporting."
-    target_index = next((index for index, config in enumerate(FLOOR_CONFIGS)
-                         if config.get("act") == 3 and (
-                             config.get("random_bloody_altar") if room_name is None
-                             else config.get("random_penitent_arena") if room_name == "the_penitent_blade.tmx"
-                             else config.get("map_path", "").endswith(room_name)
-                             or any(path.endswith(room_name) for path in config.get("required_room_paths", ()))
-                         )), None)
+    penitent = room_name == "the_penitent_blade.tmx"
+    if penitent:
+        from acts.act_three.penitent_gate import revisit_floor_index
+        from acts.act_three.revisit.travel import prepare_floor
+
+        target_index = revisit_floor_index()
+        try:
+            prepare_floor(game_state, target_index)
+        except ValueError as error:
+            return f"Could not generate the {label} floor: {error}"
+    else:
+        target_index = next((index for index, config in enumerate(FLOOR_CONFIGS)
+                             if config.get("act") == 3 and (
+                                 config.get("random_bloody_altar") if room_name is None
+                                 else config.get("map_path", "").endswith(room_name)
+                                 or any(path.endswith(room_name) for path in config.get("required_room_paths", ()))
+                             )), None)
     if target_index is None:
         return f"No {label} room is configured."
-    floor = game_state.floor if game_state.floor_index == target_index else game_state.visited_floors.get(target_index)
+    floor = (game_state.visited_floors.get(target_index) if penitent or game_state.floor_index != target_index
+             else game_state.floor)
     if floor is None:
         try:
             floor = create_floor_state(target_index, trial_subclass=game_state.player.subclass)
@@ -215,7 +226,7 @@ def _teleport_to_room(game_state, room_name, label):
         from acts.act_three.bloody_altar.debug import teleport_destination
 
         destination = teleport_destination(floor, game_state.player)
-    elif room_name == "the_penitent_blade.tmx":
+    elif penitent:
         destination = floor.penitent_gate["approach"] if floor.penitent_gate is not None else None
     elif room_name == "lantern_warden_room.tmx":
         destination = floor.lantern_encounter["entrance"] if floor.lantern_encounter is not None else None

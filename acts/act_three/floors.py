@@ -11,7 +11,6 @@ ACT_THREE_FLOORS = (
         "act": 3,
         "act_floor": 2,
         "random_secret_room": True,
-        "random_penitent_arena": True,
         "allow_dead_ends": False,
         "random_trader": True,
         "map_path": "assets/maps/act_3/rooms/room_entry/room_entry_01.tmx",

@@ -1637,7 +1637,7 @@ def _draw_act_three_world(
             player_sprite,
             player_position,
         )
-    from acts.act_three.presentation.penitent_gate import draw_overlay
+    from acts.act_three.presentation.penitent_gate import draw_draft, draw_overlay
     from acts.act_three.hidden_passages.presentation import draw_wall_marks
 
     draw_overlay(context)
@@ -1697,6 +1697,7 @@ def _draw_act_three_world(
         current_time,
         ACT_THREE_TILE_SIZE,
     )
+    draw_draft(context, current_time)
     for torch_index, (column, row) in enumerate(floor.torches):
         if (column, row) not in legacy_torches:
             continue

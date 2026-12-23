@@ -35,8 +35,10 @@ def draw_act_three_gameplay(
         from acts.act_three.death import advance_death_scene
         from acts.act_three.presentation.death_scene import draw_death_scene
 
-        advance_death_scene(game_state, current_time)
         scene = game_state.act_three.death_scene
+        if scene is None:
+            advance_death_scene(game_state, current_time)
+            scene = game_state.act_three.death_scene
         if scene["background"] is None:
             screen.fill((0, 0, 0))
             scene["camera"], scene["player_position"] = _draw_act_three_world(

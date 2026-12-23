@@ -24,6 +24,24 @@ from logic import can_player_move_between, move_enemy
 
 
 class ActThreeGameplayChecks(unittest.TestCase):
+    def test_player_death_allows_skipping_and_exiting_without_waiting(self):
+        from acts.act_three.death import DIALOGUE_MS, END_MS, handle_death_event
+
+        hero = PlayerState(40, 0, 1, 1, player_class="rogue", subclass="assassin")
+        state = GameState(0, None, hero, [])
+        state.act_three.death_scene = {"elapsed": 120, "updated_at": 120}
+        escape = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)
+        enter = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN)
+        space = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE)
+        self.assertEqual(handle_death_event(escape, state, 121, None, (1280, 720)), "menu")
+        self.assertEqual(handle_death_event(enter, state, 121, None, (1280, 720)), "menu")
+        self.assertIsNone(handle_death_event(space, state, 121, None, (1280, 720)))
+        self.assertEqual(state.act_three.death_scene["elapsed"], DIALOGUE_MS)
+        self.assertEqual(state.act_three.death_scene["updated_at"], 121)
+        state.act_three.death_scene["elapsed"] = END_MS - 1
+        self.assertIsNone(handle_death_event(space, state, 122, None, (1280, 720)))
+        self.assertEqual(state.act_three.death_scene["elapsed"], END_MS)
+
     def test_revisit_preserves_unclaimed_rune_reward(self):
         for phase, act_two_pact, act_three_pact, claimed in (
             (RunePuzzlePhase.REWARD_AVAILABLE, None, None, False),
@@ -129,6 +147,27 @@ class ActThreeGameplayChecks(unittest.TestCase):
         self.assertEqual((floor.player_column, floor.player_row), (1, 1))
         self.assertTrue(any(event.type is GameEventType.HIT and event.target == enemy.name for event in state.events))
         self.assertEqual(move_enemy(floor.map, {"column": 1, "row": 1}, 3, 1, {(2, 1)}), (1, 1))
+
+    def test_armored_goblin_steps_out_of_a_diagonal_stalemate(self):
+        from acts.act_three.enemies.armored.behavior import take_armored_turn
+
+        hero = PlayerState(40, 20, 1, 1, player_class="rogue", subclass="assassin")
+        goblin = EnemyState.from_config("goblin", 1, 3, "Ironbound Goblin", ENEMY_TYPES["goblin"], False)
+        goblin.is_armored = goblin.is_aggro = True
+        goblin.move_every = 1
+        floor = FloorState(
+            map=["#####", "#...#", "#...#", "#...#", "#####"], player_column=2, player_row=2,
+            enemies=[goblin], chests=[], potions=[], stairs_column=3, stairs_row=1,
+            boss_door=None, boss_room=None, boss_columns=[], boss_emitters=[],
+            seal_boss_door_during_fight=False, boss_fight_started=False, presentation_act=3,
+            barriers={((1, 2), (2, 2))},
+        )
+        state = GameState(0, floor, hero, [])
+
+        self.assertTrue(take_armored_turn(state, goblin, {(2, 2)}, set(), {}))
+        self.assertEqual((goblin.column, goblin.row), (2, 3))
+        self.assertTrue(take_armored_turn(state, goblin, {(2, 2)}, set(), {}))
+        self.assertIn((2, 2), goblin.attack_targets)
 
 
 if __name__ == "__main__":

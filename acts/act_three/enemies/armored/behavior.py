@@ -2,7 +2,9 @@ from acts.act_three.enemies.armored.patterns import ATTACKS, attack_pattern
 from acts.act_three.enemies.armored.seals import activate_seals, seal_targets
 from game.events import GameEvent, GameEventType
 from game.state import EnemyBehaviorState
+from logic import move_enemy_toward_cell
 from systems.enemy_ai.common import move_toward_player, movement_is_ready, prepare_enemy_attack
+from systems.grid_geometry import can_reach_adjacent_cell
 
 
 def resolve_armored_preparation(game_state, enemy):
@@ -51,9 +53,31 @@ def take_armored_turn(game_state, enemy, occupied, blockers, hazards):
         cells = attack_pattern(game_state.floor, enemy, target, mode, blockers)
     if not cells:
         if movement_is_ready(enemy):
-            move_toward_player(game_state, enemy, occupied, hazards)
+            if enemy.type == "goblin":
+                _move_goblin_to_attack_lane(game_state, enemy, target, occupied, blockers, hazards)
+            else:
+                move_toward_player(game_state, enemy, occupied, hazards)
         return True
     enemy.prepared_attack_target = target_kind
     enemy.armored_actions += 1
     prepare_enemy_attack(game_state, enemy, cells, mode)
     return True
+
+
+def _move_goblin_to_attack_lane(game_state, enemy, target, occupied, blockers, hazards):
+    def resolve_lane(dungeon_map, goblin, _column, _row, occupied_positions, barriers, hazard_costs):
+        x, y = target
+        occupied_cells = occupied_positions | blockers
+        lanes = {(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                 if (x + dx, y + dy) not in occupied_cells
+                 and can_reach_adjacent_cell(dungeon_map, target, (x + dx, y + dy), barriers)}
+        current = goblin.column, goblin.row
+        lanes.discard(current)
+        if not lanes:
+            return current
+        return move_enemy_toward_cell(
+            dungeon_map, goblin, x, y, occupied_cells, barriers, hazard_costs,
+            step_validator=lambda _, cell: cell != target, destination_test=lanes.__contains__,
+        )
+
+    move_toward_player(game_state, enemy, occupied, hazards, movement_resolver=resolve_lane)

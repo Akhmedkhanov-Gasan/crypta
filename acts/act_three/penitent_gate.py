@@ -13,6 +13,41 @@ OVERLAY_LAYER = "secret_walls"
 
 
 @lru_cache(maxsize=1)
+def revisit_floor_index():
+    from levels import FLOOR_CONFIGS
+
+    return next(index for index, config in enumerate(FLOOR_CONFIGS) if config["act"] == 1 and config["act_floor"] == 1)
+
+
+def retire_misplaced_arena(game_state):
+    floor = game_state.floor
+    route = game_state.act_three.passage_routes.get("penitent")
+    journey = game_state.act_three.passage_journey
+    if (route is not None and route["floor_index"] != revisit_floor_index()
+            and (journey is None or journey.get("destination") != "penitent")):
+        game_state.act_three.passage_routes.pop("penitent")
+    gate = floor.penitent_gate
+    if gate is None or game_state.floor_index == revisit_floor_index():
+        return
+    from acts.act_three.items.special import PENITENT_KEY
+    from logic import PENITENT_CORPSE_TILE
+
+    if gate.get("opening_at") is not None:
+        advance_opening(floor, gate["opening_at"] + SLIDE_MS)
+    x, y = gate["position"]
+    if gate["open"]:
+        floor.barriers.discard(((x - 1, y), (x, y)))
+    for enemy in floor.enemies:
+        if enemy.type == "the_penitent_blade" and floor.map[enemy.row][enemy.column] == PENITENT_CORPSE_TILE:
+            row = floor.map[enemy.row]
+            floor.map[enemy.row] = row[:enemy.column] + "." + row[enemy.column + 1:]
+    floor.enemies[:] = [enemy for enemy in floor.enemies if enemy.type != "the_penitent_blade"]
+    floor.dropped_consumables[:] = [drop for drop in floor.dropped_consumables if drop.kind != PENITENT_KEY]
+    floor.act_three_hidden_passages[:] = [passage for passage in floor.act_three_hidden_passages if passage["location"] != "penitent"]
+    floor.penitent_gate = None
+
+
+@lru_cache(maxsize=1)
 def arena_template():
     room = load_tmx_floor(ARENA_PATH)
     doors = [item["position"] for item in room["connectors"] if item["name"] == "secret_door"]
@@ -109,6 +144,39 @@ def install(floor):
             if gid
         ],
     }
+
+
+def advance_discovery(game_state):
+    floor = game_state.floor
+    gate = floor.penitent_gate
+    state = game_state.act_three
+    if (not gate or gate.get("open") or gate.get("opening_at") is not None or gate.get("draft_noticed")
+            or not state.passage_tutorial_complete or state.passage_journey is not None
+            or game_state.player.act_three.penitent_key_found or game_state.floor_transition_started_at >= 0
+            or state.dialogue_queue or game_state.dialogue.active):
+        return
+
+    from acts.act_three.dialogue.runtime import queue_dialogue
+
+    hero = floor.player_column, floor.player_row
+    wall_x, _ = gate["position"]
+    approach_x, approach_y = gate["approach"]
+    x, y = hero
+    in_room = hero == (approach_x, approach_y) or any(
+        region["left"] == wall_x and region["right"] > approach_x
+        and region["top"] <= approach_y < region["bottom"]
+        and wall_x < x < region["right"] and region["top"] <= y < region["bottom"]
+        for region in floor.act_three_room_regions
+    )
+    speaker = game_state.player.subclass or "assassin"
+    if not gate.get("memory_line_shown"):
+        origin = tuple(gate.setdefault("discovery_origin", hero))
+        if hero != origin or in_room:
+            gate["memory_line_shown"] = True
+            queue_dialogue(game_state, speaker, "Nothing here looks the way I remember it... What changed?")
+    elif in_room:
+        gate["draft_noticed"] = True
+        queue_dialogue(game_state, speaker, "Wait. There's a draft in here. Where's it coming from?")
 
 
 def begin_opening(floor, target, now):

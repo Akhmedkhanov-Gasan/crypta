@@ -84,6 +84,9 @@ def draw_death_scene(screen, game_state, fonts, assets, current_time):
             label = font.render(text, True, color)
             label.set_alpha(opacity)
             screen.blit(label, label.get_rect(center=(screen.get_width() // 2, y)))
+    else:
+        hint = fonts["text"].render("SPACE / CLICK  CONTINUE     ESC  RETURN TO MENU", True, (174, 169, 160))
+        screen.blit(hint, hint.get_rect(midbottom=(screen.get_width() // 2, screen.get_height() - 14)))
 
 
 def _draw_last_breath(screen, center, elapsed):

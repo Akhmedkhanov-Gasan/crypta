@@ -207,7 +207,8 @@ def _register_exit(game_state, enemy, now):
     floor.barriers.discard(_exit_edge(gate))
     entrance = gate["position"][0] - 1, gate["position"][1]
     key_cell = _block_body_and_find_key_cell(game_state, enemy)
-    place_ground_drop(floor, PENITENT_KEY, key_cell, now, animate=True, origin=(enemy.column, enemy.row))
+    if not game_state.player.act_three.penitent_key_found:
+        place_ground_drop(floor, PENITENT_KEY, key_cell, now, animate=True, origin=(enemy.column, enemy.row))
     enemy.defeat_rewards_claimed = True
     kills = game_state.run_stats.kills_by_type
     kills[TYPE] = kills.get(TYPE, 0) + 1
@@ -235,7 +236,8 @@ def _register_exit(game_state, enemy, now):
         floor.act_three_hidden_passages.append(passage)
         remove_wall_tiles(floor, passage)
         register_location(game_state, passage)
-    add_log_message(game_state.combat_log, "The Penitent Blade lets go of the seal to the last door.", category="quest")
+    if not game_state.player.act_three.penitent_key_found:
+        add_log_message(game_state.combat_log, "The Penitent Blade lets go of the seal to the last door.", category="quest")
 
 
 def advance(game_state, now):

@@ -12,6 +12,7 @@ from acts.act_three.bloody_altar.input import handle_key
 from acts.act_three.bloody_altar.runtime import confirm_pact, menu_altar, advance_altar, choose_pact
 from acts.act_three.abilities.catalog import SUBCLASS_DEFINITIONS
 from acts.act_three.passages import passage_destination
+from acts.act_three.penitent_gate import revisit_floor_index
 from acts.act_three.room_generation import attach_act_three_passages
 from acts.act_three.world_geometry import reachable_cells
 from application.transitions import advance_floor_transition, FLOOR_TRANSITION_CLOSE_END_MS
@@ -33,6 +34,35 @@ def state_at(index):
 
 
 class NavigationChecks(unittest.TestCase):
+    def test_penitent_draft_is_noticed_only_in_the_entrance_room_after_the_prisoner_hint(self):
+        from acts.act_three.penitent_gate import advance_discovery
+
+        state = state_at(START)
+        floor = state.floor
+        floor.penitent_gate = {"position": (6, 4), "approach": (7, 4), "open": False, "opening_at": None}
+        floor.act_three_room_regions = [{"left": 6, "right": 13, "top": 2, "bottom": 8}]
+        floor.player_column, floor.player_row = 8, 5
+        advance_discovery(state)
+        self.assertFalse(state.act_three.dialogue_queue)
+        self.assertNotIn("draft_noticed", floor.penitent_gate)
+
+        state.act_three.passage_tutorial_complete = True
+        floor.player_column, floor.player_row = 13, 4
+        advance_discovery(state)
+        floor.player_column = 14
+        advance_discovery(state)
+        self.assertIn("What changed?", state.act_three.dialogue_queue.pop()["message"])
+        advance_discovery(state)
+        self.assertFalse(state.act_three.dialogue_queue)
+        self.assertNotIn("draft_noticed", floor.penitent_gate)
+
+        floor.player_column, floor.player_row = 12, 5
+        advance_discovery(state)
+        advance_discovery(state)
+        self.assertTrue(floor.penitent_gate["draft_noticed"])
+        self.assertEqual(len(state.act_three.dialogue_queue), 1)
+        self.assertIn("draft", state.act_three.dialogue_queue[0]["message"])
+
     def test_penitent_panel_lifts_and_overlay_preserves_the_wall_under_it(self):
         from acts.act_three.penitent_gate import SLIDE_MS
         from acts.act_three.presentation.penitent_gate import draw_overlay, draw_panel
@@ -71,14 +101,17 @@ class NavigationChecks(unittest.TestCase):
 
     def test_penitent_panel_opens_the_only_route_into_the_arena(self):
         from acts.act_three.penitent_gate import SLIDE_MS, advance_opening, begin_opening
+        from acts.act_three.revisit.generation import build_floor
 
-        index = next(i for i, config in enumerate(FLOOR_CONFIGS) if config.get("random_penitent_arena"))
+        index = revisit_floor_index()
+        self.assertEqual((FLOOR_CONFIGS[index]["act"], FLOOR_CONFIGS[index]["act_floor"]), (1, 1))
         random_state = random.getstate()
         try:
             for seed in (23, 71):
                 with self.subTest(floor=index, seed=seed):
                     random.seed(seed)
-                    floor = create_floor_state(index, trial_subclass="archer")
+                    floor = create_floor_state(index, floor_data=build_floor(index), trial_subclass="archer")
+                    self.assertEqual(floor.presentation_act, 3)
                     gate = floor.penitent_gate
                     self.assertIsNotNone(gate)
                     left, top, right, bottom = gate["bounds"]
@@ -87,6 +120,7 @@ class NavigationChecks(unittest.TestCase):
                     inside = (right - 2, top + 4)
                     start = floor.player_column, floor.player_row
                     before = reachable_cells(floor.map, start, floor.barriers)
+                    self.assertTrue(all(passage.trigger_position in before for passage in floor.passages))
                     self.assertIn(gate["approach"], before)
                     self.assertNotIn(inside, before)
                     self.assertEqual(sum(enemy.type == "the_penitent_blade" for enemy in floor.enemies), 1)
@@ -269,16 +303,18 @@ class NavigationChecks(unittest.TestCase):
 
     def test_penitent_uses_the_cached_floor_without_generating_it_again(self):
         state = state_at(START)
-        target_index = next(i for i, config in enumerate(FLOOR_CONFIGS) if config.get("random_penitent_arena"))
+        target_index = revisit_floor_index()
         floor = create_floor_state(START)
         floor.map = ["#####", "#...#", "#####"]
         floor.enemies = []
         floor.penitent_gate = {"approach": (2, 1)}
+        floor.act_three_revisit = {"loop_version": 2, "armored_population_version": 1, "passage_routes_version": 1}
         state.visited_floors[target_index] = floor
         with patch("game.factories.create_floor_state", side_effect=AssertionError("Cached floor regenerated")):
             result = execute_console_command(state, "penitent", Mock(), Mock())
         self.assertEqual(result, "Teleported to the Penitent arena room entrance.")
         self.assertIs(state.floor, floor)
+        self.assertEqual(state.floor_index, target_index)
         self.assertEqual((floor.player_column, floor.player_row), (2, 1))
 
     def test_penitent_first_zero_starts_second_bar_and_only_final_defeat_opens_travel(self):
