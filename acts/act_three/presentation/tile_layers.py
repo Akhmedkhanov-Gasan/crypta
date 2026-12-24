@@ -120,39 +120,6 @@ def draw_tile_layers(
                 )
 
 
-@lru_cache(maxsize=16)
-def _room_boundary_connections(regions, barriers):
-    edges = set()
-    for left, top, right, bottom in regions:
-        for y in range(top, bottom):
-            edges.add(((left - 1, y), (left, y)))
-            edges.add(((right - 1, y), (right, y)))
-        for x in range(left, right):
-            edges.add(((x, top - 1), (x, top)))
-            edges.add(((x, bottom - 1), (x, bottom)))
-    return tuple(edge for edge in edges if edge not in barriers
-                 and all(any(left <= x < right and top <= y < bottom
-                             for left, top, right, bottom in regions) for x, y in edge))
-
-
-def passage_wall_cells(floor):
-    regions = tuple((region["left"], region["top"], region["right"], region["bottom"])
-                    for region in floor.act_three_room_regions)
-    connections = _room_boundary_connections(regions, frozenset(floor.barriers))
-    cells = set()
-    for first, second in connections:
-        if any(not (0 <= y < len(floor.map) and 0 <= x < len(floor.map[y]) and floor.map[y][x] == ".")
-               for x, y in (first, second)):
-            continue
-        dx, dy = second[0] - first[0], second[1] - first[1]
-        if abs(dx) + abs(dy) != 1:
-            continue
-        cells.update((first, second, (first[0] - dx, first[1] - dy), (second[0] + dx, second[1] + dy)))
-    return {cell for cell in cells
-            if 0 <= cell[1] < len(floor.map) and 0 <= cell[0] < len(floor.map[cell[1]])
-            and floor.map[cell[1]][cell[0]] == "."}
-
-
 _TILE_SHADOWS = {}
 
 
@@ -324,8 +291,6 @@ def draw_fading_foreground_layers(
         surface.get_size(),
         pygame.SRCALPHA,
     )
-    passage_cells = passage_wall_cells(floor)
-
     draw_tile_layers(
         foreground,
         floor,
@@ -337,10 +302,6 @@ def draw_fading_foreground_layers(
         last_row,
         camera_x,
         camera_y,
-        cell_filter=lambda name, column, row: not (
-            (name == "WallsFront" or name.startswith("WallsFront_"))
-            and (column, row) in passage_cells
-        ),
     )
 
     if not _foreground_overlaps_player(

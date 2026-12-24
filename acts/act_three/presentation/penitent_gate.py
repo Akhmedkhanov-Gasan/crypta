@@ -2,7 +2,7 @@ import math
 
 import pygame
 
-from acts.act_three.penitent_gate import OVERLAY_LAYER, SLIDE_MS
+from acts.act_three.penitent_gate import OVERLAY_LAYER, SLIDE_MS, player_in_entrance_room
 from acts.act_three.presentation.tile_layers import _tile_for_gid, draw_tile_layers
 from presentation.layout import ACT_THREE_TILE_SIZE
 
@@ -75,8 +75,8 @@ def draw_overlay(context):
 def draw_draft(context, now):
     floor = context.floor
     gate = floor.penitent_gate
-    if (not gate or not gate.get("draft_noticed") or gate.get("open") or gate.get("opening_at") is not None
-            or gate["approach"] not in floor.visible_cells):
+    if (not gate or gate.get("open") or gate.get("opening_at") is not None
+            or gate["approach"] not in floor.visible_cells or not player_in_entrance_room(floor, gate)):
         return
 
     size = ACT_THREE_TILE_SIZE
@@ -85,23 +85,23 @@ def draw_draft(context, now):
     if not context.view_surface.get_rect().colliderect(bounds):
         return
     draft = pygame.Surface(bounds.size, pygame.SRCALPHA)
-    gust = .34 + .66 * (.5 + .5 * math.sin(now / 610)) ** 2
-    for index in range(3):
+    gust = .35 + .65 * (.5 + .5 * math.sin(now / 760)) ** 2
+    for index in range(2):
         life = ((now + index * 490) % 1850) / 1850
-        start = life * .78
-        length = min(.24, .98 - start)
-        alpha = round(43 * gust * math.sin(math.pi * life))
+        start = life * .57
+        length = .22
+        alpha = round(49 * gust * math.sin(math.pi * life))
         points = [
             (round(size * (start + length * step / 7)),
-             round(size * (.75 + .045 * index + .025 * math.sin(life * 7 + step / 4 + index))))
+             round(size * (.78 + .052 * index + .020 * math.sin(life * 7 + step / 4 + index))))
             for step in range(8)
         ]
-        pygame.draw.lines(draft, (157, 162, 151, alpha), False, points)
-    for index in range(13):
+        pygame.draw.aalines(draft, (153, 150, 139, alpha), False, points)
+    for index in range(8):
         life = ((now + index * 257) % 2300) / 2300
-        progress = life * (.56 + (index % 5) * .085)
-        height = .72 + (index % 4) * .043 + .055 * math.sin(index * 1.3 + life * 6) * life
-        alpha = round((84 if index % 4 else 119) * gust * math.sin(math.pi * life))
+        progress = life * (.45 + (index % 5) * .065)
+        height = .77 + (index % 4) * .036 + .04 * math.sin(index * 1.3 + life * 6) * life
+        alpha = round((64 if index % 4 else 84) * gust * math.sin(math.pi * life))
         point = round(size * progress), round(size * height)
-        pygame.draw.circle(draft, (179, 179, 159, alpha), point, 1 if index % 4 else 2)
+        pygame.draw.circle(draft, (156, 154, 140, alpha), point, 1)
     context.view_surface.blit(draft, bounds.topleft)

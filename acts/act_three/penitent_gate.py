@@ -8,6 +8,7 @@ from acts.act_three.tmx_loader import load_tmx_floor
 
 ARENA_PATH = "assets/maps/act_3/rooms/bosses/the_penitent_blade.tmx"
 SLIDE_MS = 760
+LOWER_CLEARANCE = 2
 WALL_LAYERS = ("WallsBack", "WallsFront", "DecorBack", "DecorFront")
 OVERLAY_LAYER = "secret_walls"
 
@@ -93,17 +94,20 @@ def choose_placement(floor, placements, reachable):
             continue
         wall_layers = [layer for name, layer in host["tile_layers"].items()
                        if name.split("_", 1)[0] in ("WallsBack", "WallsFront")]
-        for row in range(3, host["height"] - 1):
+        for row in range(3, host["height"] - LOWER_CLEARANCE):
             if not any(layer[row][0] for layer in wall_layers):
                 continue
             approach = left + 1, top + row
-            rows = range(row - 1, row + 2)
+            rows = range(row - 1, row + LOWER_CLEARANCE + 1)
             if any(host["map"][y][:2] != "#." or not host["tile_layers"]["Ground"][y][1] for y in rows):
                 continue
             normalization = -origin[0], -origin[1]
             seam = {_translated((left, top + y), normalization) for y in rows}
             approaches = {_translated((left + 1, top + y), normalization) for y in rows}
             if not approaches <= reachable or (seam | approaches) & reserved:
+                continue
+            x, y = _translated(approach, normalization)
+            if any(((x, y + step), (x, y + step + 1)) in floor["barriers"] for step in range(LOWER_CLEARANCE)):
                 continue
             offset = left - interior["width"], approach[1] - door[1]
             if any(_bounds_overlap(_bounds(interior, offset), other) for other in bounds):
@@ -131,6 +135,7 @@ def install(floor):
     floor["penitent_gate"] = {
         "position": position,
         "approach": approach,
+        "lower_clearance": tuple((approach[0], approach[1] + step) for step in range(1, LOWER_CLEARANCE + 1)),
         "bounds": bounds,
         "torches": torches,
         "opening_at": None,
@@ -146,37 +151,43 @@ def install(floor):
     }
 
 
-def advance_discovery(game_state):
-    floor = game_state.floor
-    gate = floor.penitent_gate
-    state = game_state.act_three
-    if (not gate or gate.get("open") or gate.get("opening_at") is not None or gate.get("draft_noticed")
-            or not state.passage_tutorial_complete or state.passage_journey is not None
-            or game_state.player.act_three.penitent_key_found or game_state.floor_transition_started_at >= 0
-            or state.dialogue_queue or game_state.dialogue.active):
-        return
-
-    from acts.act_three.dialogue.runtime import queue_dialogue
-
-    hero = floor.player_column, floor.player_row
+def player_in_entrance_room(floor, gate):
     wall_x, _ = gate["position"]
     approach_x, approach_y = gate["approach"]
-    x, y = hero
-    in_room = hero == (approach_x, approach_y) or any(
+    x, y = floor.player_column, floor.player_row
+    return (x, y) == (approach_x, approach_y) or any(
         region["left"] == wall_x and region["right"] > approach_x
         and region["top"] <= approach_y < region["bottom"]
         and wall_x < x < region["right"] and region["top"] <= y < region["bottom"]
         for region in floor.act_three_room_regions
     )
+
+
+def advance_discovery(game_state):
+    floor = game_state.floor
+    gate = floor.penitent_gate
+    if not gate or gate.get("draft_noticed"):
+        return
+
+    from acts.act_three.dialogue.runtime import queue_dialogue
+
     speaker = game_state.player.subclass or "assassin"
-    if not gate.get("memory_line_shown"):
-        origin = tuple(gate.setdefault("discovery_origin", hero))
-        if hero != origin or in_room:
-            gate["memory_line_shown"] = True
-            queue_dialogue(game_state, speaker, "Nothing here looks the way I remember it... What changed?")
-    elif in_room:
+    if player_in_entrance_room(floor, gate):
         gate["draft_noticed"] = True
         queue_dialogue(game_state, speaker, "Wait. There's a draft in here. Where's it coming from?")
+        return
+
+    state = game_state.act_three
+    if (gate.get("memory_line_shown") or gate.get("open") or gate.get("opening_at") is not None
+            or not state.passage_tutorial_complete or state.passage_journey is not None
+            or game_state.player.act_three.penitent_key_found or game_state.floor_transition_started_at >= 0
+            or state.dialogue_queue or game_state.dialogue.active):
+        return
+    hero = floor.player_column, floor.player_row
+    origin = tuple(gate.setdefault("discovery_origin", hero))
+    if hero != origin:
+        gate["memory_line_shown"] = True
+        queue_dialogue(game_state, speaker, "Nothing here looks the way I remember it... What changed?")
 
 
 def begin_opening(floor, target, now):

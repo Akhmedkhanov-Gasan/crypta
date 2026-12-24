@@ -30,6 +30,7 @@ def reserved_spawn_positions(floor):
     gate = floor.get("penitent_gate")
     if gate is not None:
         positions.update((gate["position"], gate["approach"]))
+        positions.update(gate.get("lower_clearance", ()))
     revisit = floor.get("act_three_revisit") or {}
     pedestal = revisit.get("pedestal")
     if pedestal is not None:

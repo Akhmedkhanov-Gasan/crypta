@@ -34,14 +34,63 @@ def state_at(index):
 
 
 class NavigationChecks(unittest.TestCase):
-    def test_penitent_draft_is_noticed_only_in_the_entrance_room_after_the_prisoner_hint(self):
+    def test_front_wall_in_passage_fades_when_it_overlaps_the_player(self):
+        from acts.act_three.presentation.tile_layers import draw_fading_foreground_layers
+        from presentation.layout import ACT_THREE_TILE_SIZE
+
+        size = ACT_THREE_TILE_SIZE
+        tile = pygame.Surface((size, size), pygame.SRCALPHA)
+        tile.fill((90, 80, 75, 255))
+        view = pygame.Surface((size * 6, size * 2), pygame.SRCALPHA)
+        floor = SimpleNamespace(
+            map=["......", "......"], barriers=set(),
+            act_three_room_regions=[
+                {"left": 0, "top": 0, "right": 3, "bottom": 2},
+                {"left": 3, "top": 0, "right": 6, "bottom": 2},
+            ],
+            tile_layers={"WallsFront_01": [[0, 0, 0, 1, 0, 1], [0, 0, 0, 0, 0, 0]]},
+        )
+        assets = {"tmx_tiles": {1: tile}}
+        layers = ("WallsFront_01",)
+        passage_center = (3 * size + size // 2, size // 2)
+
+        foreground = draw_fading_foreground_layers(view, floor, assets, layers, 0, 0, 6, 2, 0, 0, tile, (3 * size, 0))
+        self.assertEqual(foreground.get_at(passage_center).a, 72)
+        self.assertEqual(foreground.get_at((5 * size + size // 2, size // 2)).a, 255)
+
+        foreground = draw_fading_foreground_layers(view, floor, assets, layers, 0, 0, 6, 2, 0, 0, tile, (3 * size, size))
+        self.assertEqual(foreground.get_at(passage_center).a, 255)
+
+    def test_penitent_room_entry_queues_the_draft_even_without_the_prisoner_hint(self):
+        from acts.act_three.dialogue.runtime import queue_dialogue
         from acts.act_three.penitent_gate import advance_discovery
 
         state = state_at(START)
         floor = state.floor
         floor.penitent_gate = {"position": (6, 4), "approach": (7, 4), "open": False, "opening_at": None}
         floor.act_three_room_regions = [{"left": 6, "right": 13, "top": 2, "bottom": 8}]
-        floor.player_column, floor.player_row = 8, 5
+        floor.player_column, floor.player_row = 13, 5
+        advance_discovery(state)
+        self.assertFalse(state.act_three.dialogue_queue)
+
+        queue_dialogue(state, "archer", "Another line is already queued.")
+        floor.player_column = 12
+        advance_discovery(state)
+        advance_discovery(state)
+
+        self.assertFalse(state.act_three.passage_tutorial_complete)
+        self.assertTrue(floor.penitent_gate["draft_noticed"])
+        self.assertEqual(len(state.act_three.dialogue_queue), 2)
+        self.assertIn("draft", state.act_three.dialogue_queue[-1]["message"])
+
+    def test_penitent_memory_line_follows_the_prisoner_hint_outside_the_entrance_room(self):
+        from acts.act_three.penitent_gate import advance_discovery
+
+        state = state_at(START)
+        floor = state.floor
+        floor.penitent_gate = {"position": (6, 4), "approach": (7, 4), "open": False, "opening_at": None}
+        floor.act_three_room_regions = [{"left": 6, "right": 13, "top": 2, "bottom": 8}]
+        floor.player_column, floor.player_row = 13, 5
         advance_discovery(state)
         self.assertFalse(state.act_three.dialogue_queue)
         self.assertNotIn("draft_noticed", floor.penitent_gate)
@@ -62,6 +111,29 @@ class NavigationChecks(unittest.TestCase):
         self.assertTrue(floor.penitent_gate["draft_noticed"])
         self.assertEqual(len(state.act_three.dialogue_queue), 1)
         self.assertIn("draft", state.act_three.dialogue_queue[0]["message"])
+
+    def test_penitent_draft_draws_at_the_closed_panel_without_a_dialogue_flag(self):
+        from acts.act_three.presentation.penitent_gate import draw_draft
+        from presentation.layout import ACT_THREE_TILE_SIZE
+
+        size = ACT_THREE_TILE_SIZE
+        surface = pygame.Surface((size * 3, size), pygame.SRCALPHA)
+        gate = {"position": (0, 0), "approach": (1, 0), "open": False, "opening_at": None}
+        floor = SimpleNamespace(
+            penitent_gate=gate, player_column=2, player_row=0, visible_cells={(1, 0)},
+            act_three_room_regions=[{"left": 0, "right": 3, "top": 0, "bottom": 1}],
+        )
+        context = SimpleNamespace(floor=floor, view_surface=surface, camera_x=0, camera_y=0)
+
+        draw_draft(context, 1000)
+
+        plume = surface.get_bounding_rect(min_alpha=24)
+        self.assertGreater(plume.width, 0)
+        self.assertTrue(pygame.Rect(size, 0, size, size).contains(plume))
+        surface.fill((0, 0, 0, 0))
+        gate["opening_at"] = 1000
+        draw_draft(context, 1100)
+        self.assertEqual(surface.get_bounding_rect().width, 0)
 
     def test_penitent_panel_lifts_and_overlay_preserves_the_wall_under_it(self):
         from acts.act_three.penitent_gate import SLIDE_MS
@@ -126,10 +198,15 @@ class NavigationChecks(unittest.TestCase):
                     self.assertEqual(sum(enemy.type == "the_penitent_blade" for enemy in floor.enemies), 1)
                     x, y = gate["position"]
                     self.assertEqual(floor.map[y + 1][x - 1:x + 2], "##.")
-                    for adjacent_row in (y - 1, y + 1):
+                    for adjacent_row in (y - 1, y + 1, y + 2):
                         self.assertIn((x + 1, adjacent_row), before)
                         self.assertEqual(floor.map[adjacent_row][x:x + 2], "#.")
                         self.assertTrue(floor.tile_layers["Ground"][adjacent_row][x + 1])
+                    for step in (0, 1):
+                        self.assertNotIn(((x + 1, y + step), (x + 1, y + step + 1)), floor.barriers)
+                    lower_cells = {(x + 1, y + 1), (x + 1, y + 2)}
+                    self.assertTrue(lower_cells.isdisjoint((chest.column, chest.row) for chest in floor.chests))
+                    self.assertTrue(lower_cells.isdisjoint((crate.column, crate.row) for crate in floor.breakable_crates))
                     old_wall = {layer[y][x] for name, layer in floor.tile_layers.items()
                                 if name.startswith(("WallsBack", "WallsFront")) and layer[y][x]}
                     self.assertTrue(old_wall)

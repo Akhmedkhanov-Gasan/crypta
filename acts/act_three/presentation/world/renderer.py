@@ -1697,7 +1697,6 @@ def _draw_act_three_world(
         current_time,
         ACT_THREE_TILE_SIZE,
     )
-    draw_draft(context, current_time)
     for torch_index, (column, row) in enumerate(floor.torches):
         if (column, row) not in legacy_torches:
             continue
@@ -1768,6 +1767,7 @@ def _draw_act_three_world(
         camera_y,
         ACT_THREE_TILE_SIZE,
     )
+    draw_draft(context, current_time)
 
     from acts.act_three.presentation.bosses.confessor.effects import draw_storm
 
