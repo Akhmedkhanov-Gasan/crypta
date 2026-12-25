@@ -9,8 +9,9 @@ from acts.act_three.enemies.penitent_encounter import (
 from acts.act_three.presentation.enemies.directional import movement_direction, world_position
 from acts.act_three.presentation.enemies.combat_visibility import register_enemy_overlay
 from acts.act_three.presentation.enemies.penitent_effects import (
-    IMPACT_MS, WAVE_TINT, draw_blink_afterimages, draw_swing_echoes, wave_opacity,
+    WAVE_TINT, draw_blink_afterimages, draw_swing_echoes, wave_opacity,
 )
+from acts.act_three.presentation.enemies.penitent_storm import IMPACT_MS, draw_ash, impact_strength
 from presentation.layout import ACT_THREE_TILE_SIZE, ACT_THREE_VIEW_WIDTH, ACT_THREE_VIEW_X, ACT_THREE_VIEW_Y
 
 
@@ -63,13 +64,12 @@ def camera_shake(floor, now):
         ):
             continue
         elapsed = now - enemy.attack_animation_started_at - IMPACT_MS
-        if enemy.attack_effect_mode in ("penitent_combo", "penitent_verdict", "penitent_feint", "penitent_grab", "penitent_onslaught") and 0 <= elapsed < 180:
-            strength = max(strength, (7 if wave else 5) * (1 - elapsed / 180))
+        if enemy.attack_effect_mode in ("penitent_combo", "penitent_verdict", "penitent_feint", "penitent_grab", "penitent_onslaught"):
+            strength = max(strength, (7 if wave else 5) * impact_strength(elapsed))
     gate = floor.penitent_gate
     if gate and gate.get("phase") == "throw":
         elapsed = throw_elapsed(gate, now) - GRAB_RELEASE_MS
-        if 0 <= elapsed < 180:
-            strength = max(strength, 5 * (1 - elapsed / 180))
+        strength = max(strength, 5 * impact_strength(elapsed))
     return round(math.sin(now * .095) * strength), round(math.cos(now * .12) * strength * .65)
 
 
@@ -240,6 +240,9 @@ def draw_penitent(context, assets, enemy, now):
     if enemy.health > 0:
         draw_blink_afterimages(context, assets, enemy, now)
         if enemy.second_phase_announced and not split and not resting and phase == "second":
+            if not in_wave:
+                intensity = .58 if gate.get("enraged") else .38
+                draw_ash(context.view_surface, (x, y), now, intensity + impact_strength(elapsed - IMPACT_MS) * .22)
             for strike in trails:
                 if strike["second"] and strike["mode"] not in CLONE_ATTACKS:
                     sx, sy = strike["origin"]

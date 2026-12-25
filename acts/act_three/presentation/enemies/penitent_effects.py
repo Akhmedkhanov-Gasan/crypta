@@ -2,16 +2,21 @@ import math
 
 import pygame
 
-from acts.act_three.enemies.penitent_encounter import CLONE_ATTACKS, TYPE
+from acts.act_three.enemies.penitent_encounter import CLONE_ATTACKS, GRAB_RELEASE_MS, TYPE, throw_elapsed
+from acts.act_three.enemies.penitent_settings import LONG_THRUST, SCATTER_CUT, SIDESTEP_CUT
+from acts.act_three.presentation.berserker.effect_brushes import crescent, mist
 from acts.act_three.presentation.enemies.directional import movement_direction
+from acts.act_three.presentation.enemies.penitent_storm import IMPACT_MS, draw_discharge
 from presentation.layout import ACT_THREE_TILE_SIZE
 
 
 SIZE = ACT_THREE_TILE_SIZE
 DIRECTIONS = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
-IMPACT_MS = 400
 TRAIL_MS = 1080
 WAVE_TINT = (183, 163, 136)
+CUT_PALETTE = ((34, 31, 26), (109, 86, 64), (196, 160, 114))
+GUARD_COLORS = ((43, 30, 24), (126, 79, 51), (191, 134, 91))
+FRENZY_COLORS = ((53, 23, 28), (140, 55, 62), (199, 102, 104))
 
 
 def _position(context, cell):
@@ -52,6 +57,40 @@ def _edge(surface, center, direction, span, thickness, alpha):
         pygame.draw.polygon(surface, color, points)
 
 
+def _draw_warning(layer, center, direction, colors, seed, age, *, narrow, wave):
+    shadow, rim, glint = colors
+    side = pygame.Vector2(-direction.y, direction.x)
+    growth = 1 - (1 - min(1, age / 235)) ** 2
+    phase = seed % 430
+    pulse = .5 + .5 * math.sin((age + phase) / (82 if wave else 128))
+    length = SIZE * (.28 + growth * .115)
+    spread = SIZE * (.12 if narrow else .22)
+    mist(layer, center, SIZE * .38, shadow, .78 + pulse * .18)
+    spine, upper, lower = [], [], []
+    for index in range(9):
+        t = index / 8
+        taper = math.sin(t * math.pi) ** .72
+        tooth = seed * .39 + index * 7.47
+        point = center + direction * (length * (2 * t - 1)) + side * spread * .34 * math.sin(tooth)
+        spine.append(point)
+        upper.append(point + side * spread * taper * (.66 + .29 * math.sin(tooth * 1.61)))
+        lower.append(point - side * spread * taper * (.56 + .34 * math.cos(tooth * 1.39)))
+    pygame.draw.polygon(layer, (*shadow, round(150 + 52 * pulse)), upper + lower[::-1])
+    pygame.draw.lines(layer, (*rim, 165), False, spine, 2)
+    period = 480 if wave else 710
+    sweep = ((age + phase) % period) / period * 8
+    for index in range(8):
+        intensity = max(0, 1 - abs(index + .5 - sweep) / 2.75)
+        pygame.draw.line(layer, (*glint, round(103 + 130 * intensity)), spine[index], spine[index + 1])
+    for index, bank in ((1, lower), (4, upper), (6, lower)):
+        start = bank[index]
+        branch = start - spine[index + 1]
+        end = start + branch * .47 + direction * SIZE * .042
+        elbow = start.lerp(end, .58) - direction * SIZE * .037
+        pygame.draw.lines(layer, (*rim, round(132 + 53 * pulse)), False, (spine[index], elbow, end), 2)
+        pygame.draw.line(layer, (*glint, round(85 + 111 * pulse)), end, end + direction * SIZE * .032)
+
+
 def draw_telegraphs(context, now):
     floor = context.floor
     gate = floor.penitent_gate
@@ -69,34 +108,23 @@ def draw_telegraphs(context, now):
     front = enemy.penitent_direction
     directions.update((tuple(cell), front) for cell in plan.get("damage_cells", ()))
     age = now - enemy.attack_telegraph_visible_at
-    growth = min(1, age / 210)
+    sidestep = mode == SIDESTEP_CUT
+    colors = FRENZY_COLORS if enemy.second_phase_announced else GUARD_COLORS
     fx = pygame.Surface(context.view_surface.get_size(), pygame.SRCALPHA)
     for cell in enemy.attack_targets:
         if cell not in floor.visible_cells:
             continue
         center = _center(context, cell)
         direction = pygame.Vector2(DIRECTIONS[directions.get(cell, front)])
-        side = pygame.Vector2(-direction.y, direction.x)
-        phase = (cell[0] * 83 + cell[1] * 127) % 430 if wave else 0
-        pulse = .5 + .5 * math.sin((age + phase) / (75 if wave else 115))
-        width = SIZE * (.32 + growth * .10)
-        height = SIZE * (.26 + growth * .07)
-        rims = (center - direction * width, center - side * height,
-                center + direction * width, center + side * height)
-        pygame.draw.polygon(fx, (42, 28, 24, round(120 + pulse * 46)), rims)
-        for a, b in zip(rims, (*rims[1:], rims[0])):
-            pygame.draw.line(fx, (112, 81, 63, 178), a, a.lerp(b, .26), 1)
-            pygame.draw.line(fx, (177, 142, 105, 210), a.lerp(b, .75), b, 1)
-        period = 430 if wave else 660
-        advance = ((age + phase) % period) / period
-        for streak in range(3):
-            point = center - direction * width * (1 - advance * 2) + side * ((streak - 1) * SIZE * .085)
-            pygame.draw.line(fx, (169, 128, 91, round(115 * (1 - advance))), point,
-                             point - direction * SIZE * (.10 + streak * .025), 1)
-        span = SIZE * ((.35 if mode == "penitent_grab" else .48) + .10 * pulse)
-        _edge(fx, center, direction, span, SIZE * (.06 if wave else .04), round(143 + 53 * pulse))
-        if wave:
-            _edge(fx, center, side, SIZE * .31, SIZE * .022, round(100 + 35 * pulse))
+        seed = cell[0] * 83 + cell[1] * 127
+        if mode == SCATTER_CUT:
+            direction.rotate_ip((seed % 5 - 2) * 17)
+        _draw_warning(fx, center, direction, colors, seed, age, narrow=mode == LONG_THRUST, wave=wave)
+        if sidestep:
+            angle = math.atan2(direction.y, direction.x)
+            sweep = .82 + .25 * math.sin((age + seed % 430) / 175)
+            crescent(fx, center, SIZE * .32, angle + sweep, 1.43, SIZE * .058,
+                     .70, palette=colors, flatten=.83)
     context.view_surface.blit(fx, (0, 0))
 
 
@@ -222,9 +250,16 @@ def draw_strikes(context, assets, now):
         plan = gate.get("feint" if enemy.prepared_attack_mode == "penitent_feint" else "onslaught")
         _draw_split(context, assets, plan, max(0, now - enemy.attack_telegraph_visible_at), preparing=True)
     active = [strike for strike in gate.get("strike_trails", ()) if 0 <= now - strike["started_at"] < TRAIL_MS]
-    if not active:
+    throwing = gate.get("phase") == "throw"
+    if not active and not throwing:
         return
     fx = pygame.Surface(context.view_surface.get_size(), pygame.SRCALPHA)
+    if throwing:
+        throw = gate["throw"]
+        cell = tuple(throw["start"])
+        if cell in floor.visible_cells:
+            draw_discharge(fx, _center(context, cell), pygame.Vector2(DIRECTIONS[throw["direction"]]),
+                           throw_elapsed(gate, now) - GRAB_RELEASE_MS, cell[0] + cell[1])
     for strike in active:
         age = now - strike["started_at"]
         mode = strike["mode"]
@@ -237,38 +272,55 @@ def draw_strikes(context, assets, now):
         progress = min(1, (age - 235) / 440)
         fade = min(1, (age - 235) / 135) * (1 - (age - 235) / (TRAIL_MS - 235)) ** 1.4
         opacity = round((239 if strike["second"] else 174) * fade)
-        if not strike["second"] and mode != "penitent_feint" and tuple(strike["origin"]) in floor.visible_cells:
+        if (not strike["second"] and mode not in ("penitent_feint", LONG_THRUST, SIDESTEP_CUT, SCATTER_CUT)
+                and tuple(strike["origin"]) in floor.visible_cells):
             center = _center(context, strike["origin"])
             span = max((abs(cell[0] - strike["origin"][0]) + abs(cell[1] - strike["origin"][1])
                         for cell in strike["targets"]), default=1)
             reach = SIZE * min(span, 3.7)
             narrow = mode in ("penitent_verdict", "penitent_lunge", "penitent_grab")
             _ribbon(fx, center, direction, reach, progress, opacity, narrow)
+        if strike["second"] and mode not in CLONE_ATTACKS and tuple(strike["origin"]) in floor.visible_cells:
+            hand = _center(context, strike["origin"]) + direction * SIZE * .28
+            draw_discharge(fx, hand, direction, age - IMPACT_MS, strike["started_at"] % 13, .63)
         split_directions = {tuple(target): DIRECTIONS[facing] for _, target, facing in split.get("strikes", ())}
         exposed = split.get("exposed", split.get("anchored"))
         damage_cells = {tuple(cell) for cell in split.get("damage_cells", ())}
-        for cell in strike["targets"]:
+        for index, cell in enumerate(strike["targets"]):
             if tuple(cell) not in floor.visible_cells:
                 continue
             impact = min(1, max(0, (age - 335) / 460))
             if impact == 0:
                 continue
             center = _center(context, cell)
+            facing = pygame.Vector2(split_directions.get(tuple(cell), direction))
             if mode in CLONE_ATTACKS:
                 if exposed:
                     is_real = tuple(cell) in damage_cells
                 else:
                     is_real = mode == "penitent_onslaught" or tuple(cell) == tuple(split.get("real", ()))
                 flash = opacity if is_real else opacity // 3
-                facing = pygame.Vector2(split_directions.get(tuple(cell), direction))
                 _ribbon(fx, center - facing * SIZE * .25, facing, SIZE * .78, progress, flash, False)
                 _edge(fx, center, facing, SIZE * (.58 + impact * .24), SIZE * .075, flash)
             else:
                 flash = opacity
-            for index in range(5):
-                angle = index * 2.4 + cell[0] * 5 + cell[1]
+                if mode == LONG_THRUST:
+                    point = center + direction * SIZE * (progress - .5) * .24
+                    _edge(fx, point, direction, SIZE * .77, SIZE * .065 * (1 - impact), flash)
+                if mode == SIDESTEP_CUT:
+                    angle = math.atan2(direction.y, direction.x)
+                    crescent(fx, center, SIZE * .38, angle + .2 + impact * 1.55, 1.95, SIZE * .14,
+                             opacity / 175, palette=CUT_PALETTE, flatten=.82)
+                if mode == SCATTER_CUT:
+                    seed = cell[0] * 83 + cell[1] * 127
+                    slash = direction.rotate((seed % 5 - 2) * 17)
+                    _ribbon(fx, center - slash * SIZE * .22, slash, SIZE * .53, impact, flash, False)
+            if strike["second"] and (mode != "penitent_onslaught" or index % 2 == 0):
+                draw_discharge(fx, center, facing, age - IMPACT_MS, cell[0] * 7 + cell[1], .72)
+            for spark in range(5):
+                angle = spark * 2.4 + cell[0] * 5 + cell[1]
                 drift = pygame.Vector2(math.cos(angle), math.sin(angle) * .57)
-                point = center + drift * SIZE * (.11 + impact * (.26 + .035 * index))
-                pygame.draw.line(fx, (158 + index * 10, 114 + index * 9, 77 + index * 9, flash),
+                point = center + drift * SIZE * (.11 + impact * (.26 + .035 * spark))
+                pygame.draw.line(fx, (158 + spark * 10, 114 + spark * 9, 77 + spark * 9, flash),
                                  point, point - drift * SIZE * (.035 + (1 - impact) * .065), 1)
     context.view_surface.blit(fx, (0, 0))

@@ -1,6 +1,7 @@
 import pygame
 
 from acts.act_three.dialogue.runtime import queue_dialogue
+from acts.act_three.enemies.penitent_settings import CONFIG
 from acts.act_three.world_geometry import reachable_cells
 from game.combat_log import add_log_message
 from game.state import EnemyBehaviorState
@@ -23,6 +24,14 @@ DEATH_MS = 880
 CLONE_ATTACKS = frozenset(("penitent_feint", "penitent_onslaught"))
 SCENES = frozenset(("turn", "intro", "kneel", "vow", "rise", "draw", "throw", "farewell", "dying"))
 SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
+INTRO_REPLIES = {
+    "assassin": "You knew I'd come for the key. How? I don't even know who put me in those chains.",
+    "archer": "The trail led me right back to my chains. You've seen me make that walk before? I don't remember a step of it.",
+    "berserker": "Old friend? Who the fuck are you? You talk like I've done this a hundred times. I don't remember doing it once.",
+    "paladin": "If I gave you my word once, tell me what I swore. I don't remember the oath or the man who made it.",
+    "warlock": "You knew about the key before I spoke. What did I promise you last time? I don't remember making a bargain.",
+    "summoner": "Were you a friend to both of us? You sound so sure. I don't remember you at all.",
+}
 
 
 def inside(gate, cell):
@@ -247,7 +256,6 @@ def advance(game_state, now):
         return
     enemy = next((item for item in floor.enemies if item.type == TYPE), None)
     if enemy is None and "phase" not in gate:
-        from acts.act_three.enemies.penitent_settings import CONFIG
         from acts.act_three.penitent_gate import arena_template
         from game.state import EnemyState
 
@@ -263,6 +271,12 @@ def advance(game_state, now):
     if enemy is None:
         return
     phase = gate.get("phase", "waiting")
+    if enemy.max_health == 420 and enemy.health > 0:
+        if phase not in ("kneel", "vow", "rise", "farewell", "dying", "complete"):
+            enemy.health = enemy.health * CONFIG["max_health"] // enemy.max_health
+        enemy.max_health = CONFIG["max_health"]
+    if CONFIG["damage_by_mode"].keys() - enemy.damage_by_mode.keys():
+        enemy.damage_by_mode = {**CONFIG["damage_by_mode"], **enemy.damage_by_mode}
     hero = floor.player_column, floor.player_row
     if phase == "waiting":
         enemy.penitent_direction = "left"
@@ -295,7 +309,7 @@ def advance(game_state, now):
         _stage(gate, "intro", now)
         enemy.penitent_direction = "right"
         queue_dialogue(game_state, TYPE, "Here you are again, old friend. Come for the key? Aren't you tired of this yet?")
-        queue_dialogue(game_state, speaker, "What are you talking about? Who are you? What do you know? I don't understand a fucking thing!")
+        queue_dialogue(game_state, speaker, INTRO_REPLIES.get(speaker, INTRO_REPLIES["assassin"]))
         queue_dialogue(game_state, TYPE, "No. You don't.")
     elif phase == "intro" and _queue_clear(game_state):
         _stage(gate, "first", now)

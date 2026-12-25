@@ -4,6 +4,7 @@ import random
 import pygame
 
 from acts.act_three.enemies.penitent_encounter import CLONE_ATTACKS, KNEEL_MS, RISE_MS, can_fight, inside, occupied_arena_cells
+from acts.act_three.enemies.penitent_settings import LONG_THRUST, SCATTER_CUT, SIDESTEP_CUT
 from game.combat_log import add_log_message
 from game.events import GameEvent, GameEventType
 from game.state import EnemyBehaviorState
@@ -54,16 +55,24 @@ def _routes(floor, origin, blocked, limit):
 
 def _attack_cells(floor, origin, heading, mode, blocked):
     dx, dy = heading
-    reach = {"penitent_cut": 2, "penitent_lunge": 3, "penitent_combo": 3, "penitent_verdict": 4}[mode]
+    reach = {
+        "penitent_cut": 2, "penitent_lunge": 3, LONG_THRUST: 3, SCATTER_CUT: 3,
+        "penitent_combo": 3, "penitent_verdict": 4,
+    }[mode]
+    first_hit = 2 if mode == LONG_THRUST else 1
     side = {(1, 0): 1, (-1, 0): -1, (0, 1): -1, (0, -1): 1}[heading]
-    flare = {"penitent_cut": {1: (side,)}, "penitent_combo": {1: (-side,), 2: (side,), 3: (side,)}}.get(mode, {})
+    flare = {
+        "penitent_cut": {1: (side,)}, "penitent_combo": {1: (-side,), 2: (side,), 3: (side,)},
+        SCATTER_CUT: {1: (-1, 1), 2: (-1, 1), 3: (-1, 1)},
+    }.get(mode, {})
     cells = []
     previous = origin
     for index in range(1, reach + 1):
         cell = origin[0] + dx * index, origin[1] + dy * index
         if not _step_open(floor, previous, cell, blocked):
             break
-        cells.append(cell)
+        if index >= first_hit:
+            cells.append(cell)
         for sign in flare.get(index, ()):
             flank = cell[0] - sign * dy, cell[1] + sign * dx
             if _step_open(floor, cell, flank, blocked):
@@ -92,6 +101,51 @@ def _prepare(game_state, enemy, mode, heading, targets):
     enemy.prepared_attack_target = "hero"
     enemy.attack_telegraph_visible_at = pygame.time.get_ticks()
     prepare_enemy_attack(game_state, enemy, targets, mode)
+
+
+def _prepare_sidestep_cut(game_state, enemy, hero, blocked):
+    floor = game_state.floor
+    origin = enemy.column, enemy.row
+    if not _step_open(floor, origin, hero, blocked):
+        return False
+    heading = hero[0] - origin[0], hero[1] - origin[1]
+    dx, dy = heading
+    options = []
+    for sx, sy in ((-dy, dx), (dy, -dx)):
+        destination = origin[0] + sx, origin[1] + sy
+        flank = hero[0] + sx, hero[1] + sy
+        if (_step_open(floor, origin, destination, blocked) and _step_open(floor, destination, flank, blocked)
+                and _step_open(floor, flank, hero, blocked)):
+            options.append((destination, flank))
+    if not options:
+        return False
+    destination, flank = random.choice(options)
+    _reposition(game_state, enemy, destination, 1)
+    if enemy.health > 0 and can_fight(floor, enemy):
+        _prepare(game_state, enemy, SIDESTEP_CUT, heading, [flank, hero])
+        floor.penitent_gate["next_sidestep_cut_at"] = enemy.penitent_actions + random.randint(3, 5)
+    return True
+
+
+def _prepare_scatter_cut(game_state, enemy, hero, blocked):
+    floor = game_state.floor
+    origin = enemy.column, enemy.row
+    heading = _heading(origin, hero)
+    candidates = _attack_cells(floor, origin, heading, SCATTER_CUT, blocked)
+    if hero not in candidates:
+        return False
+    exits = [cell for cell in _routes(floor, hero, blocked | {origin}, 1) if cell != hero]
+    if not exits:
+        return False
+    safe = random.choice([cell for cell in exits if cell in candidates] or exits)
+    options = [cell for cell in candidates if cell not in (hero, safe)]
+    if len(options) < 2:
+        return False
+    count = min(len(options), random.randint(2, 5))
+    targets = [hero, *random.sample(options, count)]
+    _prepare(game_state, enemy, SCATTER_CUT, heading, targets)
+    floor.penitent_gate["next_scatter_cut_at"] = enemy.penitent_actions + random.randint(4, 7)
+    return True
 
 
 def _prepare_feint(game_state, enemy, hero, blocked):
@@ -168,6 +222,8 @@ def _prepare_onslaught(game_state, enemy, blocked, focus):
     exposed = cycle["stage"] == "exposed"
     origin = enemy.column, enemy.row
     available = set(_routes(floor, origin, blocked, 9)) - {origin}
+    safe = None
+    wave_size = random.randint(8, 14)
     if focus is not None and focus in available:
         local = set(_routes(floor, focus, blocked | {origin}, 2)) & available
         exits = [cell for cell in sorted(local) if _distance(cell, focus) == 1]
@@ -176,11 +232,11 @@ def _prepare_onslaught(game_state, enemy, blocked, focus):
             local.discard(safe)
             available.discard(safe)
         local.discard(focus)
-        targets = [focus, *random.sample(sorted(local), min(len(local), random.randint(3, 5)))]
+        targets = [focus, *random.sample(sorted(local), min(len(local), random.randint(1, 6)))]
     else:
         targets = []
     rest = sorted(available - set(targets))
-    targets.extend(random.sample(rest, min(len(rest), random.randint(8, 11) - len(targets))))
+    targets.extend(random.sample(rest, min(len(rest), wave_size - len(targets))))
     random.shuffle(targets)
     if not targets and not exposed:
         return
@@ -192,7 +248,7 @@ def _prepare_onslaught(game_state, enemy, blocked, focus):
         heading, damage_cells = next((swing for swing in swings if focus in swing[1]), (heading, swings[0][1]))
         if not damage_cells:
             heading, damage_cells = next((swing for swing in swings if swing[1]), (heading, []))
-        others = [cell for cell in damage_cells if cell != focus]
+        others = [cell for cell in damage_cells if cell not in (focus, safe)]
         damage_cells = ([focus] if focus in damage_cells else []) + random.sample(others, min(len(others), 2))
         if "standing" not in cycle:
             anchors = {source: direction for source, _, direction in plan["strikes"]
@@ -358,6 +414,14 @@ def take_penitent_turn(game_state, enemy, occupied_positions, attack_blocking_po
     if prepare_pressure_attack(game_state, enemy, blocked):
         return
     occupied = (set(occupied_positions) | blocked | {hero}) - {origin}
+    late_first = not second_phase and gate is not None and enemy.health * 2 <= enemy.max_health
+    distance = _distance(origin, hero)
+    if late_first and distance == 1 and enemy.penitent_actions >= gate.get("next_sidestep_cut_at", 0):
+        if _prepare_sidestep_cut(game_state, enemy, hero, occupied - {hero}):
+            return
+    if not second_phase and gate is not None and enemy.penitent_actions >= gate.get("next_scatter_cut_at", 2):
+        if _prepare_scatter_cut(game_state, enemy, hero, occupied - {hero}):
+            return
     blink_ready = second_phase or gate is not None and enemy.penitent_actions >= gate.get("next_first_blink_at", 2)
     routes = _routes(floor, origin, occupied, 3 if second_phase else 2 if blink_ready else 1)
 
@@ -368,29 +432,42 @@ def take_penitent_turn(game_state, enemy, occupied_positions, attack_blocking_po
                 return
 
     modes = SECOND_ATTACKS if second_phase else FIRST_ATTACKS
+    thrust_ready = (late_first and distance > 1
+                    and enemy.penitent_actions >= gate.get("next_long_thrust_at", 0))
+    thrust_blocked = occupied - {hero}
+    thrusts = []
     options = []
     for destination, steps in routes.items():
+        if thrust_ready:
+            heading = _heading(destination, hero)
+            targets = _attack_cells(floor, destination, heading, LONG_THRUST, thrust_blocked)
+            if hero in targets:
+                thrusts.append((destination, steps, heading, LONG_THRUST, targets))
         for heading in STEPS:
             for mode in modes:
                 targets = _attack_cells(floor, destination, heading, mode, blocked)
                 if hero in targets:
                     options.append((destination, steps, heading, mode, targets))
-    if options:
+    if thrusts or options:
         mobile = [option for option in options if option[1] > 0]
         if blink_ready and not second_phase:
             mobile = [option for option in mobile if option[1] == 2] or mobile
-        destination, steps, heading, mode, targets = max(mobile or options, key=lambda option: (
-            2 * (option[3] != enemy.last_attack_mode) + 2 * (STEPS[option[2]] != enemy.penitent_direction)
-            + option[1] * .5 + random.random() * 4
-        ))
+        if thrusts:
+            destination, steps, heading, mode, targets = min(thrusts, key=lambda option: option[1])
+        else:
+            destination, steps, heading, mode, targets = max(mobile or options, key=lambda option: (
+                2 * (option[3] != enemy.last_attack_mode) + 2 * (STEPS[option[2]] != enemy.penitent_direction)
+                + option[1] * .5 + random.random() * 4
+            ))
         _reposition(game_state, enemy, destination, steps)
         if gate is not None and not second_phase and steps > 1:
             gate["next_first_blink_at"] = enemy.penitent_actions + 3
         if enemy.health > 0 and can_fight(floor, enemy):
             _prepare(game_state, enemy, mode, heading, targets)
+            if mode == LONG_THRUST:
+                gate["next_long_thrust_at"] = enemy.penitent_actions + random.randint(4, 6)
         return
 
-    distance = _distance(origin, hero)
     closer = [cell for cell in routes if _distance(cell, hero) < distance]
     if closer:
         destination = min(closer, key=lambda cell: (_distance(cell, hero), random.random()))
