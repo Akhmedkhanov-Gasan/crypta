@@ -40,7 +40,7 @@ def _background():
     return pygame.transform.smoothscale(image, rect.size)
 
 
-def draw_act_two_dialogue(screen, speaker, text, opacity=1.0, visible_characters=None):
+def draw_act_two_dialogue(screen, speaker, text, opacity=1.0, visible_characters=None, *, hint=None):
     if not (
         resources.is_file(PROJECT_ROOT / "assets/ui/layouts/act_2/dialog.json")
         and resources.is_file(ASSET_ROOT / "ui/act_2/ui_v.0.2/dialog_background.png")
@@ -53,6 +53,8 @@ def draw_act_two_dialogue(screen, speaker, text, opacity=1.0, visible_characters
     panel.blit(background, figma_rect(layout["dialog_background"]["rect"]))
     draw_dialogue_text(panel, layout["speaker_name"], speaker)
     draw_dialogue_text(panel, layout["dialogue_text"], text, visible_characters)
+    if hint and layout.get("skip_text") is not None:
+        draw_dialogue_text(panel, layout["skip_text"], hint)
     panel.set_alpha(round(255 * max(0, min(1, opacity))))
     screen.blit(panel, (0, 0))
     return True

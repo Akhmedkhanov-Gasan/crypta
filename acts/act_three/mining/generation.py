@@ -39,8 +39,8 @@ def _room_space(floor, cell, open_cells):
 
 
 def populate_act_three_ores(floor, act_floor):
-    settings = ORE_SPAWN_SETTINGS.get(act_floor)
-    if settings is None:
+    targets = ORE_SPAWN_SETTINGS.get(act_floor)
+    if targets is None:
         return
     regions = [region for region in spawn_regions(floor) if region.get("ore_spawn_mode", region["enabled"]) and not Path(region.get("source_path", "")).name.startswith("corridor_")]
     if not regions:
@@ -67,15 +67,17 @@ def populate_act_three_ores(floor, act_floor):
     blocked = {item["position"] for item in (*floor["breakable_crates"], *floor["chests"])}
     reachable = reachable_cells(floor["map"], floor["player_start"], floor["barriers"], blocked=blocked)
     protected_veins = [ore["position"] for ore in ores if ore["stage"] < 3 and _mining_access(floor, ore["position"], reachable)]
-    counts = Counter(ore["type"] for ore in ores if ore["stage"] < 3)
-    remaining = max(0, random.randint(settings["min_veins"], settings["max_veins"]) - sum(counts.values()))
+    accessible_veins = set(protected_veins)
+    missing = Counter(targets) - Counter(
+        ore["type"] for ore in ores if ore["position"] in accessible_veins
+    )
     available = []
     for region in regions:
-        allowed = region.get("ore_types") or tuple(settings["weights"])
+        allowed = region.get("ore_types") or tuple(targets)
         unknown = set(allowed) - ORE_TYPES.keys()
         if unknown:
             raise ValueError(f"Unknown ore types in {region.get('source_path', 'map')}: {sorted(unknown)}")
-        allowed = tuple(name for name in allowed if settings["weights"].get(name, 0) > 0)
+        allowed = tuple(name for name in allowed if name in missing)
         if not allowed:
             continue
         cells = {cell for cell in ground if inside_region(cell, region)}
@@ -90,9 +92,13 @@ def populate_act_three_ores(floor, act_floor):
         if capacity > 0 and candidates:
             available.append([region, allowed, capacity, candidates])
 
-    while remaining and available:
+    while missing and available:
         index = random.randrange(len(available))
         region, allowed, capacity, candidates = available[index]
+        needed = [name for name in allowed if name in missing]
+        if not needed:
+            available.pop(index)
+            continue
         placed = False
         while candidates:
             cell = candidates.pop()
@@ -107,23 +113,37 @@ def populate_act_three_ores(floor, act_floor):
             ):
                 blocked.remove(cell)
                 continue
-            deficits = {ore_type: max(0, settings["minimum_by_type"].get(ore_type, 0) - counts[ore_type]) for ore_type in allowed}
-            if "iron_ore" in allowed and counts["iron_ore"] < 4:
-                ore_type = "iron_ore"
-            elif any(deficits.values()):
-                ore_type = max(allowed, key=lambda name: deficits[name])
-            else:
-                ore_type = random.choices(allowed, weights=[settings["weights"].get(name, 1) for name in allowed], k=1)[0]
+            ore_type = max(needed, key=missing.__getitem__)
             ores.append({"type": ore_type, "position": cell, "stage": 0})
             protected_veins.append(cell)
             x, y = cell
             row = floor["map"][y]
             floor["map"][y] = row[:x] + "#" + row[x + 1:]
-            counts[ore_type] += 1
+            missing[ore_type] -= 1
+            if not missing[ore_type]:
+                del missing[ore_type]
             reachable = after
             available[index][2] -= 1
-            remaining -= 1
             placed = True
             break
         if not placed or capacity == 1:
             available.pop(index)
+
+    if missing:
+        _place_ore_caches(floor, missing, reachable, ground, occupied, regions)
+
+
+def _place_ore_caches(floor, missing, reachable, ground, occupied, regions):
+    open_ground = reachable & ground
+    candidates = sorted(
+        cell for cell in open_ground - occupied
+        if any(inside_region(cell, region) for region in regions)
+        and _room_space(floor, cell, open_ground)
+    )
+    random.shuffle(candidates)
+    caches = floor.setdefault("ore_caches", [])
+    for ore_type, amount in missing.items():
+        item = ORE_TYPES[ore_type]["item"]
+        for count in range(0, amount, 3):
+            position = candidates.pop() if candidates else floor["player_start"]
+            caches.extend((item, position) for _ in range(min(3, amount - count)))

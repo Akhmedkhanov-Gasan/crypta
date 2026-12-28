@@ -2,7 +2,8 @@ import math
 
 import pygame
 
-from acts.act_two.consumables import SCROLL_OF_ARCANE_IMPULSE
+from acts.act_two.consumables import SCROLL_OF_ARCANE_IMPULSE, enemy_at_scroll_target
+from logic import get_enemy_occupied_positions
 from presentation.layout import MAP_OFFSET_X, MAP_OFFSET_Y
 from settings import TILE_SIZE
 
@@ -15,6 +16,20 @@ def _cell_center(position):
         MAP_OFFSET_X + position[0] * TILE_SIZE + TILE_SIZE // 2,
         MAP_OFFSET_Y + position[1] * TILE_SIZE + TILE_SIZE // 2,
     )
+
+
+def draw_scroll_targeting(screen, game_state, target):
+    if game_state.player.act_two.scroll_aiming_kind is None:
+        return
+    enemy = enemy_at_scroll_target(game_state, target)
+    if enemy is None:
+        return
+    visible_cells = get_enemy_occupied_positions(enemy) & game_state.floor.visible_cells
+    marker = pygame.Surface((TILE_SIZE, TILE_SIZE), pygame.SRCALPHA)
+    marker.fill((142, 70, 197, 62))
+    pygame.draw.rect(marker, (226, 170, 255), marker.get_rect(), width=2)
+    for cell in visible_cells:
+        screen.blit(marker, marker.get_rect(center=_cell_center(cell)))
 
 
 def draw_scroll_effect(screen, game_state, current_time: int) -> None:
@@ -79,4 +94,4 @@ def draw_scroll_effect(screen, game_state, current_time: int) -> None:
     screen.blit(overlay, (0, 0))
 
 
-__all__ = ["draw_scroll_effect"]
+__all__ = ["draw_scroll_effect", "draw_scroll_targeting"]

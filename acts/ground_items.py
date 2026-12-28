@@ -2,7 +2,7 @@ from functools import partial
 
 from acts.act_one.settings import ACT_ONE_BELT_SIZE
 from acts.act_three.items.inventory import ORE_ITEM_NAMES, store_inventory_item
-from acts.act_three.items.special import PENITENT_KEY, PICKAXE, SPECIAL_ITEM_NAMES
+from acts.act_three.items.special import HEART_OF_THE_DEPTHS, PENITENT_KEY, PICKAXE, SPECIAL_ITEM_NAMES
 from acts.act_three.trader_catalog import TRADER_ITEMS, TRADER_SELL_ITEMS
 from acts.act_two.consumables import store_act_two_consumable
 from acts.act_two.ground_items import (
@@ -85,12 +85,18 @@ def ground_items_at_player(game_state, current_time):
 
 
 def pick_up_ground_item(game_state, item, current_time):
-    return shared_ground_items.pick_up_ground_item(
+    collected = shared_ground_items.pick_up_ground_item(
         game_state,
         item,
         current_time,
         ground_item_rules(game_state),
     )
+    if collected and item.kind == HEART_OF_THE_DEPTHS:
+        quest = game_state.player.act_three.blacksmith_quest
+        if not quest.get("heart_found"):
+            quest["heart_found"] = True
+            quest["heart_comment_pending"] = True
+    return collected
 
 
 def collect_ground_gold(game_state, current_time):

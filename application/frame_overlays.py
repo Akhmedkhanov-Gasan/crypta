@@ -127,7 +127,9 @@ def draw_frame_overlays(
                 )
             ),
             (
-                FLOOR_INTRO_SUBTITLES.get(target_act_floor, "")
+                "RETURN TO THE TRADER"
+                if game_state.floor_transition_target_cell is not None
+                else FLOOR_INTRO_SUBTITLES.get(target_act_floor, "")
                 if target_act == 1
                 else "THE DESCENT CONTINUES"
             ),

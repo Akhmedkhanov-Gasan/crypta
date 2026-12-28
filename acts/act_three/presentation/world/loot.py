@@ -4,7 +4,7 @@ import pygame
 
 from presentation.layout import ACT_THREE_TILE_SIZE
 from systems.ground_items import DROPPED_ITEM_FLIGHT_MS
-from acts.act_three.presentation.items.ground_highlight import draw_ground_sprite
+from acts.act_three.presentation.items.ground_highlight import RARE_DROPS, draw_ground_sprite
 
 
 def draw_loot_drops(context, sprites, current_time, pile_sprites=()):
@@ -18,15 +18,21 @@ def draw_loot_drops(context, sprites, current_time, pile_sprites=()):
         grouped.setdefault(item.destination, []).append(item)
 
     for destination, items in grouped.items():
-        item = items[-1]
+        rare = next((drop for drop in items if drop.kind in RARE_DROPS), None)
+        item = rare or items[-1]
         elapsed = current_time - item.thrown_at
+        progress = elapsed / DROPPED_ITEM_FLIGHT_MS
         column, row = item.destination
+        if rare is not None:
+            column = item.origin[0] + (column - item.origin[0]) * progress
+            row = item.origin[1] + (row - item.origin[1]) * progress
         x = column * tile_size - context.camera_x + tile_size // 2
         y = row * tile_size - context.camera_y + tile_size // 2
-        progress = elapsed / DROPPED_ITEM_FLIGHT_MS
         lift = 20 * math.sin(math.pi * progress) + 8 * (1 - progress)
         size = round(tile_size * (0.72 + 0.28 * progress))
-        if all(dropped.kind == "gold" for dropped in items):
+        if rare is not None:
+            source = sprites[item.kind]
+        elif all(dropped.kind == "gold" for dropped in items):
             amount = sum(dropped.amount for dropped in items)
             source = sprites["coin_pile" if amount > 1 else "coin"]
         elif len(items) > 1 and pile_sprites:
@@ -34,7 +40,7 @@ def draw_loot_drops(context, sprites, current_time, pile_sprites=()):
         else:
             source = sprites[item.kind]
         sprite = pygame.transform.scale(source, (size, size))
-        draw_ground_sprite(context.view_surface, sprite, sprite.get_rect(center=(x, round(y - lift))).topleft, current_time)
+        draw_ground_sprite(context.view_surface, sprite, sprite.get_rect(center=(round(x), round(y - lift))).topleft, current_time, item.kind)
 
         if progress < 0.7:
             motes = pygame.Surface((36, 24), pygame.SRCALPHA)

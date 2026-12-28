@@ -14,6 +14,7 @@ from acts.act_two.consumables import (
     is_valid_fire_bomb_target,
 )
 from acts.act_two.presentation.camera import act_two_screen_to_cell
+from acts.act_two.input.consumable_aim import consumable_aiming, select_pointer_consumable_target
 from application.auto_movement import start_auto_move
 from application.movement_input import movement_input_is_locked
 from logic import get_enemy_occupied_positions, get_mage_resonance_target
@@ -41,6 +42,11 @@ def handle_act_two_pointer_event(
 ) -> bool:
     player = game_state.player
     floor = game_state.floor
+
+    if event.type == pygame.MOUSEMOTION and consumable_aiming(player):
+        if mouse_position is not None:
+            select_pointer_consumable_target(game_state, act_two_screen_to_cell(mouse_position, camera))
+        return True
 
     if event.type == pygame.MOUSEMOTION and mage_aiming(player):
         if mouse_position is not None:

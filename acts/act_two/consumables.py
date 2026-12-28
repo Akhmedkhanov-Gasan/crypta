@@ -255,15 +255,18 @@ def request_fire_bomb_aiming(game_state: GameState, slot_index: int) -> bool:
         return False
     player.act_two.fire_bomb_aiming = True
     player.act_two.fire_bomb_aiming_slot = slot_index
+    player.act_two.consumable_aim_target = None
     add_log_message(
         game_state.combat_log,
-        "Choose a visible tile for the fire bomb.",
+        "Choose a visible tile for the fire bomb. Move the marker and press Enter to throw.",
         category="ability",
     )
     return True
 
 
 def cancel_fire_bomb_aiming(game_state: GameState) -> None:
+    if game_state.player.act_two.fire_bomb_aiming:
+        game_state.player.act_two.consumable_aim_target = None
     game_state.player.act_two.fire_bomb_aiming = False
     game_state.player.act_two.fire_bomb_aiming_slot = None
 
@@ -281,15 +284,18 @@ def request_scroll_aiming(
         return False
     player.act_two.scroll_aiming_kind = slots[slot_index]
     player.act_two.scroll_aiming_slot = slot_index
+    player.act_two.consumable_aim_target = None
     add_log_message(
         game_state.combat_log,
-        "Choose a visible enemy for the scroll.",
+        "Choose a visible enemy for the scroll. Use direction keys or Tab, then press Enter.",
         category="ability",
     )
     return True
 
 
 def cancel_scroll_aiming(game_state: GameState) -> None:
+    if game_state.player.act_two.scroll_aiming_kind is not None:
+        game_state.player.act_two.consumable_aim_target = None
     game_state.player.act_two.scroll_aiming_kind = None
     game_state.player.act_two.scroll_aiming_slot = None
 
@@ -317,6 +323,7 @@ def _consume_scroll(player, slot_index: int) -> None:
     player.act_two.consumable_slots[slot_index] = None
     player.act_two.scroll_aiming_kind = None
     player.act_two.scroll_aiming_slot = None
+    player.act_two.consumable_aim_target = None
 
 
 def _damage_enemy_with_arcane_impulse(game_state, enemy, damage_amount) -> None:
@@ -742,6 +749,7 @@ def throw_fire_bomb(
     game_state.run_stats.consumables_used += 1
     player.act_two.fire_bomb_aiming = False
     player.act_two.fire_bomb_aiming_slot = None
+    player.act_two.consumable_aim_target = None
     origin = (
         game_state.floor.player_column,
         game_state.floor.player_row,

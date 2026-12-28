@@ -1,4 +1,5 @@
-from acts.act_three.quests.trader_lines import ACCEPT, CLUTTER, FIRST_VOICE_REPLIES, GREETING_REPLIES, PACK_REPLIES
+from acts.act_three.quests.trader_lines import ACCEPT, CLUTTER, PACK_REPLIES
+from acts.act_three.quests.trader_seal import first_meeting_lines, has_guild_seal, return_guild_seal, seal_handover_lines
 from acts.act_two.consumables import store_act_two_consumable
 from game.combat_log import add_log_message
 
@@ -12,6 +13,10 @@ def trader_dialogue(game_state):
     player = game_state.player
     quest = player.act_three.trader_quest
     speaker = player.subclass or "assassin"
+    if not game_state.act_two_quests.trader_seal.completed and has_guild_seal(player):
+        if not quest.get("introduced"):
+            return first_meeting_lines(game_state)
+        return seal_handover_lines(game_state) + (("trader", "Now, what can I get you?"),)
     if player.act_three.inventory_unlocked:
         return (("trader", "Good to see you. What do you need?"),)
     if quest.get("phase") == "delivered":
@@ -32,19 +37,7 @@ def trader_dialogue(game_state):
     if quest.get("phase") == "carrying":
         return (("trader", "How's my delivery? Not yet? I trust you're working on it. Need supplies before you go?"),)
     if not quest.get("introduced"):
-        greeting, reply = GREETING_REPLIES.get(speaker, GREETING_REPLIES["assassin"])
-        recognition, question = FIRST_VOICE_REPLIES.get(speaker, FIRST_VOICE_REPLIES["assassin"])
-        return (
-            ("trader", "Well, look who made it. Come closer, let me see you."),
-            (speaker, greeting),
-            ("trader", "After you brought back my guild seal? Of course I'm pleased. Most people down here take things. You actually returned something."),
-            ("trader", recognition),
-            (speaker, question),
-            ("trader", "I wish I knew. I keep to the halls my seal gets me through. The rest is guesswork."),
-            ("trader", "How have you been keeping? You look as though the road's been arguing with you."),
-            (speaker, reply),
-            ("trader", "Good. The usual supplies are here. I also buy monster parts now, along with gems, silverware and old relics. Bring what you find."),
-        )
+        return first_meeting_lines(game_state)
     offer = (
         ("trader", "Back already? Say, I've been watching you juggle everything on that belt. Would a proper pack help?"),
         (speaker, PACK_REPLIES.get(speaker, PACK_REPLIES["assassin"])),
@@ -61,6 +54,10 @@ def trader_dialogue(game_state):
 def finish_trader_dialogue(game_state):
     player = game_state.player
     quest = player.act_three.trader_quest
+    if return_guild_seal(game_state):
+        quest["introduced"] = True
+        add_log_message(game_state.combat_log, "The guild seal is returned to the trader.", category="quest")
+        return
     phase = quest.get("phase")
     if phase == "delivered" or (phase == "broken" and not quest.get("enemies_remaining")):
         slots = player.act_two.consumable_slots

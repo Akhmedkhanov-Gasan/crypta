@@ -15,6 +15,7 @@ def extra_ground_items(game_state):
         revisit is not None
         and revisit.guild_seal_position is not None
         and not game_state.act_two_quests.trader_seal.completed
+        and not game_state.act_two_quests.trader_seal.seal_recovered
     ):
         items.append(
             GroundItem(

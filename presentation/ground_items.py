@@ -68,13 +68,20 @@ def draw_ground_items(
         grouped.setdefault(item.position, []).append(item)
 
     for position, items in grouped.items():
+        rare = None
+        if floor.presentation_act == 3:
+            from acts.act_three.presentation.items.ground_highlight import RARE_DROPS
+
+            rare = next((item for item in items if item.kind in RARE_DROPS), None)
         if (
             len(items) == 1
             and items[0].source in separate_sources
         ):
             continue
 
-        if floor.presentation_act == 3 and all(item.kind == "gold" for item in items):
+        if rare is not None:
+            sprite = sprites[rare.sprite_name]
+        elif floor.presentation_act == 3 and all(item.kind == "gold" for item in items):
             amount = sum(item.amount for item in items)
             sprite = sprites["coin_pile" if amount > 1 else "coin"]
         elif len(items) > 1 and pile_sprites:
@@ -93,7 +100,7 @@ def draw_ground_items(
         if highlight:
             from acts.act_three.presentation.items.ground_highlight import draw_ground_sprite
 
-            draw_sprite = lambda image, position: draw_ground_sprite(screen, image, position, current_time)
+            draw_sprite = lambda image, position: draw_ground_sprite(screen, image, position, current_time, rare.kind if rare else None)
         draw_sprite(
             sprite,
             (

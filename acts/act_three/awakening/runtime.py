@@ -111,6 +111,9 @@ def enter_act_three(game_state):
     game_state.floor_index = target
     game_state.floor = floor
     scene.world_swapped = True
+    from acts.act_three.quests.trader_seal import prepare_carried_seal
+
+    prepare_carried_seal(game_state)
 
     markers = read_awakening_markers(FLOOR_CONFIGS[target]["map_path"], floor)
     missing = {"awakening_player", "awakening_old_man"} - markers.keys()

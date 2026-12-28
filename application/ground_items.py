@@ -14,6 +14,7 @@ from acts.ground_items import (
 )
 from presentation.ground_items import ground_item_window_layout
 from game.combat_log import add_log_message
+from acts.act_two.quests.state import trader_seal_modal_open
 
 
 def ground_item_input_available(game_state):
@@ -25,6 +26,7 @@ def ground_item_input_available(game_state):
         and not (game_state.floor.presentation_act == 2 and (game_state.act_two_stats_open or game_state.act_two_journal_open))
         and player.health > 0
         and not game_state.dialogue.active
+        and not trader_seal_modal_open(game_state)
         and not game_state.act_two_map_open
         and not game_state.act_three.map_open
         and not game_state.game_won

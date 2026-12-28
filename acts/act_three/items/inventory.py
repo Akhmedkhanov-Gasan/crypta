@@ -5,10 +5,12 @@ INVENTORY_SLOT_COUNT = 20
 BLACK_ORE_CHUNK = "black_ore_chunk"
 IRON_ORE_CHUNK = "iron_ore_chunk"
 BLOODVEIN_ORE_CHUNK = "bloodvein_ore_chunk"
+ASHSILVER_ORE_CHUNK = "ashsilver_ore_chunk"
 ORE_ITEM_NAMES = {
     BLACK_ORE_CHUNK: "Black ore",
     IRON_ORE_CHUNK: "Iron ore",
     BLOODVEIN_ORE_CHUNK: "Bloodvein ore",
+    ASHSILVER_ORE_CHUNK: "Ashsilver ore",
 }
 
 

@@ -266,7 +266,8 @@ def resolve_act_two_cell_action(
             handled=True,
             reset_held_movement=True,
             trader_sound=interact_with_trader(
-                game_state
+                game_state,
+                target,
             ),
         )
 

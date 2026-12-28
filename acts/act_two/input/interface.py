@@ -9,6 +9,7 @@ from presentation.figma_ui import figma_rect
 from game.state import GameState
 
 from acts.act_two.consumables import (
+    GUILD_SEAL,
     cancel_fire_bomb_aiming,
     cancel_scroll_aiming,
 )
@@ -39,6 +40,7 @@ from acts.act_two.progression import (
     queue_act_two_attribute_upgrade,
 )
 from acts.act_two.runes import cancel_rune_selection, select_rune
+from acts.act_two.quests.trader_seal import open_seal_return_prompt
 from acts.act_two.trader_logic import buy_trader_item
 from game.combat_log import add_log_message
 from game.rune_catalog import runes_for_class
@@ -414,10 +416,15 @@ class ActTwoInterfaceInput:
         ):
             if not rectangle.collidepoint(mouse_position):
                 continue
-            if game_state.player.act_two.consumable_slots[slot_index] is not None:
+            item = game_state.player.act_two.consumable_slots[slot_index]
+            if item is not None:
                 cancel_fire_bomb_aiming(game_state)
                 cancel_scroll_aiming(game_state)
-                input_state.dragged_consumable_slot = slot_index
+                if item == GUILD_SEAL:
+                    input_state.cancel_consumable_drag()
+                    open_seal_return_prompt(game_state)
+                else:
+                    input_state.dragged_consumable_slot = slot_index
             return True
         return False
 

@@ -6,6 +6,7 @@ from game.state import GameState
 
 from acts.act_two.consumables import (
     FIRE_BOMB,
+    GUILD_SEAL,
     TARGETED_SCROLLS,
     cancel_fire_bomb_aiming,
     cancel_scroll_aiming,
@@ -14,6 +15,7 @@ from acts.act_two.consumables import (
     request_scroll_aiming,
 )
 from acts.act_two.controls import CONSUMABLE_KEYS
+from acts.act_two.quests.trader_seal import open_seal_return_prompt
 
 
 @dataclass(frozen=True)
@@ -66,24 +68,42 @@ class ActTwoActionRequest:
 
     def handle_aiming(self, event, game_state: GameState, input_state) -> bool:
         player = game_state.player
-        if player.act_two.fire_bomb_aiming and self.fire_bomb_target is None:
+        if self.fire_bomb_target is not None or self.scroll_target is not None:
+            return False
+        if self.selected_consumable == GUILD_SEAL:
+            if not getattr(event, "repeat", False):
+                input_state.reset_held_movement()
+                input_state.cancel_auto_move()
+                input_state.cancel_consumable_drag()
+                cancel_fire_bomb_aiming(game_state)
+                cancel_scroll_aiming(game_state)
+                open_seal_return_prompt(game_state)
+            return True
+        if self.selected_consumable == FIRE_BOMB and not player.act_two.fire_bomb_aiming:
+            input_state.reset_held_movement()
+            input_state.cancel_auto_move()
+            cancel_scroll_aiming(game_state)
+            request_fire_bomb_aiming(game_state, self.consumable_slot)
+            return True
+        if (
+            self.selected_consumable in TARGETED_SCROLLS
+            and self.consumable_slot != player.act_two.scroll_aiming_slot
+        ):
+            input_state.reset_held_movement()
+            input_state.cancel_auto_move()
+            cancel_fire_bomb_aiming(game_state)
+            request_scroll_aiming(game_state, self.consumable_slot)
+            return True
+        if player.act_two.fire_bomb_aiming:
             if event.key == pygame.K_ESCAPE or self.selected_consumable == FIRE_BOMB:
                 cancel_fire_bomb_aiming(game_state)
             return True
-        if self.selected_consumable == FIRE_BOMB:
-            input_state.reset_held_movement()
-            request_fire_bomb_aiming(game_state, self.consumable_slot)
-            return True
-        if player.act_two.scroll_aiming_kind is not None and self.scroll_target is None:
+        if player.act_two.scroll_aiming_kind is not None:
             if (
                 event.key == pygame.K_ESCAPE
                 or self.selected_consumable in TARGETED_SCROLLS
             ):
                 cancel_scroll_aiming(game_state)
-            return True
-        if self.selected_consumable in TARGETED_SCROLLS:
-            input_state.reset_held_movement()
-            request_scroll_aiming(game_state, self.consumable_slot)
             return True
         return False
 

@@ -55,7 +55,9 @@ def advance_act_three_frame(game_state, current_act, current_time, sounds):
 
         advance_altar(game_state, current_time)
         from acts.act_three.quests.trader_urn import advance_trader_quest
+        from acts.act_three.quests.trader_seal import prepare_carried_seal
 
+        prepare_carried_seal(game_state)
         advance_trader_quest(game_state, current_time)
         from acts.act_three.abilities.summoner_lifecycle import maintain_summoner
 

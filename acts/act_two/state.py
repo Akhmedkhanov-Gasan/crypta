@@ -221,6 +221,7 @@ class ActTwoPlayerState:
     consumable_belt_initialized: bool = False
     fire_bomb_aiming: bool = False
     fire_bomb_aiming_slot: int | None = None
+    consumable_aim_target: tuple[int, int] | None = None
     scroll_aiming_kind: str | None = None
     scroll_aiming_slot: int | None = None
     stoneflesh_hits: int = 0

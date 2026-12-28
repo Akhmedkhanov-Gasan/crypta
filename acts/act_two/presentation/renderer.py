@@ -1,5 +1,7 @@
 import pygame
 
+from acts.act_two.input.consumable_aim import consumable_aim_target
+
 from game.state import GameState
 from settings import BACKGROUND_COLOR
 
@@ -94,7 +96,7 @@ from acts.act_two.presentation.movement import (
 )
 from acts.act_two.presentation.player import draw_act_two_wait_indicator
 from acts.act_two.presentation.runes import draw_act_two_rune_room
-from acts.act_two.presentation.scrolls import draw_scroll_effect
+from acts.act_two.presentation.scrolls import draw_scroll_effect, draw_scroll_targeting
 from acts.act_two.presentation.trader import draw_act_two_trader
 from acts.act_two.presentation.traps import draw_act_two_spike_traps
 from acts.act_two.presentation.treasury import draw_act_two_treasury
@@ -908,7 +910,7 @@ class ActTwoRenderer:
         sprites,
         current_time,
         ability_effect_active,
-        fire_bomb_target,
+        consumable_target,
     ):
         floor = game_state.floor
         player = game_state.player
@@ -951,7 +953,7 @@ class ActTwoRenderer:
             sprites,
         )
         draw_fire_bomb_flight(target, game_state, sprites, current_time)
-        draw_fire_bomb_targeting(target, game_state, fire_bomb_target)
+        draw_fire_bomb_targeting(target, game_state, consumable_target)
         awakening_scene = game_state.act_three.awakening
         debug_reveal = (
             awakening_scene is not None
@@ -971,6 +973,7 @@ class ActTwoRenderer:
         if not debug_reveal:
             draw_act_two_fog_of_war(target, 2, floor)
         draw_oracle_gate(target, floor, current_time)
+        draw_scroll_targeting(target, game_state, consumable_target)
 
     def draw_world(
         self,
@@ -1009,18 +1012,13 @@ class ActTwoRenderer:
             current_time,
             status_font,
         )
-        fire_bomb_target = (
-            act_two_screen_to_cell(mouse_position, camera)
-            if mouse_position is not None
-            else None
-        )
         self._draw_effects(
             target,
             game_state,
             sprites,
             current_time,
             ability_effect_active,
-            fire_bomb_target,
+            consumable_aim_target(game_state),
         )
         draw_act_two_camera_view(
             game_surface,

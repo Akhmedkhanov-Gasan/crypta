@@ -101,6 +101,10 @@ def note_pickaxe_pickup(player):
 
 def on_loot_closed(game_state):
     quest = game_state.player.act_three.blacksmith_quest
+    if quest.pop("heart_comment_pending", False):
+        speaker = game_state.player.subclass or "assassin"
+        lines = HEART_REPLIES.get(speaker, HEART_REPLIES["assassin"])
+        queue_dialogue(game_state, speaker, lines[quest.get("forge_rank_4_explained", False)])
     if quest.pop("pickaxe_comment_pending", False):
         speaker = game_state.player.subclass or "assassin"
         lines = PICKAXE_LINES if quest.get("pickaxe_hint_known", quest.get("introduced", False)) else UNKNOWN_PICKAXE_LINES
@@ -185,6 +189,16 @@ def finish_blacksmith_dialogue(game_state):
     return quest.get("completed", False)
 
 
+HEART_REPLIES = {
+    "assassin": ("What the hell is this? It's still pulsing.", "Hm. This must be what the blacksmith meant."),
+    "archer": ("What is that? It's glowing like an ember.", "That must be the substance the blacksmith was looking for."),
+    "berserker": ("What the fuck is that? A heart made of stone?", "Well, shit. Bet this is what the smith needs."),
+    "paladin": ("What is this? It feels almost alive.", "Could this be the substance the blacksmith spoke of?"),
+    "warlock": ("Curious. Stone that remembers how to beat.", "I suspect this is the substance the blacksmith couldn't name."),
+    "summoner": ("What is that thing? Wait, don't touch it yet.", "Look. I think this is what the blacksmith asked for."),
+}
+
+
 def queue_forge_dialogue(game_state, rank, complete, ready_at):
     quest = game_state.player.act_three.blacksmith_quest
     speaker = game_state.player.subclass or "assassin"
@@ -211,7 +225,9 @@ def queue_forge_dialogue(game_state, rank, complete, ready_at):
         messages = {
             1: "Good. That's a proper improvement. The next rank needs four iron and four black ore. Bring both.",
             2: "That's stronger steel. Next time, add four bloodvein ore to the iron and black ore. Dark turquoise, with red veins. You won't mistake it.",
-            3: "That's as far as I can take it for now. The next work will need ashsilver from deeper in the crypt.",
+            3: "For the fourth tempering I need black ore, bloodvein and ashsilver. Look for ashsilver farther up.",
+            4: "I can temper it once more, but I need a strange substance, like stone with a pulse. I don't know where to find it. Sorry.",
+            5: "That's the last tempering. Whatever that heart was, it held.",
         }
         lines = (("blacksmith", messages[rank]),)
     for actor, text in lines:

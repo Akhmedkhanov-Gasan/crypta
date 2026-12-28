@@ -570,6 +570,7 @@ class GameState:
     floor_transition_started_at: int = -1
     floor_transition_target_index: int | None = None
     floor_transition_target_passage_id: str | None = None
+    floor_transition_target_cell: tuple[int, int] | None = None
     floor_transition_swapped: bool = False
     player_attack_targets: list[tuple[int, int]] = field(
         default_factory=list

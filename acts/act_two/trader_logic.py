@@ -1,5 +1,6 @@
 from acts.act_two.consumables import (
     GUILD_SEAL,
+    get_act_two_consumable_slots,
     remove_act_two_consumable_kind,
     store_act_two_consumable,
 )
@@ -8,23 +9,22 @@ from acts.act_two.trader_catalog import (
     TRADER_ITEMS,
 )
 from game.combat_log import add_log_message
+from acts.act_two.quests.trader_seal import FIRST_MEETING_LINES
 
 
 def interact_with_trader(
-    game_state
+    game_state,
+    trader_position,
 ):
     from acts.act_three.bloody_altar.catalog import services_are_blocked
 
     if services_are_blocked(game_state.player):
         add_log_message(game_state.combat_log, "The trader recoils from your altar mark and refuses your business.", category="trade")
-        return True
+        return None
     game_state.player.act_two.trade_from_console = False
     quest = game_state.act_two_quests.trader_seal
 
     if quest.completed:
-        game_state.trader_dialogue_text = ""
-        game_state.trader_dialogue_started_at = -1
-        game_state.trader_dialogue_dismiss_started_at = -1
         game_state.trade_screen_open = True
 
         add_log_message(
@@ -37,9 +37,10 @@ def interact_with_trader(
         )
         return "trader_normal"
 
-    if quest.seal_recovered:
+    if quest.seal_recovered and GUILD_SEAL in get_act_two_consumable_slots(game_state.player):
         quest.started = True
         quest.completed = True
+        quest.return_prompt_open = False
         remove_act_two_consumable_kind(
             game_state.player,
             GUILD_SEAL,
@@ -63,22 +64,16 @@ def interact_with_trader(
         )
         return "trader_normal"
 
+    if quest.trader_position is None:
+        quest.trader_floor_index = game_state.floor_index
+        quest.trader_position = trader_position
+
     if not quest.started:
         quest.started = True
-
-        dialogue = (
-            "I cannot trade without my guild seal. "
-            "My group carried it when we were attacked. "
-            "I was afraid... and I left them behind. "
-            "Please, return to the upper crypt "
-            "and find the seal."
-        )
+        quest.dialogue_page = 0
+        dialogue = FIRST_MEETING_LINES[0]
     else:
-        dialogue = (
-            "Please, find the guild seal. "
-            "It should still be near the remains "
-            "of my group in the upper crypt."
-        )
+        dialogue = "The guild seal should still be with my caravan in the upper crypt."
 
     add_log_message(
         game_state.combat_log,

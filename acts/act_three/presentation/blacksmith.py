@@ -5,12 +5,13 @@ import pygame
 import resource_store as resources
 
 from acts.act_three.equipment import MAX_EQUIPMENT_RANK, equipment_rank_bonus
-from acts.act_three.blacksmith.recipes import IMPLEMENTED_FORGE_RANK
+from acts.act_three.blacksmith.recipes import MAX_TOTAL_FORGE_RANKS
 from acts.act_three.forge import (
     FORGE_UPGRADES,
     can_forge_upgrade,
     forge_ore_count,
     forge_rank,
+    forge_total_rank,
     forge_recipe,
     forge_work,
     forge_progress_fraction,
@@ -201,14 +202,17 @@ def draw_blacksmith(screen, game_state, fonts, assets, current_time):
     bonus_label = "Weapon damage" if selected == "weapon" else "Physical damage reduction"
     bonus = equipment_rank_bonus(rank, armor=selected == "armor")
     next_bonus = equipment_rank_bonus(rank + 1, armor=selected == "armor")
-    recipe = forge_recipe(player, selected)
+    total_rank = forge_total_rank(player)
+    budget_spent = total_rank >= MAX_TOTAL_FORGE_RANKS
+    recipe = {} if budget_spent else forge_recipe(player, selected)
     work = forge_work(player, selected)
     worked = sum(min(work.get(item, 0), required) for item, required in recipe.items())
-    description = f"{selected.title()} rank {rank}/{MAX_EQUIPMENT_RANK}\n"
-    if rank >= MAX_EQUIPMENT_RANK:
-        description += f"{bonus_label}: {bonus}%\nMaximum rank reached."
-    elif rank >= IMPLEMENTED_FORGE_RANK:
-        description += f"{bonus_label}: {bonus}%\nFurther ranks are not available yet."
+    description = (
+        f"{selected.title()} rank {rank}/{MAX_EQUIPMENT_RANK}\n"
+        f"Total upgrades: {total_rank}/{MAX_TOTAL_FORGE_RANKS}\n"
+    )
+    if budget_spent:
+        description += f"{bonus_label}: {bonus}%\nAll five upgrades used."
     else:
         description += (
             f"{bonus_label}: {bonus}% to {next_bonus}%\n"
@@ -225,6 +229,8 @@ def draw_blacksmith(screen, game_state, fonts, assets, current_time):
             continue
         ore_rectangle = figma_rect(ore["rect"])
         sprite = assets.get("act_three_inventory_sprites", {}).get(item)
+        if sprite is None:
+            sprite = assets.get("act_three_special_item_sprites", {}).get(item)
         if sprite is not None:
             fitted = sprite.get_rect().fit(ore_rectangle)
             screen.blit(pygame.transform.smoothscale(sprite, fitted.size), fitted)

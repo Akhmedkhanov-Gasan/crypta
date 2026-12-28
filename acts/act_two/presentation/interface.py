@@ -18,6 +18,7 @@ from acts.act_two.presentation.cartography import draw_full_map, draw_minimap
 from acts.act_two.presentation.hud_focus import keyboard_focus_rectangle
 from acts.act_two.presentation.player import draw_act_two_player_feedback_overlay
 from acts.act_two.presentation.rune_selection import draw_rune_selection
+from acts.act_two.presentation.seal_prompt import draw_trader_seal_overlay
 from acts.act_two.presentation.trade_window import draw_act_two_trade_window
 from application.ground_items import ground_item_input_available
 from presentation.ground_items import draw_ground_item_window
@@ -185,6 +186,9 @@ class ActTwoInterface:
             )
         else:
             self.window_transitions.discard("loot")
+
+        if player.health > 0 and not game_state.game_won:
+            draw_trader_seal_overlay(surface, game_state, self.fonts, self.sprites, mouse_position)
 
         draw_act_two_death_dialogue_overlay(
             surface,

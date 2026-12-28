@@ -11,6 +11,7 @@ from acts.act_three.abilities.paladin_sacred_ground import (
 from acts.act_two.presentation.bosses.oracle_phase_transition import (
     oracle_cutscene_active,
 )
+from acts.act_two.quests.state import trader_seal_modal_open
 
 
 def console_input_available(app_runtime, game_state):
@@ -37,6 +38,7 @@ def console_input_available(app_runtime, game_state):
         and not penitent_cinematic_active(game_state.floor)
         and not passage_cinematic_active(game_state)
         and not act_three_dialogue_active(game_state)
+        and not trader_seal_modal_open(game_state)
     )
 
 
@@ -106,5 +108,6 @@ def continuous_movement_input_available(
         and player.health > 0
         and not game_state.game_won
         and not game_state.trade_screen_open
+        and not trader_seal_modal_open(game_state)
         and not gameplay_cutscene_active(game_state)
     )

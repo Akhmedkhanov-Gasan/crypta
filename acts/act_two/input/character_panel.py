@@ -39,6 +39,8 @@ def handle_panel_key(event, game_state, layout):
     if getattr(event, "automatic_movement", False) and (game_state.act_two_stats_open or game_state.act_two_journal_open):
         return True
     if event.key == pygame.K_TAB:
+        if player.act_two.scroll_aiming_kind is not None:
+            return False
         if not getattr(event, "repeat", False):
             set_panel_open(game_state, not game_state.act_two_stats_open)
         return True

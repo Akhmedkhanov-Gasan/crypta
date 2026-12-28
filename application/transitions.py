@@ -120,6 +120,7 @@ def advance_floor_transition(game_state, current_time):
         game_state.floor_transition_started_at = -1
         game_state.floor_transition_target_index = None
         game_state.floor_transition_target_passage_id = None
+        game_state.floor_transition_target_cell = None
         game_state.floor_transition_swapped = False
         return
     started_at = game_state.floor_transition_started_at
@@ -160,7 +161,12 @@ def advance_floor_transition(game_state, current_time):
             )
             game_state.visited_floors[target_index] = target_floor
 
-        if target_index > game_state.floor_index and floor_location_id(target_index) != floor_location_id(game_state.floor_index):
+        target_cell = game_state.floor_transition_target_cell
+        if (
+            target_cell is None
+            and target_index > game_state.floor_index
+            and floor_location_id(target_index) != floor_location_id(game_state.floor_index)
+        ):
             game_state.run_stats.completed_floors.add(
                 game_state.floor_index
             )
@@ -169,7 +175,14 @@ def advance_floor_transition(game_state, current_time):
         game_state.floor = target_floor
 
         target_passage_id = game_state.floor_transition_target_passage_id
-        if target_passage_id is not None:
+        if target_cell is not None:
+            from acts.act_two.visibility import update_act_two_visibility
+
+            target_floor.player_column, target_floor.player_row = target_cell
+            game_state.player.act_two_movement_origin = None
+            game_state.player.act_two_blocked_movement_started_at = -1
+            update_act_two_visibility(target_floor)
+        elif target_passage_id is not None:
             passage_ids = (target_passage_id,)
             if target_floor.presentation_act == 3 and target_passage_id in ("exit_up", "exit_back"):
                 passage_ids = ("exit_back", "exit_up")
@@ -213,4 +226,5 @@ def advance_floor_transition(game_state, current_time):
         game_state.floor_transition_started_at = -1
         game_state.floor_transition_target_index = None
         game_state.floor_transition_target_passage_id = None
+        game_state.floor_transition_target_cell = None
         game_state.floor_transition_swapped = False

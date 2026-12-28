@@ -1,3 +1,19 @@
+FIRST_MEETING_REPLIES = {
+    "assassin": "A merchant? Good. Something down here that wants gold instead of blood.",
+    "archer": "A trader, this far down? I could use a look at your supplies.",
+    "berserker": "Finally, someone who isn't trying to fucking eat me. You selling?",
+    "paladin": "A living soul. I am glad to find you safe. Are these your wares?",
+    "warlock": "Commerce survives even here. How reassuring. What are your terms?",
+    "summoner": "Hello! Easy, friend. He's a merchant. I think we can stop growling.",
+}
+SEAL_RETURN_REPLIES = {
+    "assassin": "This yours? Found it with a dead caravan in the upper crypt.",
+    "archer": "I found this guild seal among the caravan's remains. Does it belong to you?",
+    "berserker": "Found this bloody thing with a wrecked caravan. Yours? Take it, then.",
+    "paladin": "I found this seal beside the fallen caravan. If it is yours, I would return it.",
+    "warlock": "A guild seal, recovered from a rather unfortunate caravan. Yours, I presume?",
+    "summoner": "We found this with the caravan up above. Here, is it yours?",
+}
 GREETING_REPLIES = {
     "assassin": ("You look far too pleased to see someone in a place like this.", "Still watching my back. But I'll have a look at your stock."),
     "archer": ("A familiar face. That's a better sight than most I've had today.", "The road hasn't improved. Let's see if your supplies have."),

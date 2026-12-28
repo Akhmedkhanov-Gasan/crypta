@@ -30,7 +30,7 @@ _CONSUMABLE_DESCRIPTIONS = {
         "Deals 5 magic damage to one visible enemy."
     ),
     "guild_seal": (
-        "The trader's lost guild seal. It cannot be used or discarded."
+        "The trader's lost guild seal. It can return you to him once, during Act II only."
     ),
 }
 

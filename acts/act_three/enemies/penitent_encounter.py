@@ -218,6 +218,9 @@ def _register_exit(game_state, enemy, now):
     key_cell = _block_body_and_find_key_cell(game_state, enemy)
     if not game_state.player.act_three.penitent_key_found:
         place_ground_drop(floor, PENITENT_KEY, key_cell, now, animate=True, origin=(enemy.column, enemy.row))
+    from acts.act_three.enemies.penitent_rewards import drop_heart
+
+    drop_heart(game_state, enemy, key_cell, now)
     enemy.defeat_rewards_claimed = True
     kills = game_state.run_stats.kills_by_type
     kills[TYPE] = kills.get(TYPE, 0) + 1
@@ -293,6 +296,9 @@ def advance(game_state, now):
 
         advance_pressure_animation(gate, enemy, now)
     if phase == "complete":
+        from acts.act_three.enemies.penitent_rewards import recover_heart_drop
+
+        recover_heart_drop(game_state, enemy, now)
         if hero != (enemy.column, enemy.row) and floor.map[enemy.row][enemy.column] != PENITENT_CORPSE_TILE:
             from acts.act_three.items.special import PENITENT_KEY
 

@@ -13,6 +13,8 @@ from acts.act_two.presentation.bosses.oracle_phase_transition import (
     oracle_cutscene_active,
 )
 from acts.act_two.presentation.death_score import handle_act_two_death_event
+from acts.act_two.presentation.seal_prompt import handle_trader_seal_event
+from acts.act_two.quests.state import trader_seal_modal_open
 from acts.act_two.input.cartography import handle_map_event, map_input_available
 from acts.act_three.cartography.input import handle_map_event as handle_act_three_map_event
 from application.input_policy import continuous_movement_input_available
@@ -234,6 +236,16 @@ class ApplicationModalController:
                 self.act_two_transition_sounds,
                 self.act_two_sounds,
                 self.act_three_sounds,
+            )
+            return ModalEventResult(True, state)
+        if trader_seal_modal_open(game_state):
+            self._stop_movement()
+            handle_trader_seal_event(
+                event,
+                game_state,
+                self._event_position(event),
+                self.game_surface.get_size(),
+                pygame.time.get_ticks(),
             )
             return ModalEventResult(True, state)
         if current_act == 3 and handle_act_three_map_event(

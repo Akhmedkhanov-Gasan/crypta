@@ -86,7 +86,10 @@ def open_npc_dialog(game_state, npc, current_time):
     state.trader_slot_presses.clear()
     state.trader_focus = None
     if npc["type"] == "trader" and game_state.player.act_three.inventory_unlocked and not services_are_blocked(game_state.player):
-        state.trader_tab = "healing"
+        from acts.act_three.quests.trader_seal import has_guild_seal
+
+        if game_state.act_two_quests.trader_seal.completed or not has_guild_seal(game_state.player):
+            state.trader_tab = "healing"
     return True
 
 

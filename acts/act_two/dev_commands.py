@@ -159,9 +159,6 @@ def _open_trade(game_state, close_console):
     player.act_two.trade_from_console = True
     game_state.trade_screen_open = True
     game_state.player_attack_targets = []
-    game_state.trader_dialogue_text = ""
-    game_state.trader_dialogue_started_at = -1
-    game_state.trader_dialogue_dismiss_started_at = -1
 
     close_console()
 

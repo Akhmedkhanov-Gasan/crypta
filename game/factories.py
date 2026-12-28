@@ -383,6 +383,11 @@ def create_floor_state(
         from acts.act_three.enemies.lantern_warden.encounter import initialize_encounter
 
         initialize_encounter(floor_state)
+    if floor.get("ore_caches"):
+        from acts.act_three.items.drops import place_ground_drop
+
+        for item, position in floor["ore_caches"]:
+            place_ground_drop(floor_state, item, position, 0)
     return floor_state
 
 

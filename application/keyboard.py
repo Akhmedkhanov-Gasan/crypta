@@ -26,6 +26,7 @@ from acts.act_two.controls import (
 from acts.act_two.enemies.oracle.combat import finish_oracle_animation_before_action
 from acts.act_two.input.action_request import ActTwoActionRequest
 from acts.act_two.input.class_selection import handle_class_selection_key
+from acts.act_two.input.consumable_aim import consumable_aiming, handle_consumable_aim_key
 from application.directional_input import (
     MOVEMENT_KEYS,
     WAIT_KEYS,
@@ -174,6 +175,7 @@ class GameplayKeyboardController:
                 or getattr(event, "movement_direction", None) is not None
             )
             and not mage_aiming(game_state.player)
+            and not (current_act == 2 and consumable_aiming(game_state.player))
             and not (
                 current_act == 3
                 and (
@@ -253,7 +255,7 @@ class GameplayKeyboardController:
             or event.key in CONSUMABLE_KEYS
             or event.key in (pygame.K_UNKNOWN, pygame.K_e)
             or (
-                mage_aiming(game_state.player)
+                (mage_aiming(game_state.player) or consumable_aiming(game_state.player))
                 and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER)
             )
         ):
@@ -333,6 +335,11 @@ class GameplayKeyboardController:
                 event = mage_target_event(game_state, mage_preview_target(game_state))
                 if event is None:
                     return game_state
+
+        if current_act == 2 and not stunned_action:
+            event = handle_consumable_aim_key(event, game_state)
+            if event is None:
+                return game_state
 
         game_state.clear_events()
         action_request = ActTwoActionRequest.from_event(
