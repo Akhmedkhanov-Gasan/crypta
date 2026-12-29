@@ -595,7 +595,14 @@ def _draw_consumables(
     if hovered_item is None:
         return None
 
-    return _belt_tooltip(player, hovered_item, healing_blocked)
+    tooltip = _belt_tooltip(player, hovered_item, healing_blocked)
+    if tooltip is not None and player.act_three.inventory_unlocked and hovered_item not in ("sealed_urn", "broken_urn"):
+        return TooltipContent(
+            tooltip.title,
+            (*tooltip.lines, "Select belt slot in character panel, then Ctrl: move to pack."),
+            tooltip.accent,
+        )
+    return tooltip
 
 
 def _belt_tooltip(player, hovered_item, healing_blocked):
@@ -676,6 +683,16 @@ def _draw_tabs(
             "frame",
         ),
     )
+
+    if game_state.player.attribute_points > 0:
+        pulse_progress = (pygame.time.get_ticks() % 1200) / 1200
+        pulse_strength = 1.0 - abs(pulse_progress * 2.0 - 1.0)
+        indicator = assets["hud_level_up_indicator"].copy()
+        indicator.set_alpha(round(145 + 110 * pulse_strength))
+        screen.blit(
+            indicator,
+            get_layout_rect(layout, "right_bar", "tabs", "level_up_indicator"),
+        )
 
     active_tab = getattr(
         game_state,

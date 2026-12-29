@@ -239,8 +239,9 @@ def draw_blacksmith(screen, game_state, fonts, assets, current_time):
             screen.blit(label, label.get_rect(center=ore_rectangle.center))
         owned = forge_ore_count(player, item)
         done = min(work.get(item, 0), required)
-        color = (143, 188, 128) if done == required else (224, 205, 163) if owned else (217, 115, 107)
-        amount = fonts["sidebar_numbers"].render(f"{done}/{required}", True, color)
+        available = done + owned
+        color = (143, 188, 128) if available >= required else (224, 205, 163) if available else (217, 115, 107)
+        amount = fonts["sidebar_numbers"].render(f"{available}/{required}", True, color)
         amount_rectangle = amount.get_rect(bottomright=ore_rectangle.bottomright)
         pygame.draw.rect(screen, (14, 10, 13), amount_rectangle.inflate(6, 2), border_radius=3)
         screen.blit(amount, amount_rectangle)

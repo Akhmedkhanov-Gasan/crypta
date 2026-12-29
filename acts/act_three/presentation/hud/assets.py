@@ -27,6 +27,7 @@ _ART_PATHS = {
     ),
     "hud_gold_icon": _UI_DIRECTORY / "gold_icon.png",
     "hud_tabs_frame": _UI_DIRECTORY / "tabs_frame.png",
+    "hud_level_up_indicator": _UI_DIRECTORY / "level_up_indicator.png",
     "hud_character_panel_frame": (
         _UI_DIRECTORY / "character_panel_frame.png"
     ),
@@ -51,6 +52,7 @@ _ART_RECTS = {
     ),
     "hud_gold_icon": ("down_bar", "gold", "icon"),
     "hud_tabs_frame": ("right_bar", "tabs", "frame"),
+    "hud_level_up_indicator": ("right_bar", "tabs", "level_up_indicator"),
     "hud_character_panel_frame": (
         "right_bar",
         "character_panel",

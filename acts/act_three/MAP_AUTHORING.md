@@ -67,7 +67,7 @@ Random ore placement follows the same room regions and edge placement as crates.
 - `ore_types` (string): optional comma-separated ore types; random placement uses only types in that floor's material budget.
 - `ore_count` (integer): optional cap on active veins in this room, including authored veins; zero disables extra veins.
 
-Authored veins are retained regardless of the random spawn flag. Random veins avoid occupied cells, decorated tiles, NPC approaches, trial areas and room connectors. Placement preserves walking routes and mining access. The material budgets are in `acts/act_three/mining/settings.py`. Reachable authored veins count toward the budget. If eligible layouts cannot fit the remaining veins, the shortfall is placed as ground loot without adding obstacles.
+Authored veins are retained regardless of the random spawn flag. Random veins avoid occupied cells, decorated tiles, NPC approaches, trial areas and room connectors. Placement preserves walking routes and mining access. The material budgets are in `acts/act_three/mining/settings.py`. Reachable authored veins count toward the budget. If the layout runs out of safe sites, reachable veins of the same ore type can yield extra chunks. The last visible mining stage stays until the final chunk is mined. A type without a reachable vein has no fallback drop.
 
 Floor 9 supplies 13 iron, 7 black and 3 bloodvein. Floor 10 supplies 11 iron, 8 black, 7 bloodvein and 5 ashsilver. Corridor templates never receive random veins. Each candidate must fit inside a connected open 3x3 patch, remain at least five cells from another vein, and stay outside the two-cell buffer around room entrances. Floor 11's Confessor arena has no procedural ore.
 

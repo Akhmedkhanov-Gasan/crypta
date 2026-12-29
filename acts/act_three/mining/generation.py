@@ -113,7 +113,7 @@ def populate_act_three_ores(floor, act_floor):
             ):
                 blocked.remove(cell)
                 continue
-            ore_type = max(needed, key=missing.__getitem__)
+            ore_type = min(needed, key=lambda name: (targets[name] - missing[name], -missing[name]))
             ores.append({"type": ore_type, "position": cell, "stage": 0})
             protected_veins.append(cell)
             x, y = cell
@@ -129,21 +129,11 @@ def populate_act_three_ores(floor, act_floor):
         if not placed or capacity == 1:
             available.pop(index)
 
-    if missing:
-        _place_ore_caches(floor, missing, reachable, ground, occupied, regions)
-
-
-def _place_ore_caches(floor, missing, reachable, ground, occupied, regions):
-    open_ground = reachable & ground
-    candidates = sorted(
-        cell for cell in open_ground - occupied
-        if any(inside_region(cell, region) for region in regions)
-        and _room_space(floor, cell, open_ground)
-    )
-    random.shuffle(candidates)
-    caches = floor.setdefault("ore_caches", [])
     for ore_type, amount in missing.items():
-        item = ORE_TYPES[ore_type]["item"]
-        for count in range(0, amount, 3):
-            position = candidates.pop() if candidates else floor["player_start"]
-            caches.extend((item, position) for _ in range(min(3, amount - count)))
+        veins = [ore for ore in ores if ore["type"] == ore_type and ore["position"] in protected_veins]
+        if not veins:
+            continue
+        random.shuffle(veins)
+        for index in range(amount):
+            ore = veins[index % len(veins)]
+            ore["chunks_remaining"] = ore.get("chunks_remaining", 1) + 1

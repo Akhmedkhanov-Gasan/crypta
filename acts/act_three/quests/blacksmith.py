@@ -80,6 +80,10 @@ def has_pickaxe(player):
     return PICKAXE in get_inventory_slots(player)
 
 
+def _has_iron(player):
+    return IRON_ORE_CHUNK in get_inventory_slots(player) or IRON_ORE_CHUNK in player.act_two.consumable_slots
+
+
 def claim_pickaxe_drop(game_state, enemy):
     from game.floor_identity import tower_floor_number
 
@@ -96,7 +100,9 @@ def note_pickaxe_pickup(player):
     if not quest.get("pickaxe_recovered"):
         quest["pickaxe_recovered"] = True
         quest["pickaxe_comment_pending"] = True
-        quest["pickaxe_hint_known"] = quest.get("met", quest.get("introduced", False))
+        quest["pickaxe_hint_known"] = quest.get(
+            "pickaxe_hint_given", quest.get("met", quest.get("introduced", False))
+        )
 
 
 def on_loot_closed(game_state):
@@ -115,72 +121,83 @@ def blacksmith_dialogue(game_state):
     player = game_state.player
     quest = player.act_three.blacksmith_quest
     speaker = player.subclass or "assassin"
-    questions = ()
-    if "blacksmith" not in game_state.act_three.npc_conversations_completed and not quest.get("introduced"):
-        questions = (
-            (speaker, "You've lived here a while. Do you know who was locked up in the cells below?"),
-            ("blacksmith", "Never went that far down. Heard plenty of stories, and every one of them ends differently."),
-        )
-    if not player.act_three.inventory_unlocked:
-        return questions + (
-            ("blacksmith", "Improve your gear? Where will you put the ore, in your teeth? Find yourself a pack first. The trader said he had one."),
-        )
     surprise, equipment, tools, danger, delivery = BLACKSMITH_REPLIES.get(speaker, BLACKSMITH_REPLIES["assassin"])
-    has_iron = IRON_ORE_CHUNK in get_inventory_slots(player)
-    reward = (
-        ("blacksmith", "Good find. Keep the iron for your equipment. This keyring is a gift: three keys on the ring, any more stay loose."),
-        (speaker, "And my equipment?"),
-        ("blacksmith", "Choose a weapon or armour and I'll start working that iron into it. We can finish the job when you bring more."),
-    )
-    if not quest.get("introduced"):
-        introduction = (
+    spoke_before = quest.get("introduced") or "blacksmith" in game_state.act_three.npc_conversations_completed
+    has_pack = player.act_three.inventory_unlocked
+    asked_for_pack = quest.get("pack_requested", spoke_before and not quest.get("introduced"))
+    carrying_pickaxe = has_pickaxe(player) or PICKAXE in player.act_two.consumable_slots
+    has_iron = _has_iron(player)
+
+    if quest.get("completed") and has_pack:
+        return (("blacksmith", "Back for more? Show me what needs work."),)
+
+    lines = ()
+    if not spoke_before:
+        lines = (
             (speaker, surprise),
             ("blacksmith", "I'm the blacksmith. Lived here so long, I've stopped being surprised by anything. Even visitors."),
-        ) + questions + (
+            (speaker, "You've lived here a while. Do you know who was locked up in the cells below?"),
+            ("blacksmith", "Never went that far down. Heard plenty of stories, and every one of them ends differently."),
             (speaker, equipment),
             ("blacksmith", "I can improve weapons and armour. Bring me ore. You'll find veins throughout the crypt, even in the old passages."),
         )
-        if quest.get("pickaxe_recovered"):
-            discovery = (
-                (speaker, "You mean this pickaxe? Took it off a very unpleasant monster."),
-                ("blacksmith", "You killed that thing? Well, that's a surprise. Was there any ore nearby?"),
-            )
-            if has_iron:
-                return introduction + discovery + ((speaker, "Yes. Here, I brought some iron."),) + reward
-            return introduction + discovery + (
-                (speaker, "There was a vein. Haven't tried the pickaxe on it yet."),
-                ("blacksmith", "Try it, then. Bring me one piece of iron and we'll get started."),
-            )
-        return introduction + (
-            (speaker, tools),
-            ("blacksmith", "There's a pickaxe in a rubbish heap in the distant rooms. Mind yourself. Something dangerous has settled there."),
-            (speaker, danger),
-            ("blacksmith", "One piece of iron. There's a vein near that heap. Bring it back, then we'll put the forge to work."),
+    elif asked_for_pack and has_pack:
+        lines = ((speaker, "I've got a pack now. Can we get to work?"),)
+
+    if carrying_pickaxe and not quest.get("pickaxe_shown"):
+        lines += (
+            ("blacksmith", "You'll need a pickaxe. I remember seeing one in a rubbish heap in the distant rooms."),
+            (speaker, "You mean this one? Took it off a very unpleasant monster."),
+            ("blacksmith", "You killed that thing? Well, that's a surprise. Was there any iron nearby?"),
         )
-    if not quest.get("completed") and quest.get("pickaxe_recovered") and has_iron:
-        return ((speaker, delivery),) + reward
-    if quest.get("completed"):
-        return (("blacksmith", "Back for more? Show me what needs work."),)
+        if has_iron:
+            lines += ((speaker, "Yes. Here, I brought some iron."),)
+        else:
+            lines += ((speaker, "I saw a vein. I haven't brought any iron back yet."),)
+    elif not carrying_pickaxe and quest.get("pickaxe_recovered"):
+        lines += ((speaker, "I found the pickaxe, but I don't have it with me right now."),)
+        if has_iron:
+            lines += ((speaker, "I did bring some iron, though."),)
+    elif has_pack and carrying_pickaxe:
+        lines += ((speaker, delivery if has_iron else "I've got the pickaxe. What do you need first?"),)
+
+    if not has_pack:
+        return lines + (
+            ("blacksmith", "I can work on your gear, but you'll need a pack to carry the materials. Ask the trader for one, then come back."),
+        )
+    if quest.get("pickaxe_recovered") and has_iron:
+        return lines + (
+            ("blacksmith", "Good find. Keep the iron for your equipment. This keyring is a gift: three keys on the ring, any more stay loose."),
+            (speaker, "And my equipment?"),
+            ("blacksmith", "Choose a weapon or armour and I'll start working that iron into it. We can finish the job when you bring more."),
+        )
     if quest.get("pickaxe_recovered"):
-        return (
-            (speaker, "I've got the pickaxe. We ready to start?"),
-            ("blacksmith", "Nearly. Bring me one piece of iron first. Try the vein near that heap."),
+        return lines + (
+            ("blacksmith", "Bring me one piece of iron first. Try the vein near that heap, and keep the pickaxe in your pack."),
         )
-    return (
-        (speaker, "About that equipment..."),
-        ("blacksmith", "Find the pickaxe in the distant rubbish heap, then bring me one piece of iron. The forge can wait."),
+    return lines + (
+        (speaker, tools),
+        ("blacksmith", "There's a pickaxe in a rubbish heap in the distant rooms. Mind yourself. Something dangerous has settled there."),
+        (speaker, danger),
+        ("blacksmith", "One piece of iron. There's a vein near that heap. Bring it back, then we'll put the forge to work."),
     )
 
 
 def finish_blacksmith_dialogue(game_state):
     player = game_state.player
-    if not player.act_three.inventory_unlocked:
-        return False
     quest = player.act_three.blacksmith_quest
-    if not quest.get("introduced"):
-        quest["introduced"] = True
+    quest["introduced"] = True
+    if has_pickaxe(player) or PICKAXE in player.act_two.consumable_slots:
+        quest["pickaxe_shown"] = True
+    if not player.act_three.inventory_unlocked:
+        quest["pack_requested"] = True
+        quest.setdefault("pickaxe_hint_given", False)
+        return False
+    quest.pop("pack_requested", None)
+    if not quest.get("pickaxe_recovered"):
+        quest["pickaxe_hint_given"] = True
     if not quest.get("completed") and quest.get("pickaxe_recovered"):
-        if IRON_ORE_CHUNK in get_inventory_slots(player):
+        if _has_iron(player):
             if not any(item in KEYRING_ITEMS for item in get_inventory_slots(player)) and not store_inventory_item(player, KEYRING_ITEMS[0]):
                 add_log_message(game_state.combat_log, "Make room for the blacksmith's keyring. Keep your iron for forging.", category="warning")
                 return False

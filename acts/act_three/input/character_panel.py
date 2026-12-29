@@ -4,7 +4,8 @@ from acts.act_three.input.consumables import BELT_SLOTS_BY_KEY
 from acts.act_three.input.journal import handle_journal_key
 from acts.mage_targeting import mage_aiming
 from acts.act_three.items.discard import discard_item
-from acts.act_three.items.inventory import assign_inventory_item_to_belt
+from acts.act_three.items.inventory import assign_inventory_item_to_belt, get_inventory_slots, move_belt_item_to_inventory
+from acts.act_three.items.use import belt_item
 from acts.act_three.presentation.hud.geometry import (
     get_character_panel_focus_rectangles,
     resolve_character_panel_focus,
@@ -154,6 +155,9 @@ def handle_character_panel_key(event, game_state, can_open):
                 game_state, sorted(slots).index(slot_name), pygame.time.get_ticks(),
                 from_belt=section == "belt",
             )
+    elif event.key in (pygame.K_LCTRL, pygame.K_RCTRL) and not getattr(event, "repeat", False):
+        if focus_parts[0] == "belt":
+            _move_focused_belt_item(game_state, panel, belt_slots, focus_parts[1])
     elif focus.startswith("inventory:") and not getattr(event, "repeat", False):
         belt_slot = BELT_SLOTS_BY_KEY.get(event.key)
         if belt_slot is not None:
@@ -161,3 +165,17 @@ def handle_character_panel_key(event, game_state, can_open):
             source_index = sorted(panel["inventory"]["slots"]).index(slot_name)
             assign_inventory_item_to_belt(game_state, source_index, belt_slot)
     return True
+
+
+def _move_focused_belt_item(game_state, panel, belt_slots, slot_name):
+    player = game_state.player
+    source = sorted(belt_slots).index(slot_name)
+    if not player.act_three.inventory_unlocked or belt_item(player, source) is None:
+        return
+    target = next((index for index, item in enumerate(get_inventory_slots(player)) if item is None), None)
+    if target is None:
+        add_log_message(game_state.combat_log, "Make room in your pack first.", category="warning")
+    elif move_belt_item_to_inventory(player, source, target):
+        inventory_slots = sorted(panel["inventory"]["slots"])
+        if target < len(inventory_slots):
+            game_state.act_three.character_panel_focus = f"inventory:{inventory_slots[target]}"

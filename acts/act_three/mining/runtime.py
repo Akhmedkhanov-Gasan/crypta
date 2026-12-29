@@ -177,7 +177,7 @@ def advance_mining(game_state, current_time):
     ore = get_ore_at(game_state.floor, mining["target"])
     if (
         ore is None
-        or ore["stage"] != mining["initial_stage"] + mining["hits"]
+        or (not mining["hits"] and ore["stage"] != mining["initial_stage"])
     ):
         player.act_three.mining = None
         return
@@ -197,6 +197,10 @@ def advance_mining(game_state, current_time):
 
         mining["hits"] = 1
         ore["stage"] += 1
+        mined_chunk = ore["stage"] == 3
+        if mined_chunk and ore.get("chunks_remaining", 1) > 1:
+            ore["chunks_remaining"] -= 1
+            ore["stage"] = 2
         session.mining_effects.append(
             {
                 "floor_index": game_state.floor_index,
@@ -207,9 +211,10 @@ def advance_mining(game_state, current_time):
             }
         )
 
-        if ore["stage"] == 3:
-            clear_ore_collision(game_state.floor, ore["position"])
-            drop_from_ore(game_state.floor, ore["position"])
+        if mined_chunk:
+            if ore["stage"] == 3:
+                clear_ore_collision(game_state.floor, ore["position"])
+                drop_from_ore(game_state.floor, ore["position"])
             session.mining_reward = {
                 "floor_index": game_state.floor_index,
                 "position": mining["origin"],
