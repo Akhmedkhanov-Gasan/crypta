@@ -30,8 +30,6 @@ def _living_oracle_pillar_at(
 
 
 def ability_charge_required(player) -> int:
-    if player.subclass == "warlock":
-        return 0
     if player.subclass is not None:
         from acts.act_three.bloody_altar.catalog import has_pact
 

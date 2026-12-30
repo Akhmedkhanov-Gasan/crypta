@@ -39,7 +39,10 @@ def _room_space(floor, cell, open_cells):
 
 
 def populate_act_three_ores(floor, act_floor):
-    targets = ORE_SPAWN_SETTINGS.get(act_floor)
+    populate_ores(floor, ORE_SPAWN_SETTINGS.get(act_floor))
+
+
+def populate_ores(floor, targets, *, allow_room_interior=False):
     if targets is None:
         return
     regions = [region for region in spawn_regions(floor) if region.get("ore_spawn_mode", region["enabled"]) and not Path(region.get("source_path", "")).name.startswith("corridor_")]
@@ -87,8 +90,13 @@ def populate_act_three_ores(floor, act_floor):
         if limit < 0:
             raise ValueError("ore_count cannot be negative")
         capacity = limit - sum(inside_region(ore["position"], region) and ore["stage"] < 3 for ore in ores)
-        candidates = sorted((_room_edges(cells) & reachable) - occupied)
+        edges = _room_edges(cells)
+        candidates = sorted((edges & reachable) - occupied)
         random.shuffle(candidates)
+        if allow_room_interior:
+            interior = sorted(((cells - edges) & reachable) - occupied)
+            random.shuffle(interior)
+            candidates = interior + candidates
         if capacity > 0 and candidates:
             available.append([region, allowed, capacity, candidates])
 

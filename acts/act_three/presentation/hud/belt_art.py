@@ -5,6 +5,7 @@ import pygame
 from acts.act_three.abilities.catalog import get_ability_definition
 from acts.act_three.abilities.charges import ability_is_passive, get_act_three_ability_charge_state
 from acts.act_three.abilities.progression import is_ability_slot_unlocked
+from acts.act_three.abilities.blood_magic import can_pay_skill, skill_health_cost
 from acts.act_three.presentation.hud.ability_tooltips import ability_tooltip_content, hovered_ability_slot
 from acts.act_three.presentation.ability_assets import ability_icon_key
 from presentation.figma_ui import draw_figma_rectangle, figma_rect
@@ -104,6 +105,23 @@ def draw_belt_abilities(screen, player, assets, layout, mouse_position):
             screen.blit(displayed, rectangle)
         if not ready:
             _draw_charge_mask(screen, slot["charge_level"], ratio)
+        if (
+            player.subclass == "warlock"
+            and not passive
+            and skill_health_cost(player, key) > 0
+        ):
+            from acts.act_three.abilities.warlock_runes import demon_attack_cost
+
+            extra = demon_attack_cost(player) if key == "e" else 0
+            available = can_pay_skill(player, key, extra)
+            tint = pygame.Surface(rectangle.size, pygame.SRCALPHA)
+            alpha = round(18 + 9 * (1 + math.sin(now * 0.004))) if available else 12
+            tint.fill((160, 17, 45, alpha))
+            pygame.draw.rect(
+                tint, (218, 58, 78, 150 if available else 65),
+                tint.get_rect(), width=max(1, round(scale)), border_radius=3,
+            )
+            screen.blit(tint, rectangle)
         if key == hovered:
             shine = pygame.Surface(rectangle.size, pygame.SRCALPHA)
             shine.fill((225, 210, 178, 26))

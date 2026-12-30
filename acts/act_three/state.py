@@ -327,6 +327,7 @@ class ArcherBarrageTurnState:
 
 @dataclass
 class ActThreeSessionState:
+    blood_magic_feedback: dict | None = None
     altar_menu_open: bool = False
     altar_console: dict | None = None
     altar_motion: RuneMenuState | None = None

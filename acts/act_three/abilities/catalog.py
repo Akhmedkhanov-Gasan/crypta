@@ -256,8 +256,8 @@ SUBCLASS_DEFINITIONS = {
             name="BLOOD MAGIC",
             icon_asset="act_three_warlock_passive",
             description=(
-                "Cast skills using HP\n"
-                "instead of charges."
+                "Recharge through attacks or\n"
+                "sacrifice HP to cast early."
             ),
         ),
         abilities={

@@ -122,8 +122,6 @@ def charge_ability_slots(
     player,
     slots,
 ):
-    if player.subclass == "warlock":
-        return
     definition = get_subclass_definition(player.subclass)
     if definition is None:
         return

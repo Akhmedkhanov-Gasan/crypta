@@ -123,6 +123,7 @@ def request_class_ability(
             return AbilityRequestResult.NOT_READY
     if (
         not player.debug_unlimited_abilities
+        and player.subclass != "warlock"
         and player.ability_kill_charge < required_charge
     ):
         add_log_message(

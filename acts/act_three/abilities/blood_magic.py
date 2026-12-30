@@ -5,10 +5,28 @@ from game.combat_log import add_log_message
 from game.events import GameEvent, GameEventType
 
 
+def skill_charge_state(player, slot):
+    if slot == "e":
+        from acts.act_two.abilities import ability_charge_required
+
+        return player.ability_kill_charge, ability_charge_required(player)
+    from acts.act_three.abilities.catalog import get_ability_definition
+
+    ability = get_ability_definition(player.subclass, slot)
+    return player.ability_slot_charges.get(slot, 0.0), ability.charge_required if ability else 1.0
+
+
+def skill_fully_charged(player, slot):
+    current, required = skill_charge_state(player, slot)
+    return current >= required
+
+
 def skill_health_cost(player, slot):
     if player.subclass != "warlock" or player.debug_unlimited_abilities:
         return 0
     if slot == "e" and player.selected_rune_id == "rune_of_resonance":
+        return 0
+    if skill_fully_charged(player, slot):
         return 0
     if slot == "f":
         from acts.act_three.rune_master.definitions import has_ability_rune
@@ -35,6 +53,11 @@ def pay_skill_health(game_state, slot, extra_cost=0):
         return False
     if cost:
         player.health -= cost
+        add_log_message(
+            game_state.combat_log,
+            f"Blood Magic consumes {cost} HP.",
+            category="warning",
+        )
         game_state.emit(GameEvent(type=GameEventType.ABILITY, actor="hero", target="hero", amount=cost,
                                   data={"kind": "blood_magic", "slot": slot}))
     return True

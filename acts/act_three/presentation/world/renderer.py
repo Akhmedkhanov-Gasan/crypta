@@ -43,6 +43,7 @@ from acts.act_three.presentation.paladin.block import (
     draw_player_block_effect,
 )
 from acts.act_three.presentation.warlock.aim_effect import draw_warlock_aim_effect
+from acts.act_three.presentation.warlock.blood_magic import draw_blood_magic_feedback
 from acts.act_three.presentation.world.context import (
     create_world_render_context,
 )
@@ -583,6 +584,10 @@ def _draw_act_three_world(
     if not hide_player and game_state.player.health > 0:
         draw_protection_ward(view_surface, player_ward_bounds,
                              game_state.player.act_two.stoneflesh_hits, current_time, foreground=True)
+    draw_blood_magic_feedback(
+        view_surface, game_state, player_sprite, player_position,
+        fonts["sidebar_numbers"], current_time,
+    )
     draw_mining_feedback(
         context,
         game_state,

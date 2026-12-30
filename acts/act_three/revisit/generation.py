@@ -9,6 +9,8 @@ from acts.act_three.world_geometry import reachable_cells
 from acts.act_three.enemies.generation import populate_act_three_enemies
 from acts.act_three.crate_generation import populate_act_three_crates
 from acts.act_three.chest_generation import populate_act_three_chests
+from acts.act_three.mining.generation import populate_ores
+from acts.act_three.mining.settings import REVISIT_ORE_SPAWN_SETTINGS
 from acts.act_three.revisit.layout import generate_revisit_layout, layout_config
 
 
@@ -71,6 +73,7 @@ def place_pedestal(floor):
 
 def build_floor(index):
     from levels import FLOOR_CONFIGS
+    from game.floor_identity import tower_floor_number
     from acts.act_three.enemies.difficulty import revisit_depth
 
     original = FLOOR_CONFIGS[index]
@@ -117,6 +120,11 @@ def build_floor(index):
     floor["passage_targets"] = passage_targets(index)
     attach_act_three_passages(floor, index, len(FLOOR_CONFIGS))
     floor["passages"] = [passage for passage in floor["passages"] if passage["target_floor_index"] is not None]
+    populate_ores(
+        floor,
+        REVISIT_ORE_SPAWN_SETTINGS.get(tower_floor_number(index)),
+        allow_room_interior=True,
+    )
     reachable = reachable_cells(floor["map"], floor["player_start"], floor["barriers"])
     if any(passage["trigger_position"] not in reachable for passage in floor["passages"]):
         raise ValueError("Revisit floor has an unreachable staircase approach")

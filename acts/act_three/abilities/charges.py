@@ -119,7 +119,7 @@ def ability_charge_hint(player, slot):
         from acts.act_three.abilities.blood_magic import skill_health_cost
 
         cost = skill_health_cost(player, slot)
-        return f"Blood Magic: {cost} HP; no charges. Casting must leave at least 1 HP."
+        return f"Successful hits recharge this skill. Full charge: free cast. Blood Magic now: {cost} HP; must leave at least 1 HP."
     if player.subclass == "summoner" and slot == "q":
         from acts.act_three.abilities.summoner_runes import familiar_recharge_requirement
 
@@ -171,11 +171,13 @@ def get_act_three_ability_charge_state(
     if not is_ability_slot_unlocked(player, slot):
         return 0.0, 1.0
     if player.subclass == "warlock":
-        from acts.act_three.abilities.blood_magic import can_pay_skill
-        from acts.act_three.abilities.warlock_runes import demon_attack_cost
+        from acts.act_three.abilities.blood_magic import skill_charge_state
 
-        extra = demon_attack_cost(player) if slot == "e" and not ability_is_passive(player, slot) else 0
-        return (1.0 if can_pay_skill(player, slot, extra) else 0.0), 1.0
+        if player.debug_unlimited_abilities or ability_is_passive(player, slot):
+            return 1.0, 1.0
+        if slot == "f" and player.warlock_demon_form_active:
+            return 1.0, 1.0
+        return skill_charge_state(player, slot)
     if slot == "q" and player.subclass == "summoner" and player.act_three.summoner_loss_turns > 0:
         return 0.0, 1.0
     if slot == "f" and player.subclass == "warlock":

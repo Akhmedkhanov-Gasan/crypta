@@ -21,7 +21,7 @@ def passive_lines(player):
         from acts.act_three.balance import WARLOCK_SKILL_HEALTH_COST_RATIOS
 
         return (
-            "Blood Magic: skills use HP instead of attack charges.",
+            "Successful hits recharge skills. Full charge casts are free; uncharged casts sacrifice HP.",
             f"Q / E: {WARLOCK_SKILL_HEALTH_COST_RATIOS['q']:.0%} / {WARLOCK_SKILL_HEALTH_COST_RATIOS['e']:.0%} maximum HP; form entry: {WARLOCK_SKILL_HEALTH_COST_RATIOS['f']:.0%}.",
             f"Current costs: Q {skill_health_cost(player, 'q')}, E {skill_health_cost(player, 'e')}, F {skill_health_cost(player, 'f')} HP.",
             "Rounded up; casting must leave at least 1 HP. Cancelling aim and leaving the form are free.",

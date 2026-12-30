@@ -4,6 +4,7 @@ from game.events import GameEventType
 from acts.act_three.level_feedback import start_level_up_effect
 from acts.act_three.presentation.enemies.goblin_events import record_goblin_summon_feedback
 from acts.act_three.presentation.blood.feedback import record_blood_feedback
+from acts.act_three.presentation.warlock.blood_magic import record_blood_magic_feedback
 from acts.act_three.presentation.items.consumable_feedback import record_consumable_feedback
 
 from acts.act_three.presentation.assassin import record_shadow_reflex_feedback
@@ -216,6 +217,7 @@ def present_turn_feedback(
     record_enemy_hit_feedback(game_state, started_at)
     if current_act == 3:
         record_consumable_feedback(game_state, started_at)
+        record_blood_magic_feedback(game_state, started_at)
     record_enemy_death_feedback(game_state, started_at)
     record_player_hit_feedback(game_state, started_at)
     record_player_death_feedback(game_state, started_at)

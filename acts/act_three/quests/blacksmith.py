@@ -241,8 +241,8 @@ def queue_forge_dialogue(game_state, rank, complete, ready_at):
         quest[f"forge_rank_{rank}_explained"] = True
         messages = {
             1: "Good. That's a proper improvement. The next rank needs four iron and four black ore. Bring both.",
-            2: "That's stronger steel. Next time, add four bloodvein ore to the iron and black ore. Dark turquoise, with red veins. You won't mistake it.",
-            3: "For the fourth tempering I need black ore, bloodvein and ashsilver. Look for ashsilver farther up.",
+            2: "That's stronger steel. Next time, bring iron, black ore and four pieces of bloodvein. Look for dark turquoise stone with red veins when you return to the old floors beyond the refuge.",
+            3: "For the fourth tempering I need black ore, bloodvein and ashsilver. Look for ashsilver on the oldest floors, past the Warden's hall.",
             4: "I can temper it once more, but I need a strange substance, like stone with a pulse. I don't know where to find it. Sorry.",
             5: "That's the last tempering. Whatever that heart was, it held.",
         }
