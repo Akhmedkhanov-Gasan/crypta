@@ -23,6 +23,8 @@ from acts.act_three.presentation.targeting import (
 from acts.act_three.presentation.view import _view_position
 from presentation.layout import ACT_THREE_TILE_SIZE
 from acts.act_three.enemies.catalog import LANTERN_WARDEN_TYPE
+from acts.act_three.enemies.lantern_warden.settings import WARDEN_BLAST
+from acts.act_three.presentation.enemies.lantern_warden.eruption import draw_eruption_warning
 from acts.act_three.presentation.enemies.lantern_warden.lantern_warden_combat import (
     draw_warden_telegraph,
 )
@@ -163,7 +165,9 @@ def draw_world_targeting(
 
 def draw_world_attack_markers(context, game_state, current_time):
     from acts.act_three.presentation.enemies.brute_aftershocks import draw_aftershock_warnings
+    from acts.act_three.presentation.enemies.lantern_warden.soulfire import draw_soulfire
 
+    draw_soulfire(context, current_time)
     draw_aftershock_warnings(context, current_time)
     draw_enemy_attack_markers(context, current_time)
 
@@ -173,6 +177,9 @@ def draw_world_attack_markers(context, game_state, current_time):
             and enemy.type == LANTERN_WARDEN_TYPE
             and enemy.attack_targets
         ):
+            if enemy.prepared_attack_mode == WARDEN_BLAST:
+                draw_eruption_warning(context, enemy, current_time, ACT_THREE_TILE_SIZE)
+                continue
             draw_warden_telegraph(
                 context,
                 enemy,

@@ -1,5 +1,7 @@
 import pygame
 
+from acts.act_three.enemies.lantern_warden.settings import warden_is_enraged
+from .eruption import draw_enraged_warden
 from .lantern_warden_animation import (
     warden_action,
     warden_death_frame,
@@ -28,13 +30,14 @@ LANTERN_WARDEN_DIRECTIONS = (
 )
 LANTERN_WARDEN_FRAME_COUNT = 8
 LANTERN_WARDEN_IDLE_FRAME_MS = 1100
-LANTERN_WARDEN_IDLE_BLEND_MS = 300
+LANTERN_WARDEN_IDLE_BLEND_MS = 460
 LANTERN_WARDEN_IDLE_SEQUENCE = (
     0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1,
 )
 LANTERN_WARDEN_IDLE_ANIMATED = True
 LANTERN_WARDEN_IDLE_DIRECTION = "down"
-LANTERN_WARDEN_MOVE_DURATION_MS = 220
+LANTERN_WARDEN_MOVE_DURATION_MS = 390
+LANTERN_WARDEN_ENRAGED_MOVE_DURATION_MS = 345
 LANTERN_WARDEN_EFFECTS_ENABLED = True
 
 
@@ -82,7 +85,7 @@ def _idle_frames(current_time, identity_seed):
     return current_frame, next_frame, blend
 
 
-def _draw_idle_sprite(
+def _draw_blended_sprite(
     surface,
     sprite,
     next_sprite,
@@ -135,7 +138,7 @@ def _direction(enemy):
     return LANTERN_WARDEN_IDLE_DIRECTION
 
 
-def _world_position(enemy, current_time, tile_size):
+def _world_position(enemy, current_time, tile_size, move_duration):
     origin = enemy.movement_origin
 
     if origin is None or enemy.movement_animation_started_at <= 0:
@@ -149,7 +152,7 @@ def _world_position(enemy, current_time, tile_size):
         0.0,
         min(
             1.0,
-            elapsed / max(1, LANTERN_WARDEN_MOVE_DURATION_MS),
+            elapsed / max(1, move_duration),
         ),
     )
     progress = progress * progress * (3.0 - 2.0 * progress)
@@ -174,10 +177,13 @@ def draw_lantern_warden(
 ):
     tile_size = ACT_THREE_TILE_SIZE
     sprite_size = tile_size * 2
+    enraged = warden_is_enraged(enemy)
+    move_duration = LANTERN_WARDEN_ENRAGED_MOVE_DURATION_MS if enraged else LANTERN_WARDEN_MOVE_DURATION_MS
     world_position = _world_position(
         enemy,
         current_time,
         tile_size,
+        move_duration,
     )
     position = (
         round(world_position[0] - context.camera_x),
@@ -239,7 +245,7 @@ def draw_lantern_warden(
     action, direction, frame_index = warden_action(
         enemy,
         current_time,
-        LANTERN_WARDEN_MOVE_DURATION_MS,
+        move_duration,
         LANTERN_WARDEN_FRAME_COUNT,
     )
 
@@ -248,6 +254,10 @@ def draw_lantern_warden(
             current_time,
             identity_seed,
         )
+    elif action == "walk":
+        step = (current_time - enemy.movement_animation_started_at) * LANTERN_WARDEN_FRAME_COUNT / move_duration
+        next_frame_index = min(frame_index + 1, LANTERN_WARDEN_FRAME_COUNT - 1)
+        blend = max(0.0, min(1.0, step - frame_index))
     else:
         next_frame_index = frame_index
         blend = 0.0
@@ -283,10 +293,13 @@ def draw_lantern_warden(
             identity_seed,
         )
 
+    if enraged:
+        draw_enraged_warden(context.view_surface, position, sprite_size, enemy, current_time, identity_seed)
+
     if enemy.binding_turns > 0:
         draw_binding_chains(context.view_surface, position, sprite_size, sprite_size,
                             current_time, foreground=False)
-    _draw_idle_sprite(
+    _draw_blended_sprite(
         context.view_surface,
         sprite,
         next_sprite,
@@ -314,6 +327,10 @@ def draw_lantern_warden(
     )
     if enemy.binding_turns > 0:
         draw_binding_chains(context.view_surface, position, sprite_size, sprite_size, current_time)
+    if enraged:
+        draw_enraged_warden(
+            context.view_surface, position, sprite_size, enemy, current_time, identity_seed, foreground=True,
+        )
     register_enemy_overlay(
         context,
         enemy,

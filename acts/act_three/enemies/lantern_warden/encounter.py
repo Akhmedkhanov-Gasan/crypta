@@ -42,10 +42,17 @@ def build_encounter(root, tile_size, width, height, by_name, connectors):
     if entrance is None:
         return None
     ex, ey = entrance["position"]
+    columns = tuple(
+        (math.floor(float(obj.get("x", 0)) / tile_size),
+         math.floor(float(obj.get("y", 0)) / tile_size))
+        for obj in root.findall("./objectgroup/object")
+        if (name := obj.get("name", "")).startswith("column_") and name[7:].isdigit()
+    )
     return {
         "position": wardens[0][0],
         "entrance": (ex, ey - 1),
         "bounds": (0, 0, width, height),
+        "columns": columns,
         "zone": (math.floor(x / tile_size), math.floor(y / tile_size),
                  math.ceil((x + zone_width) / tile_size), math.ceil((y + zone_height) / tile_size)),
         "phase": "sleeping",
@@ -64,6 +71,7 @@ def shift_encounter(encounter, offset):
     for name in ("zone", "bounds"):
         left, top, right, bottom = shifted[name]
         shifted[name] = (left + dx, top + dy, right + dx, bottom + dy)
+    shifted["columns"] = tuple((x + dx, y + dy) for x, y in encounter.get("columns", ()))
     return shifted
 
 

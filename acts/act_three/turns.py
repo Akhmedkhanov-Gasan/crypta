@@ -78,8 +78,10 @@ def resolve_enemy_turn(
     rogue_ability_activated,
 ):
     from acts.act_three.enemies.brute_aftershocks import advance_aftershocks
+    from acts.act_three.enemies.lantern_warden.soulfire import advance_soulfire
 
     advance_aftershocks(game_state)
+    advance_soulfire(game_state)
     if game_state.player.health <= 0:
         return
     advance_phantom_retinue(game_state, player_position_before_action)

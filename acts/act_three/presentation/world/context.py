@@ -153,11 +153,6 @@ def create_world_render_context(
     penitent_x, penitent_y = penitent_shake(floor, current_time)
     camera_x += penitent_x
     camera_y += penitent_y
-    from acts.act_three.presentation.enemies.lantern_warden.encounter import camera_shake
-
-    shake_x, shake_y = camera_shake(floor, current_time)
-    camera_x += shake_x
-    camera_y += shake_y
     from acts.act_three.presentation.urn_effects import urn_camera_shake
 
     urn_shake_x, urn_shake_y = urn_camera_shake(floor, current_time)
@@ -200,6 +195,12 @@ def create_world_render_context(
                 )
                 * transition_progress
             )
+
+    from acts.act_three.presentation.enemies.lantern_warden.encounter import camera_shake
+
+    shake_x, shake_y = camera_shake(floor, current_time)
+    camera_x += shake_x
+    camera_y += shake_y
 
     hit_camera_x, hit_camera_y = _player_hit_camera_offset(
         game_state.player,

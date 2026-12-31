@@ -183,7 +183,7 @@ def damage_player(
         )
     if damage_kind == "physical":
         damage = apply_armor_bonus(player, damage)
-    if damage > 0 and player.act_three.ironblood_guard:
+    if damage_kind != "lethal" and damage > 0 and player.act_three.ironblood_guard:
         absorbed = damage - damage // 2
         damage //= 2
         player.act_three.ironblood_guard -= 1

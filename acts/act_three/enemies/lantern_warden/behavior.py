@@ -1,5 +1,5 @@
-from collections import deque
 from copy import copy
+from random import random, shuffle
 from acts.act_three.enemies.balance import (
     LANTERN_WARDEN_ABILITY_RANGE,
     LANTERN_WARDEN_ATTACK_ORDER,
@@ -10,7 +10,10 @@ from acts.act_three.ai.pursuit import (
 )
 from game.state import EnemyBehaviorState
 from game.combat_log import add_log_message
+from acts.act_three.enemies.lantern_warden.second_phase import try_prepare_blast
+from acts.act_three.enemies.lantern_warden.settings import WARDEN_BLAST_CHANCE, warden_is_enraged
 from acts.act_three.enemies.lantern_warden.soul_procession import procession_targets
+from acts.act_three.enemies.lantern_warden.strike_pattern import ragged_strike_cells, strike_distances
 from logic import can_move_between, get_enemy_occupied_positions
 from systems.enemy_ai.common import (
     move_toward_player,
@@ -68,34 +71,21 @@ def _attack_targets(floor, enemy, position, blocking_positions):
     return targets if player in targets else []
 
 
-def _ability_targets(floor, enemy, blocking_positions):
+def _ability_targets(floor, enemy, blocking_positions, distances):
     footprint = get_enemy_occupied_positions(enemy)
-    distances = {position: 0 for position in footprint}
-    frontier = deque(footprint)
-    while frontier:
-        origin = frontier.popleft()
-        if distances[origin] >= LANTERN_WARDEN_ABILITY_RANGE:
-            continue
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            target = (origin[0] + dx, origin[1] + dy)
-            if target in distances or target in blocking_positions:
-                continue
-            if not can_move_between(floor.map, *origin, *target, floor.barriers):
-                continue
-            distances[target] = distances[origin] + 1
-            frontier.append(target)
     px, py = floor.player_column, floor.player_row
     cx = enemy.column + (enemy.footprint_width - 1) / 2
     cy = enemy.row + (enemy.footprint_height - 1) / 2
     horizontal = abs(px - cx) > abs(py - cy)
     sign = 1 if (px - cx if horizontal else py - cy) >= 0 else -1
     patterns = {"lantern_sweep": [], "soul_lance": [], "cinder_nova": []}
+    sweep_depth = 2 if warden_is_enraged(enemy) else 1
     for (x, y), distance in sorted(distances.items()):
         if distance == 0:
             continue
         forward = ((x - cx) if horizontal else (y - cy)) * sign
         sideways = abs((y - cy) if horizontal else (x - cx))
-        if forward > 0 and distance <= 1 and sideways <= 1.5:
+        if 0 < forward <= sweep_depth + 0.5 and distance <= sweep_depth and sideways <= 1.5:
             patterns["lantern_sweep"].append((x, y))
         if distance <= 1:
             patterns["cinder_nova"].append((x, y))
@@ -113,7 +103,7 @@ def _ability_targets(floor, enemy, blocking_positions):
     return patterns
 
 
-def _try_prepare_ability(game_state, enemy, blocking_positions):
+def _try_prepare_ability(game_state, enemy, blocking_positions, occupied, *, advancing=False):
     floor, player = game_state.floor, game_state.player
     hero = floor.player_column, floor.player_row
     aim_cells = {hero}
@@ -126,20 +116,35 @@ def _try_prepare_ability(game_state, enemy, blocking_positions):
     if spirit is not None and spirit["health"] > 0 and spirit["floor"] == game_state.floor_index:
         aim_cells.add(tuple(spirit["position"]))
     footprint = get_enemy_occupied_positions(enemy)
-    aim_cells = sorted(aim_cells, key=lambda cell: (min(abs(cell[0] - origin[0]) + abs(cell[1] - origin[1]) for origin in footprint), cell != hero, cell))
+    aim_cells = sorted(aim_cells, key=lambda cell: (
+        cell != hero, min(abs(cell[0] - origin[0]) + abs(cell[1] - origin[1]) for origin in footprint), cell,
+    ))
     order = LANTERN_WARDEN_ATTACK_ORDER
-    if enemy.last_attack_mode in order:
-        index = order.index(enemy.last_attack_mode) + 1
-        order = order[index:] + order[:index]
+    if warden_is_enraged(enemy):
+        order = ("lantern_sweep", "cinder_nova", "soul_lance")
+    order = list(order)
+    shuffle(order)
+    order.sort(key=lambda mode: mode == enemy.last_attack_mode)
+    distances = strike_distances(floor, enemy, blocking_positions, LANTERN_WARDEN_ABILITY_RANGE + 1)
     for aim in aim_cells:
         view = copy(floor)
         view.player_column, view.player_row = aim
-        patterns = _ability_targets(view, enemy, blocking_positions)
-        patterns["soul_procession"] = procession_targets(view, enemy, blocking_positions)
+        patterns = _ability_targets(view, enemy, blocking_positions, distances)
+        if "soul_procession" in order:
+            patterns["soul_procession"] = procession_targets(view, enemy, blocking_positions)
+        if advancing and 0 < distances.get(aim, 0) and aim not in patterns["soul_lance"]:
+            patterns["soul_lance"].append(aim)
         for mode in order:
             targets = patterns[mode]
-            if aim not in targets or mode == enemy.last_attack_mode:
+            if aim not in targets:
                 continue
+            if mode != "soul_procession":
+                targets = ragged_strike_cells(
+                    floor, enemy, aim, targets, distances,
+                    occupied | blocking_positions | floor.lantern_warden_soulfire.keys(),
+                )
+                if not targets:
+                    continue
             enemy.prepared_attack_target = "hero"
             enemy.attack_effect_positions = ()
             enemy.last_attack_mode = mode
@@ -163,20 +168,50 @@ def take_lantern_warden_turn(
 
     enemy.behavior_state = EnemyBehaviorState.CHASING
 
-    if _try_prepare_ability(
-        game_state,
-        enemy,
-        attack_blocking_positions,
+    encounter = game_state.floor.lantern_encounter
+    if encounter is not None and encounter["enemy"] is enemy and enemy.movement_bounds is None:
+        left, top, right, bottom = encounter["bounds"]
+        enemy.movement_bounds = (left, top, right - 1, bottom - 1)
+
+    enraged = warden_is_enraged(enemy)
+    if enraged and not enemy.second_phase_announced:
+        enemy.second_phase_announced = True
+        add_log_message(
+            game_state.combat_log, "The Lantern Warden's flame flares. It breaks into a furious hunt.",
+            category="warning",
+        )
+
+    repositioning = enemy.lantern_warden_reposition_pending
+    if enraged and enemy.lantern_warden_blast_cooldown > 0:
+        enemy.lantern_warden_blast_cooldown -= 1
+    elif enraged and not repositioning and random() < WARDEN_BLAST_CHANCE and try_prepare_blast(
+        game_state, enemy, occupied_positions | attack_blocking_positions
     ):
+        return
+
+    floor = game_state.floor
+    hero = (floor.player_column, floor.player_row)
+    distance = min(abs(hero[0] - x) + abs(hero[1] - y) for x, y in get_enemy_occupied_positions(enemy))
+    approach_first = not enraged and distance > 2
+    if (
+        not repositioning
+        and not approach_first
+        and _try_prepare_ability(game_state, enemy, attack_blocking_positions, occupied_positions)
+    ):
+        enemy.lantern_warden_reposition_pending = True
         return
 
     if enemy.is_immobile or not movement_is_ready(enemy):
         return
 
+    origin = (enemy.column, enemy.row)
+
     def destination_test(position):
+        if repositioning and position == origin:
+            return False
         return bool(
             _attack_targets(
-                game_state.floor,
+                floor,
                 enemy,
                 position,
                 attack_blocking_positions,
@@ -193,14 +228,16 @@ def take_lantern_warden_turn(
     move_toward_player(
         game_state,
         enemy,
-        occupied_positions,
+        occupied_positions | attack_blocking_positions,
         hazard_costs,
         movement_resolver=movement_resolver,
     )
 
-    if enemy.health > 0:
-        _try_prepare_ability(
-            game_state,
-            enemy,
-            attack_blocking_positions,
-        )
+    enemy.lantern_warden_reposition_pending = False
+    if enemy.health <= 0:
+        return
+
+    enemy.lantern_warden_reposition_pending = _try_prepare_ability(
+        game_state, enemy, attack_blocking_positions, occupied_positions,
+        advancing=(enemy.column, enemy.row) != origin,
+    )

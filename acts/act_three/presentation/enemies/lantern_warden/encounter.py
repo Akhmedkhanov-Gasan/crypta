@@ -5,8 +5,23 @@ import pygame
 from acts.act_three.enemies.lantern_warden.encounter import (
     AWAKEN_START_MS, AWAKEN_END_MS, encounter_dialogue,
 )
-from acts.act_three.presentation.enemies.lantern_warden.lantern_warden_animation import WARDEN_ATTACK_IMPACT_MS
-from acts.act_three.presentation.enemies.lantern_warden.lantern_warden_effects import _fog_puff, _firefly_texture
+from acts.act_three.enemies.lantern_warden.settings import (
+    WARDEN_BLAST,
+    WARDEN_BLAST_TURNS,
+    warden_blast_turns_left,
+    warden_is_charging,
+    warden_is_enraged,
+)
+from acts.act_three.presentation.enemies.lantern_warden.eruption import draw_eruption_impact
+from acts.act_three.presentation.enemies.lantern_warden.lantern_warden_animation import (
+    WARDEN_ATTACK_IMPACT_MS,
+    warden_attack_elapsed,
+)
+from acts.act_three.presentation.enemies.lantern_warden.lantern_warden_effects import (
+    WARDEN_FIREFLY_COLOR,
+    _firefly_texture,
+    _fog_puff,
+)
 from acts.act_three.presentation.dialogue_panel import draw_dialogue_panel
 from acts.act_three.presentation.enemies.lantern_warden.soul_procession import draw_soul_procession
 from presentation.layout import ACT_THREE_TILE_SIZE
@@ -15,20 +30,38 @@ from presentation.layout import ACT_THREE_TILE_SIZE
 def camera_shake(floor, current_time):
     strength = 0.0
     phase = 0
+    frequency = 0.081
     if floor.lantern_encounter is not None and floor.lantern_encounter["phase"] == "awakening":
         elapsed = current_time - floor.lantern_encounter["started_at"] - 2100
         if 0 <= elapsed < 650:
             strength = 4.5 * (1 - elapsed / 650)
             phase = elapsed
     for enemy in floor.enemies:
-        if enemy.type != "lantern_warden" or not enemy.attack_effect_positions:
+        if enemy.type != "lantern_warden":
             continue
-        elapsed = current_time - enemy.attack_animation_started_at - WARDEN_ATTACK_IMPACT_MS
-        if 0 <= elapsed < 360:
-            amplitude = 5 if enemy.attack_effect_mode == "cinder_nova" else 3
-            strength = max(strength, amplitude * (1 - elapsed / 360) ** 2)
-            phase = elapsed
-    return round(math.sin(phase * 0.081) * strength), round(math.cos(phase * 0.097) * strength * 0.7)
+        if warden_is_charging(enemy):
+            stage = WARDEN_BLAST_TURNS - warden_blast_turns_left(enemy)
+            rumble = (1.2 + stage * 0.85) * (0.72 + 0.28 * math.sin(current_time * 0.013))
+            if rumble > strength:
+                strength, phase, frequency = rumble, current_time, 0.037
+        if not enemy.attack_effect_positions:
+            continue
+        elapsed = warden_attack_elapsed(enemy, current_time) - WARDEN_ATTACK_IMPACT_MS
+        amplitude, duration = {
+            WARDEN_BLAST: (19, 650),
+            "cinder_nova": (6.5, 330),
+        }.get(enemy.attack_effect_mode, (4.5, 290))
+        if enemy.attack_effect_mode != WARDEN_BLAST and warden_is_enraged(enemy):
+            amplitude *= 1.65
+            duration += 90
+        if 0 <= elapsed < duration:
+            impact = amplitude * (1 - elapsed / duration) ** 2
+            if impact > strength:
+                strength, phase, frequency = impact, elapsed, 0.071
+    return (
+        round(math.sin(phase * frequency) * strength),
+        round(math.cos(phase * frequency * 1.23) * strength * 0.75),
+    )
 
 
 def draw_sleeping_warden(context, assets, current_time):
@@ -78,11 +111,18 @@ def draw_ability_impacts(context, current_time):
             draw_soul_procession(context, enemy, current_time)
         if enemy.type != "lantern_warden" or not enemy.attack_effect_positions:
             continue
-        elapsed = current_time - enemy.attack_animation_started_at - WARDEN_ATTACK_IMPACT_MS
+        elapsed = warden_attack_elapsed(enemy, current_time) - WARDEN_ATTACK_IMPACT_MS
         if not 0 <= elapsed < 800:
             continue
+        if enemy.attack_effect_mode == WARDEN_BLAST:
+            draw_eruption_impact(context, enemy, current_time, size, elapsed)
+            continue
         progress = elapsed / 800
-        color = (185, 204, 83) if enemy.attack_effect_mode in ("soul_lance", "soul_procession") else (214, 138, 57)
+        color = (
+            WARDEN_FIREFLY_COLOR
+            if warden_is_enraged(enemy) or enemy.attack_effect_mode in ("soul_lance", "soul_procession")
+            else (214, 138, 57)
+        )
         for index, (x, y) in enumerate(enemy.attack_effect_positions):
             if (x, y) not in context.floor.visible_cells:
                 continue
@@ -110,7 +150,7 @@ def draw_ability_impacts(context, current_time):
             ring = pygame.Surface(context.view_surface.get_size(), pygame.SRCALPHA)
             center = (round((enemy.column + 1) * size - context.camera_x), round((enemy.row + 1) * size - context.camera_y))
             radius = round(size * (0.6 + progress * 1.6))
-            pygame.draw.ellipse(ring, (209, 192, 78, round(190 * (1 - progress))), (center[0] - radius, center[1] - radius * 0.5, radius * 2, radius), 3)
+            pygame.draw.ellipse(ring, (*color, round(190 * (1 - progress))), (center[0] - radius, center[1] - radius * 0.5, radius * 2, radius), 3)
             context.view_surface.blit(ring, (0, 0))
 
 

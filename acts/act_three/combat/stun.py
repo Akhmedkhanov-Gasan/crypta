@@ -1,3 +1,6 @@
+from acts.act_three.enemies.lantern_warden.settings import warden_is_charging
+
+
 def apply_act_three_enemy_stun(
     game_state,
     enemy,
@@ -5,6 +8,8 @@ def apply_act_three_enemy_stun(
     current_time,
 ):
     enemy.stun_turns = max(enemy.stun_turns, turns)
+    if warden_is_charging(enemy):
+        return
     enemy.attack_targets = []
     enemy.prepared_attack_mode = None
     enemy.attack_windup_turns_remaining = 0

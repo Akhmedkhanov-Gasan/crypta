@@ -11,6 +11,7 @@ from acts.act_three.abilities.archer import (
 from acts.act_three.combat.stun import (
     finish_act_three_enemy_stun,
 )
+from acts.act_three.enemies.lantern_warden.settings import WARDEN_BLAST, warden_is_charging
 from acts.act_three.abilities.assassin import (
     resolve_assassin_shadow_reflex,
 )
@@ -352,6 +353,7 @@ def resolve_enemy_turn(
                 continue
         if enemy.possessed_by_summoner:
             continue
+        lantern_charging = warden_is_charging(enemy)
         if (
             enemy.type == "sentinel"
             and enemy.sentinel.recovery_turns > 0
@@ -359,7 +361,7 @@ def resolve_enemy_turn(
             enemy.sentinel.recovery_turns -= 1
             enemy.madness_turns = max(0, enemy.madness_turns - 1)
             continue
-        if enemy.stun_turns > 0:
+        if enemy.stun_turns > 0 and not lantern_charging:
             enemy.stun_turns -= 1
             enemy.madness_turns = max(0, enemy.madness_turns - 1)
             enemy.attack_targets = []
@@ -387,12 +389,16 @@ def resolve_enemy_turn(
                 category="buff",
             )
 
-        if enemy.madness_turns > 0 and not player_in_trial:
+        if enemy.madness_turns > 0 and not player_in_trial and not lantern_charging:
             from acts.act_three.abilities.warlock_madness import take_madness_turn
 
             take_madness_turn(game_state, enemy)
             continue
-        if game_state.player.invisibility_turns > 0 and enemy.type != "the_penitent_blade":
+        if (
+            game_state.player.invisibility_turns > 0
+            and enemy.type != "the_penitent_blade"
+            and not lantern_charging
+        ):
             if (
                 game_state.player.selected_rune_id == "rune_of_the_veil"
                 and enemy.type in ("warden", "oracle")
@@ -406,14 +412,14 @@ def resolve_enemy_turn(
             enemy.attack_windup_turns_remaining = 0
             enemy["heal_target"] = None
             continue
-        if enemy.skip_next_movement:
+        if enemy.skip_next_movement and not lantern_charging:
             enemy.skip_next_movement = False
             enemy.attack_targets = []
             enemy.prepared_attack_mode = None
             enemy.attack_windup_turns_remaining = 0
             enemy.heal_target = None
             continue
-        if enemy.binding_turns > 0:
+        if enemy.binding_turns > 0 and not lantern_charging:
             enemy.binding_turns -= 1
             enemy.attack_targets = []
             enemy.prepared_attack_mode = None
@@ -508,7 +514,9 @@ def resolve_enemy_turn(
                 create_aftershock(game_state, enemy, attack_targets, attack_mode)
             if enemy.type == "lantern_warden" and enemy.prepared_attack_target == "hero":
                 from acts.act_three.combat.lantern_summon_hits import resolve_lantern_summon_hits
+                from acts.act_three.enemies.lantern_warden.soulfire import ignite_soulfire
 
+                ignite_soulfire(game_state.floor, enemy, attack_targets, attack_mode)
                 resolve_lantern_summon_hits(game_state, enemy, attack_targets, attack_mode)
 
             if enemy.prepared_attack_target == "greater_manifestation":
@@ -576,9 +584,16 @@ def resolve_enemy_turn(
                     enemy["type"] == "oracle"
                     and attack_mode == "shockwave"
                 )
+                is_lantern_rupture = enemy.type == "lantern_warden" and attack_mode == WARDEN_BLAST
+                lethal_attack = is_lethal_oracle_shockwave or is_lantern_rupture
+                damage_kind = "physical"
+                if is_lantern_rupture:
+                    damage_kind = "lethal"
+                elif enemy.type in ("priest", "priest_ghost", "oracle") and attack_mode != "melee":
+                    damage_kind = "magic"
 
                 if (
-                    not is_lethal_oracle_shockwave
+                    not lethal_attack
                     and random.random()
                     < effective_dodge_chance(game_state.player)
                 ):
@@ -608,7 +623,7 @@ def resolve_enemy_turn(
                         enemy,
                     )
                 elif (
-                            not is_lethal_oracle_shockwave
+                            not lethal_attack
                             and try_block_enemy_attack(
                         game_state,
                         enemy.name,
@@ -619,7 +634,7 @@ def resolve_enemy_turn(
                 else:
                     damage = (
                         game_state.player.health
-                        if is_lethal_oracle_shockwave
+                        if lethal_attack
                         else roll_enemy_damage(
                             enemy,
                             attack_mode,
@@ -628,16 +643,8 @@ def resolve_enemy_turn(
                     damage = damage_player(
                         game_state,
                         damage,
-                        is_attack=True,
-                        damage_kind=(
-                            "magic"
-                            if (
-                                enemy.type
-                                in ("priest", "priest_ghost", "oracle")
-                                and attack_mode != "melee"
-                            )
-                            else "physical"
-                        ),
+                        is_attack=not is_lantern_rupture,
+                        damage_kind=damage_kind,
                     )
                     if game_state.player.invisibility_turns > 0:
                         game_state.player.invisibility_turns = 0

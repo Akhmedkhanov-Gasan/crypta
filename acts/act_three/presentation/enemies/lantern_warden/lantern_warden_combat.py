@@ -2,6 +2,8 @@ import math
 
 import pygame
 
+from acts.act_three.enemies.lantern_warden.settings import warden_is_enraged
+from .ground_effects import ground_warning
 from .lantern_warden_animation import (
     WARDEN_ATTACK_DURATION_MS,
     WARDEN_ATTACK_IMPACT_MS,
@@ -80,103 +82,12 @@ def _draw_combat_smoke(surface, center, radius, opacity):
     )
 
 
-def _ragged_ground(size, seed, current_time, strength=1.0):
-    size = max(8, round(size))
-    strength = max(0.0, min(1.0, strength))
-    marker = pygame.Surface(
-        (size, size),
-        pygame.SRCALPHA,
-    )
-    perimeter = []
-
-    for side in range(4):
-        for index in range(9):
-            along = 3 + (size - 7) * index / 8
-            inset = 2 + _unit(seed, side * 17 + index) * 4
-
-            if side == 0:
-                point = (along, inset)
-            elif side == 1:
-                point = (size - 1 - inset, along)
-            elif side == 2:
-                point = (size - 1 - along, size - 1 - inset)
-            else:
-                point = (inset, size - 1 - along)
-
-            perimeter.append(tuple(round(value) for value in point))
-
-    pygame.draw.polygon(
-        marker,
-        (29, 7, 16, round(145 * strength)),
-        perimeter,
-    )
-
-    phase = current_time / 1500
-
-    for index in range(9):
-        x = size * (0.14 + _unit(seed, index + 101) * 0.72)
-        y = size * (0.14 + _unit(seed, index + 121) * 0.72)
-        x += math.sin(phase * 0.73 + index * 1.9) * size * 0.045
-        y += math.cos(phase * 0.61 + index * 2.3) * size * 0.045
-        radius = size * (
-            0.17 + _unit(seed, index + 141) * 0.13
-        )
-        opacity = (
-            165
-            + 30 * math.sin(phase + index * 1.7)
-        ) * strength
-
-        _draw_combat_smoke(
-            marker,
-            (x, y),
-            radius,
-            opacity,
-        )
-
-    for index in range(3):
-        points = []
-
-        for step in range(6):
-            points.append(
-                (
-                    round(size * (0.12 + step * 0.15)),
-                    round(
-                        size * (
-                            0.24
-                            + index * 0.24
-                            + (
-                                _unit(seed, 201 + index * 13 + step)
-                                - 0.5
-                            ) * 0.18
-                        )
-                    ),
-                )
-            )
-
-        pygame.draw.lines(
-            marker,
-            (11, 4, 10, round(225 * strength)),
-            False,
-            points,
-            5,
-        )
-        pygame.draw.lines(
-            marker,
-            (132, 39, 53, round(175 * strength)),
-            False,
-            points,
-            2,
-        )
-
-    pygame.draw.lines(
-        marker,
-        (157, 48, 61, round(230 * strength)),
-        True,
-        perimeter,
-        2,
-    )
-
-    return marker
+def _ground_marker(size, seed, current_time, *, enraged=False):
+    variant = seed % 8
+    phase = 2 if enraged else 1
+    frame_time = 52 if enraged else 100
+    frame = (current_time // frame_time + variant * 3) % 16
+    return ground_warning(size, variant, frame, phase)
 
 
 def _draw_torn_sweep(
@@ -375,12 +286,13 @@ def _draw_attack_arc(
             left = offset + (column - enemy.column) * tile_size
             top = offset + (row - enemy.row) * tile_size
             ground_seed = column * 73856093 ^ row * 19349663
-            ground = _ragged_ground(
+            ground = _ground_marker(
                 tile_size,
                 ground_seed,
                 enemy.attack_animation_started_at + elapsed,
-                fade,
-            )
+                enraged=warden_is_enraged(enemy),
+            ).copy()
+            ground.set_alpha(round(255 * fade))
             effect.blit(
                 ground,
                 (round(left), round(top)),
@@ -599,15 +511,17 @@ def draw_warden_combat_effects(
 
 
 def draw_warden_telegraph(context, enemy, current_time, tile_size):
+    enraged = warden_is_enraged(enemy)
     for column, row in enemy.attack_targets:
         if (column, row) not in context.floor.visible_cells:
             continue
 
         seed = column * 73856093 ^ row * 19349663
-        marker = _ragged_ground(
+        marker = _ground_marker(
             tile_size,
             seed,
             current_time,
+            enraged=enraged,
         )
 
         context.view_surface.blit(

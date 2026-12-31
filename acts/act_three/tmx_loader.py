@@ -266,7 +266,8 @@ def load_tmx_floor(path):
                     )
                 )
             elif group_name == "connectors":
-                if _entity_name(obj) == "awaken_zone":
+                name = _entity_name(obj)
+                if name == "awaken_zone" or (name.startswith("column_") and name[7:].isdigit()):
                     continue
                 if _entity_name(obj) in ("trial_door", "enter_zone", "player_start", "player_exit", "start_trial"):
                     entities.append((_entity_name(obj), _position(obj, tile_size), _properties(obj)))

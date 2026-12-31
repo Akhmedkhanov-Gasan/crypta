@@ -223,6 +223,9 @@ class EnemyState(AttributeMapping):
     warden_attacks_since_reposition: int = 0
     warden_reposition_cooldown: int = 0
     warden_reposition_target: tuple[int, int] | None = None
+    lantern_warden_reposition_pending: bool = False
+    lantern_warden_blast_cooldown: int = 0
+    lantern_warden_blast_cover: tuple[tuple[int, int], ...] = ()
     defeat_rewards_claimed: bool = False
     treasury_trial_enemy: bool = False
     is_summoned: bool = False
@@ -348,6 +351,7 @@ class FloorState(AttributeMapping):
     combat_depth: int = 0
     act_three_seals: list[dict[str, Any]] = field(default_factory=list)
     act_three_brute_aftershocks: list[dict[str, Any]] = field(default_factory=list)
+    lantern_warden_soulfire: dict[tuple[int, int], int] = field(default_factory=dict)
     trader_urn_effect: dict | None = None
     act_three_npcs: list[dict[str, Any]] = field(
         default_factory=list

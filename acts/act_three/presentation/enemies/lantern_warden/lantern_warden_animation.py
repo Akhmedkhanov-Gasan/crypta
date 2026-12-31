@@ -1,12 +1,19 @@
-from acts.act_three.enemies.lantern_warden.settings import WARDEN_DEATH_DURATION_MS, WARDEN_DEATH_FRAME_DURATIONS
+from acts.act_three.enemies.lantern_warden.settings import (
+    WARDEN_BLAST,
+    WARDEN_DEATH_DURATION_MS,
+    WARDEN_DEATH_FRAME_DURATIONS,
+    warden_blast_turns_left,
+    warden_is_charging,
+)
 
 
 WARDEN_ATTACK_FRAME_DURATIONS = (
-    65, 80, 60, 70, 85, 130, 180, 230,
+    125, 145, 120, 105, 110, 155, 195, 250,
 )
 WARDEN_ATTACK_DURATION_MS = sum(WARDEN_ATTACK_FRAME_DURATIONS)
-WARDEN_ATTACK_IMPACT_MS = sum(WARDEN_ATTACK_FRAME_DURATIONS[:4])
-WARDEN_HURT_DURATION_MS = 480
+WARDEN_ATTACK_WINDUP_FRAMES = 4
+WARDEN_ATTACK_IMPACT_MS = sum(WARDEN_ATTACK_FRAME_DURATIONS[:WARDEN_ATTACK_WINDUP_FRAMES])
+WARDEN_HURT_DURATION_MS = 620
 WARDEN_DEATH_IMPACT_MS = sum(WARDEN_DEATH_FRAME_DURATIONS[:5])
 WARDEN_DEATH_EFFECT_DURATION_MS = 2400
 
@@ -37,6 +44,11 @@ def _attack_frame(elapsed):
         remaining -= duration
 
     return len(WARDEN_ATTACK_FRAME_DURATIONS) - 1
+
+
+def warden_attack_elapsed(enemy, current_time):
+    elapsed = current_time - enemy.attack_animation_started_at
+    return elapsed + WARDEN_ATTACK_IMPACT_MS if enemy.attack_effect_mode == WARDEN_BLAST else elapsed
 
 def _direction_from_delta(dx, dy):
     if abs(dx) > abs(dy):
@@ -104,8 +116,20 @@ def warden_action(
 ):
     direction = warden_direction(enemy)
     hurt_elapsed = current_time - enemy.hit_animation_started_at
-    attack_elapsed = current_time - enemy.attack_animation_started_at
+    attack_elapsed = warden_attack_elapsed(enemy, current_time)
     move_elapsed = current_time - enemy.movement_animation_started_at
+
+    if warden_is_charging(enemy):
+        frame = max(0, WARDEN_ATTACK_WINDUP_FRAMES - warden_blast_turns_left(enemy))
+        return "attack", direction, frame
+
+    if (
+        enemy.attack_effect_mode == WARDEN_BLAST
+        and enemy.attack_effect_positions
+        and current_time >= enemy.attack_animation_started_at >= enemy.movement_animation_started_at
+        and attack_elapsed < WARDEN_ATTACK_DURATION_MS
+    ):
+        return "attack", warden_target_direction(enemy, enemy.attack_effect_positions[0]), _attack_frame(attack_elapsed)
 
     if (
         enemy.hit_damage > 0
@@ -136,6 +160,7 @@ def warden_action(
 
     if (
         enemy.attack_effect_positions
+        and current_time >= enemy.attack_animation_started_at
         and 0 <= attack_elapsed < WARDEN_ATTACK_DURATION_MS
         and enemy.attack_animation_started_at
         >= enemy.movement_animation_started_at
@@ -148,8 +173,6 @@ def warden_action(
             ),
             _attack_frame(attack_elapsed),
         )
-    if enemy.attack_targets:
-        return "attack", direction, 1
     if (
         enemy.movement_origin is not None
         and enemy.movement_animation_started_at > 0
@@ -168,5 +191,8 @@ def warden_action(
                 frame_count,
             ),
         )
+
+    if enemy.attack_targets:
+        return "attack", direction, 1
 
     return "idle", direction, 0

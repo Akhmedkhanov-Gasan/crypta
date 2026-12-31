@@ -2,7 +2,7 @@ from math import ceil
 
 ACT_THREE_ENEMY_OVERRIDES = {
     "lantern_warden": {
-        "max_health": 260,
+        "max_health": 580,
         "aggro_radius": 7,
         "wander_chance": 0.0,
         "move_every": 1,
