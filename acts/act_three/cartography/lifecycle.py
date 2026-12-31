@@ -24,7 +24,7 @@ def map_visible(game_state):
         and not is_spirit(game_state.floor.curse_trial)
         and not busy(game_state.floor.summoner_trial)
         and not (game_state.floor.curse_trial is not None and game_state.floor.curse_trial["phase"] == "body_rite")
-        and state.sidebar_tab == "closed"
+        and state.sidebar_tab != "stats"
         and state.npc_dialog_position is None
         and state.npc_menu_from_console is None
         and state.rune_menu is None

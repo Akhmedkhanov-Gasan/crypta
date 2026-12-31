@@ -358,6 +358,8 @@ class ActTwoInterfaceInput:
                 game_state.act_two_journal_open = False
                 game_state.act_two_journal_dragging = False
                 return True
+            if figma_rect(self.hud_layout["journal_panel"]["frame"]).collidepoint(mouse_position):
+                return True
 
         if (
             event.type == pygame.MOUSEMOTION
@@ -463,6 +465,7 @@ class ActTwoInterfaceInput:
             and not game_state.class_selection_open
             and not game_state.upgrade_screen_open
         ):
+            stats_were_open = game_state.act_two_stats_open
             if event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
                 game_state.player.act_two.interface_keyboard_focus = False
             if (
@@ -471,9 +474,10 @@ class ActTwoInterfaceInput:
                 and event.key not in (pygame.K_F11, pygame.K_F1, pygame.K_F2, pygame.K_F3, pygame.K_BACKQUOTE)
                 and handle_panel_key(event, game_state, self.hud_layout)
             ):
-                input_state.reset_held_movement()
-                input_state.cancel_auto_move()
-                input_state.cancel_consumable_drag()
+                if stats_were_open or game_state.act_two_stats_open:
+                    input_state.reset_held_movement()
+                    input_state.cancel_auto_move()
+                    input_state.cancel_consumable_drag()
                 return True
         return (
             self._handle_stats(event, game_state, mouse_position)

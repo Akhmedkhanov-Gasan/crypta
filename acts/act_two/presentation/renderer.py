@@ -541,7 +541,6 @@ class ActTwoRenderer:
             and not game_state.rune_selection_open
             and not game_state.bloody_altar_open
             and not game_state.act_two_stats_open
-            and not game_state.act_two_journal_open
             and game_state.floor_transition_started_at < 0
             and not oracle_cutscene_active(game_state.floor)
             and input_state.dragged_consumable_slot is None

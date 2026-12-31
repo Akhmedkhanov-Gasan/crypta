@@ -7,7 +7,6 @@ from acts.act_two.presentation.cartography import full_map_close_rectangle
 def map_input_available(game_state):
     return (
         not game_state.act_two_stats_open
-        and not game_state.act_two_journal_open
         and not game_state.dialogue.active
         and not mage_aiming(game_state.player)
     )

@@ -22,8 +22,8 @@ def ground_item_input_available(game_state):
 
     return (
         game_state.floor.presentation_act in (1, 2, 3)
-        and not (game_state.floor.presentation_act == 3 and game_state.sidebar_tab in ("stats", "journal"))
-        and not (game_state.floor.presentation_act == 2 and (game_state.act_two_stats_open or game_state.act_two_journal_open))
+        and not (game_state.floor.presentation_act == 3 and game_state.sidebar_tab == "stats")
+        and not (game_state.floor.presentation_act == 2 and game_state.act_two_stats_open)
         and player.health > 0
         and not game_state.dialogue.active
         and not trader_seal_modal_open(game_state)

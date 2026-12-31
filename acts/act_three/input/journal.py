@@ -70,17 +70,19 @@ def handle_journal_pointer(event, game_state, screen, window_to_game_position):
 def handle_journal_key(event, game_state, can_open):
     from acts.act_three.input.character_panel import set_sidebar_tab
 
+    if getattr(event, "automatic_movement", False):
+        return False
     opened = game_state.sidebar_tab == "journal"
     if event.key == pygame.K_j:
         if not getattr(event, "repeat", False) and (opened or can_open):
             set_sidebar_tab(game_state, "closed" if opened else "journal")
         return True
-    if not opened or event.key == pygame.K_TAB:
+    if not opened:
         return False
-    if getattr(event, "automatic_movement", False):
-        return True
     if event.key == pygame.K_ESCAPE:
         set_sidebar_tab(game_state, "closed")
-    elif event.key in (pygame.K_w, pygame.K_UP, pygame.K_s, pygame.K_DOWN):
-        scroll_act_three_journal(game_state, -1 if event.key in (pygame.K_w, pygame.K_UP) else 1)
-    return True
+        return True
+    if event.key in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):
+        scroll_act_three_journal(game_state, -1 if event.key == pygame.K_PAGEUP else 1)
+        return True
+    return False

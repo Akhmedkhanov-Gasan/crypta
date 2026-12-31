@@ -2,7 +2,7 @@ from heapq import heappop, heappush
 from itertools import count
 from pathlib import Path
 
-from acts.act_three.room_connections import extend_layout, placement_options
+from acts.act_three.room_connections import placement_candidates
 from acts.act_three.room_generation import _bounds
 
 
@@ -47,12 +47,14 @@ def connect_openings(placements, frontier, connections, corridors, node_budget=N
             index for index, opening in enumerate(current_frontier)
             if opening["position"] == position and opening["direction"] == direction
         )
-        options = placement_options(current_placements, current_frontier, corridors, opening_index, maximum_size=maximum_size)
-        for option in options:
+        candidates = placement_candidates(
+            current_placements, current_frontier, corridors, opening_index, maximum_size=maximum_size,
+        )
+        for option, (next_placements, next_frontier, added_connections) in candidates:
             box = _bounds(option[1], option[3])
             if box[0] < left or box[1] < top or box[2] > right or box[3] > bottom:
                 continue
-            state = extend_layout(current_placements, current_frontier, current_connections, option)
+            state = next_placements, next_frontier, current_connections + added_connections
             if len(state[1]) == len(frontier) - 2:
                 solutions += 1
                 yield state

@@ -1,4 +1,5 @@
 import pygame
+from presentation.log_feedback import draw_new_log_entry
 
 from game.rune_catalog import RUNES_BY_ID
 from game.attributes import (
@@ -280,7 +281,7 @@ def _draw_act_two_compact_combat_log_contents(
         rows.append(
             (
                 wrapped_lines,
-                get_event_color(message),
+                message,
                 text_height,
                 row_height,
             )
@@ -301,10 +302,12 @@ def _draw_act_two_compact_combat_log_contents(
 
     for (
         wrapped_lines,
-        text_color,
+        message,
         text_height,
         row_height,
     ) in rows:
+        draw_new_log_entry(content_surface, message, pygame.Rect(0, content_y, viewport_rectangle.width, text_height))
+        text_color = get_event_color(message)
         runtime_text_spec = {
             **text_template,
             "rect": {
@@ -401,7 +404,7 @@ def _draw_act_two_journal_contents(
         rows.append(
             (
                 wrapped_lines,
-                get_event_color(message),
+                message,
                 text_height,
             )
         )
@@ -422,7 +425,9 @@ def _draw_act_two_journal_contents(
 
     content_y = 0
 
-    for wrapped_lines, text_color, text_height in rows:
+    for wrapped_lines, message, text_height in rows:
+        draw_new_log_entry(content_surface, message, pygame.Rect(0, content_y, viewport_rectangle.width, text_height))
+        text_color = get_event_color(message)
         runtime_text_spec = {
             **text_template,
             "rect": {

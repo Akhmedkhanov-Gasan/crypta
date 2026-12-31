@@ -508,7 +508,11 @@ def handle_act_three_pointer_event(
             screen,
             mouse_position,
         )
-        if game_state.sidebar_tab == "journal" and game_mouse_position is not None:
+        if (
+            game_state.sidebar_tab == "journal"
+            and game_mouse_position is not None
+            and get_act_three_popup_rectangle("journal").collidepoint(game_mouse_position)
+        ):
             from acts.act_three.input.journal import scroll_act_three_journal
 
             scroll_act_three_journal(game_state, -event.y)

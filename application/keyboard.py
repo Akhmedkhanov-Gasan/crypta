@@ -105,6 +105,7 @@ class GameplayKeyboardController:
             handle_curse_key(event, game_state)
             return game_state
         automatic_movement = getattr(event, "automatic_movement", False)
+        act_three_stats_were_open = current_act == 3 and game_state.sidebar_tab == "stats"
         if current_act == 3 and handle_consumable_key(event, game_state):
             self.movement_state.reset_held_movement()
             self.movement_state.cancel_auto_move()
@@ -128,8 +129,9 @@ class GameplayKeyboardController:
                 can_open_character_panel(game_state, continuous_movement_available),
             )
         ):
-            self.movement_state.reset_held_movement()
-            self.movement_state.cancel_auto_move()
+            if act_three_stats_were_open or game_state.sidebar_tab == "stats":
+                self.movement_state.reset_held_movement()
+                self.movement_state.cancel_auto_move()
             return game_state
         spin_aiming = current_act == 3 and game_state.player.berserker_crushing_leap_aiming
         if spin_aiming and automatic_movement:

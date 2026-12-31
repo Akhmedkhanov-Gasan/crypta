@@ -3,6 +3,7 @@ from acts.act_three.abilities.paladin_runes import effective_dodge_chance
 from acts.act_three.bloody_altar.effects import critical_multiplier
 
 import pygame
+from presentation.log_feedback import draw_new_log_entry
 from presentation.window_transitions import window_transitions
 from acts.act_three.presentation.hud.belt_art import draw_belt_frame, draw_belt_abilities, draw_belt_image
 from acts.act_three.presentation.hud.status_effects import draw_player_statuses
@@ -467,7 +468,7 @@ def _draw_combat_log(
         )
 
         lines.extend(
-            (line, get_event_color(message))
+            (line, message)
             for line in wrapped
         )
 
@@ -476,7 +477,7 @@ def _draw_combat_log(
         combat_log["row_template"]["rect"]["height"],
     )
 
-    for index, (line, color) in enumerate(lines[-3:]):
+    for index, (line, message) in enumerate(lines[-3:]):
         rectangle = pygame.Rect(
             viewport.x,
             viewport.y + index * row_height,
@@ -484,12 +485,13 @@ def _draw_combat_log(
             row_height,
         )
 
+        draw_new_log_entry(screen, message, rectangle.clip(viewport))
         _draw_left_text(
             screen,
             row_font,
             line,
             rectangle,
-            color,
+            get_event_color(message),
         )
 
 
@@ -1060,7 +1062,7 @@ def _draw_journal_panel(
         rows.append(
             (
                 wrapped_lines,
-                get_event_color(message),
+                message,
                 text_height,
             )
         )
@@ -1084,7 +1086,9 @@ def _draw_journal_panel(
 
     content_y = 0
 
-    for wrapped_lines, text_color, text_height in rows:
+    for wrapped_lines, message, text_height in rows:
+        draw_new_log_entry(content_surface, message, pygame.Rect(0, content_y, viewport_rectangle.width, text_height))
+        text_color = get_event_color(message)
         runtime_text_spec = {
             **text_template,
             "rect": {

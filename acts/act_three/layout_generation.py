@@ -11,10 +11,7 @@ from acts.act_three.room_generation import (
     _template_paths,
     _passage_positions,
 )
-from acts.act_three.room_connections import (
-    extend_layout as _extend,
-    placement_options as _options,
-)
+from acts.act_three.room_connections import placement_candidates
 from acts.act_three.tmx_loader import load_tmx_floor
 from acts.act_three.world_geometry import reachable_cells
 from acts.act_three.loop_generation import connect_openings
@@ -161,8 +158,8 @@ def generate_room_layout(config, trial_path=None):
 def _generate_room_layout(config, trial, entry, exit_room, templates, required_templates, *, thorough=True):
     maximum_size = config.get("maximum_layout_size")
 
-    def placement_options(placements, frontier, templates):
-        return _options(placements, frontier, templates, maximum_size=maximum_size)
+    def candidate_states(placements, frontier, templates):
+        return placement_candidates(placements, frontier, templates, maximum_size=maximum_size)
 
     allow_dead_ends = config.get("allow_dead_ends", True)
     dead_ends = [
@@ -216,6 +213,18 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
     target_count = config["generated_piece_count"] - 1 - len(required_rooms)
     remaining_attempts = 0
     loop_budget = [0]
+    searched = set()
+    finalized = set()
+
+    def geometry_key(placements, connections):
+        return (
+            frozenset((template["source_path"], offset) for template, offset in placements),
+            frozenset(tuple(sorted(edge)) for edge in connections),
+        )
+
+    def with_connections(state, connections):
+        placements, frontier, added_connections = state
+        return placements, frontier, connections + added_connections
 
     def resolve_pairs(placements, frontier, connections, adapters_left=6):
         nonlocal remaining_attempts
@@ -227,12 +236,11 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             return
         remaining_attempts -= 1
         candidates_by_group = [[] for _ in groups]
-        for option in placement_options(placements, frontier, connecting_rooms):
-            state = _extend(placements, frontier, connections, option)
-            matched_positions = {first for first, _ in state[2][len(connections):]}
+        for _, state in candidate_states(placements, frontier, connecting_rooms):
+            matched_positions = {first for first, _ in state[2]}
             for index, group in enumerate(groups):
                 if {opening["position"] for opening in group} <= matched_positions:
-                    candidates_by_group[index].append(state)
+                    candidates_by_group[index].append(with_connections(state, connections))
         candidates = min(candidates_by_group, key=len)
         candidates.sort(key=lambda state: (
             len(_paired_openings(state[1])),
@@ -248,6 +256,10 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
         minimum_openings = sum(2 - len(_structural_connectors(room)) for room in required)
         if remaining_attempts <= 0 or len(frontier) < minimum_openings:
             return None
+        key = (geometry_key(placements, connections), tuple(room["source_path"] for room in required))
+        if key in finalized:
+            return None
+        finalized.add(key)
         remaining_attempts -= 1
 
         if not frontier:
@@ -292,7 +304,7 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             if not branching_indices and any(_opening_deficits(frontier, demands).values()):
                 return None
             choices = [
-                (index, placement_options(placements, frontier, [required[index]]))
+                (index, candidate_states(placements, frontier, [required[index]]))
                 for index in (branching_indices or range(len(required)))
             ]
             required_index, options = min(choices, key=lambda choice: len(choice[1]))
@@ -307,15 +319,15 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
                         return result
                 return None
             options_by_opening = [[] for _ in frontier]
-            for option in placement_options(placements, frontier, dead_ends):
-                options_by_opening[option[0]].append(option)
+            for option, state in candidate_states(placements, frontier, dead_ends):
+                options_by_opening[option[0]].append((option, state))
             options = min(options_by_opening, key=len)
             next_required = required
 
-        for option in options:
+        for _, state in options:
             if remaining_attempts <= 0:
                 break
-            result = finish(*_extend(placements, frontier, connections, option), next_required)
+            result = finish(*with_connections(state, connections), next_required)
             if result is not None:
                 return result
         return None
@@ -330,12 +342,16 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             for direction, deficit in deficits.items()
         ):
             return None
+        key = count, geometry_key(placements, connections)
+        if key in searched:
+            return None
+        searched.add(key)
         if count == 0:
             return finish(placements, frontier, connections, required_rooms)
         remaining_attempts -= 1
 
         usage = Counter(template["source_path"] for template, _ in placements)
-        options = placement_options(placements, frontier, layout_rooms)
+        options = candidate_states(placements, frontier, layout_rooms)
         needs_branches = any(deficits.values())
         placed_by_origin = {offset: room for room, offset in placements}
         boxes = [_bounds(room, offset) for room, offset in placements]
@@ -344,8 +360,8 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
         right = max(box[2] for box in boxes)
         bottom = max(box[3] for box in boxes)
 
-        def priority(option):
-            next_frontier = _extend(placements, frontier, [], option)[1]
+        def priority(candidate):
+            option, (_, next_frontier, _) = candidate
             independent_openings = Counter(
                 (opening.get("room_origin"), opening["direction"])
                 for opening in next_frontier
@@ -370,10 +386,10 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             )
 
         options.sort(key=priority)
-        for option in options:
+        for _, candidate in options:
             if remaining_attempts <= 0:
                 break
-            for state in resolve_pairs(*_extend(placements, frontier, connections, option)):
+            for state in resolve_pairs(*with_connections(candidate, connections)):
                 result = search(*state, count - 1)
                 if result is not None:
                     return result
@@ -387,6 +403,8 @@ def _generate_room_layout(config, trial, entry, exit_room, templates, required_t
             for _ in range(restarts):
                 remaining_attempts = 1000 if thorough else 120
                 loop_budget[0] = 1500 if thorough else 200
+                searched.clear()
+                finalized.clear()
                 for state in resolve_pairs([(featured, (0, 0))], _structural_connectors(featured), []):
                     result = search(*state, count)
                     if result is not None:

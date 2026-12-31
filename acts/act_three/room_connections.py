@@ -64,8 +64,8 @@ def layout_fits(placements, maximum_size):
     return width <= maximum_size[0] and height <= maximum_size[1]
 
 
-def placement_options(placements, frontier, templates, opening_index=None, *, maximum_size=None):
-    options = []
+def placement_candidates(placements, frontier, templates, opening_index=None, *, maximum_size=None):
+    candidates = []
     seen_placements = set()
     bounds = [_bounds(template, offset) for template, offset in placements]
     connectors_by_direction = {}
@@ -85,15 +85,24 @@ def placement_options(placements, frontier, templates, opening_index=None, *, ma
             if placement_key in seen_placements:
                 continue
             candidate_bounds = _bounds(template, offset)
-            if not layout_fits([*placements, (template, offset)], maximum_size):
+            if maximum_size is not None and not layout_fits([*placements, (template, offset)], maximum_size):
                 continue
             if any(_bounds_overlap(candidate_bounds, placed_bounds) for placed_bounds in bounds):
                 continue
             option = frontier_index, template, connector, offset
-            _, next_frontier, _ = extend_layout(placements, frontier, [], option)
+            next_placements, next_frontier, added_connections = extend_layout(placements, frontier, [], option)
             if not _frontier_is_clear([*bounds, candidate_bounds], next_frontier):
                 continue
             seen_placements.add(placement_key)
-            options.append(option)
-    random.shuffle(options)
-    return options
+            candidates.append((option, (next_placements, next_frontier, added_connections)))
+    random.shuffle(candidates)
+    return candidates
+
+
+def placement_options(placements, frontier, templates, opening_index=None, *, maximum_size=None):
+    return [
+        option
+        for option, _ in placement_candidates(
+            placements, frontier, templates, opening_index, maximum_size=maximum_size,
+        )
+    ]

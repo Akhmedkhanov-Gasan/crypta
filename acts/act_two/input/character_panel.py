@@ -36,8 +36,8 @@ def handle_panel_key(event, game_state, layout):
     if getattr(event, "dropped_consumable_slot", None) is not None:
         return False
     player = game_state.player
-    if getattr(event, "automatic_movement", False) and (game_state.act_two_stats_open or game_state.act_two_journal_open):
-        return True
+    if getattr(event, "automatic_movement", False):
+        return game_state.act_two_stats_open
     if event.key == pygame.K_TAB:
         if player.act_two.scroll_aiming_kind is not None:
             return False
@@ -48,9 +48,6 @@ def handle_panel_key(event, game_state, layout):
         if not getattr(event, "repeat", False):
             opened = not game_state.act_two_journal_open
             set_panel_open(game_state, False)
-            cancel_ability_aiming(game_state)
-            cancel_fire_bomb_aiming(game_state)
-            cancel_scroll_aiming(game_state)
             game_state.act_two_journal_open = opened
             game_state.act_two_journal_scroll = 1.0
             game_state.act_two_journal_dragging = False
@@ -58,19 +55,19 @@ def handle_panel_key(event, game_state, layout):
     if game_state.act_two_journal_open:
         if event.key == pygame.K_ESCAPE:
             game_state.act_two_journal_open = False
-        elif event.key in (pygame.K_w, pygame.K_UP, pygame.K_s, pygame.K_DOWN):
-            direction = -1 if event.key in (pygame.K_w, pygame.K_UP) else 1
+            game_state.act_two_journal_dragging = False
+            return True
+        if event.key in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):
+            direction = -1 if event.key == pygame.K_PAGEUP else 1
             game_state.act_two_journal_scroll = scroll_journal(
                 layout["journal_panel"], game_state.combat_log,
                 game_state.act_two_journal_scroll, direction,
             )
-        return True
+            return True
     if not game_state.act_two_stats_open:
         return False
     if event.key == pygame.K_ESCAPE:
         set_panel_open(game_state, False)
-        return True
-    if getattr(event, "automatic_movement", False):
         return True
     rectangles = character_panel_rectangles(layout, player)
     focus = resolve_panel_focus(rectangles, player.act_two.interface_focus)

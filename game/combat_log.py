@@ -1,4 +1,5 @@
 import re
+from time import monotonic
 
 from enemies import ENEMY_TYPES
 from settings import COMBAT_LOG_LIMIT
@@ -54,9 +55,9 @@ def add_log_message(
     message: str,
     category: str = "neutral",
 ) -> None:
-    combat_log.append(
-        LogMessage(message, category)
-    )
+    entry = LogMessage(message, category)
+    entry.added_at = monotonic()
+    combat_log.append(entry)
 
     if len(combat_log) > COMBAT_LOG_LIMIT:
         combat_log.pop(0)
