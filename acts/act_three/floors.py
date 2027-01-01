@@ -10,6 +10,7 @@ ACT_THREE_FLOORS = (
     {
         "act": 3,
         "act_floor": 2,
+        "mimic_count": 1,
         "random_secret_room": True,
         "allow_dead_ends": False,
         "random_trader": True,
@@ -29,6 +30,7 @@ ACT_THREE_FLOORS = (
     {
         "act": 3,
         "act_floor": 3,
+        "mimic_count": 1,
         "random_secret_room": True,
         "allow_dead_ends": False,
         "random_rune_master": True,

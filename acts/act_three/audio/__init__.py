@@ -6,6 +6,7 @@ from acts.act_three.audio.player.paladin import PaladinSoundBank
 from acts.act_three.audio.player.footsteps import FootstepSoundBank
 from acts.act_three.audio.environment import EnvironmentSoundBank
 from acts.act_three.audio.enemies.goblin import GoblinSoundBank
+from acts.act_three.audio.enemies.mimic import MimicSoundBank
 from acts.act_three.audio.enemies.brute import BruteSoundBank
 from acts.act_three.audio.enemies.archer import ArcherSoundBank
 from acts.act_three.audio.enemies.priest import PriestSoundBank
@@ -34,6 +35,7 @@ class ActThreeSoundBank:
         berserker: BerserkerSoundBank,
         paladin: PaladinSoundBank,
         confessor: ConfessorSoundBank,
+        mimic: MimicSoundBank,
     ):
         self.assassin = assassin
         self.footsteps = footsteps
@@ -49,7 +51,7 @@ class ActThreeSoundBank:
         self.berserker = berserker
         self.paladin = paladin
         self.confessor = confessor
-        self.enemy_banks = (goblin, brute, archer, priest, priest_ghost, sentinel, confessor)
+        self.enemy_banks = (goblin, brute, archer, priest, priest_ghost, sentinel, confessor, mimic)
         self.master_volume = 1.0
 
     @classmethod
@@ -69,6 +71,7 @@ class ActThreeSoundBank:
             berserker=BerserkerSoundBank.load(),
             paladin=PaladinSoundBank.load(),
             confessor=ConfessorSoundBank.load(),
+            mimic=MimicSoundBank.load(),
         )
 
     def set_master_volume(self, volume: float) -> None:

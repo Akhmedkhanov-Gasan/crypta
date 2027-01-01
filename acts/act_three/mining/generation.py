@@ -13,6 +13,36 @@ from acts.act_three.world_geometry import reachable_cells
 from systems.grid_geometry import can_reach_adjacent_cell
 
 
+CARDINAL_STEPS = ((-1, 0), (1, 0), (0, -1), (0, 1))
+
+
+def _has_local_bypass(floor, cell, reachable):
+    x, y = cell
+    dungeon_map, barriers = floor["map"], floor["barriers"]
+    neighbors = {
+        (x + dx, y + dy) for dx, dy in CARDINAL_STEPS
+        if (x + dx, y + dy) in reachable
+        and can_reach_adjacent_cell(dungeon_map, cell, (x + dx, y + dy), barriers)
+    }
+    if not neighbors:
+        return False
+
+    visited = {next(iter(neighbors))}
+    pending = list(visited)
+    while pending and not neighbors <= visited:
+        origin = pending.pop()
+        for dx, dy in CARDINAL_STEPS:
+            target = (origin[0] + dx, origin[1] + dy)
+            if target == cell or target in visited or target not in reachable:
+                continue
+            if abs(target[0] - x) > 1 or abs(target[1] - y) > 1:
+                continue
+            if can_reach_adjacent_cell(dungeon_map, origin, target, barriers):
+                visited.add(target)
+                pending.append(target)
+    return neighbors <= visited
+
+
 def _mining_access(floor, cell, reachable):
     x, y = cell
     return any(
@@ -69,6 +99,7 @@ def populate_ores(floor, targets, *, allow_room_interior=False):
     ores = floor.setdefault("ores", [])
     blocked = {item["position"] for item in (*floor["breakable_crates"], *floor["chests"])}
     reachable = reachable_cells(floor["map"], floor["player_start"], floor["barriers"], blocked=blocked)
+    open_ground = reachable & ground
     protected_veins = [ore["position"] for ore in ores if ore["stage"] < 3 and _mining_access(floor, ore["position"], reachable)]
     accessible_veins = set(protected_veins)
     missing = Counter(targets) - Counter(
@@ -110,16 +141,11 @@ def populate_ores(floor, targets, *, allow_room_interior=False):
         placed = False
         while candidates:
             cell = candidates.pop()
-            if not _room_space(floor, cell, reachable & ground):
+            if not _room_space(floor, cell, open_ground):
                 continue
             if any(abs(cell[0] - ore["position"][0]) + abs(cell[1] - ore["position"][1]) < ORE_MINIMUM_SPACING for ore in ores):
                 continue
-            blocked.add(cell)
-            after = reachable_cells(floor["map"], floor["player_start"], floor["barriers"], blocked=blocked)
-            if len(after) != len(reachable) - 1 or not _mining_access(floor, cell, after) or any(
-                not _mining_access(floor, position, after) for position in protected_veins
-            ):
-                blocked.remove(cell)
+            if not _has_local_bypass(floor, cell, reachable):
                 continue
             ore_type = min(needed, key=lambda name: (targets[name] - missing[name], -missing[name]))
             ores.append({"type": ore_type, "position": cell, "stage": 0})
@@ -130,7 +156,8 @@ def populate_ores(floor, targets, *, allow_room_interior=False):
             missing[ore_type] -= 1
             if not missing[ore_type]:
                 del missing[ore_type]
-            reachable = after
+            reachable.remove(cell)
+            open_ground.remove(cell)
             available[index][2] -= 1
             placed = True
             break

@@ -219,6 +219,7 @@ class EnemyState(AttributeMapping):
     aftershock_hit_started_at: int = -1
     aftershock_hit_damage: int = 0
     death_animation_started_at: int = -1
+    mimic_awaken_started_at: int = -1
     movement_bounds: tuple[int, int, int, int] | None = None
     warden_attacks_since_reposition: int = 0
     warden_reposition_cooldown: int = 0

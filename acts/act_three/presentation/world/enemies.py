@@ -34,6 +34,7 @@ from acts.act_three.presentation.combat_effects import (
 from acts.act_three.presentation.lighting import draw_actor_shadow
 from acts.act_three.presentation.enemies.combat_visibility import register_enemy_overlay
 from acts.act_three.presentation.enemies.armored_presence import draw_armored_presence
+from acts.act_three.presentation.enemies.mimic import draw_mimic_world_effects
 from acts.act_three.presentation.status_effects import (
     _draw_healing_aura,
     _draw_warlock_curse_aura,
@@ -62,6 +63,7 @@ def draw_world_enemies(
 
     draw_ability_impacts(context, current_time)
     draw_sleeping_warden(context, assets, current_time)
+    draw_mimic_world_effects(context, current_time)
     stun_visuals = game_state.act_three.enemy_stun_visuals
     consumed_corpses = (
         game_state.act_three.priest_rebirth_consumed_corpses
@@ -102,7 +104,7 @@ def draw_world_enemies(
         if (
             enemy.health > 0
             or enemy.type == LANTERN_WARDEN_TYPE
-            or enemy.type == "the_penitent_blade"
+            or enemy.type in ("mimic", "the_penitent_blade")
             or (
                 enemy.type
                 in (

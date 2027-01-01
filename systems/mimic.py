@@ -48,16 +48,25 @@ def awaken_mimic(
     if chest.appearance != "mimic":
         return False
 
+    act_three = game_state.floor.presentation_act == 3
+    config = ENEMY_TYPES["mimic"]
+    if act_three:
+        from acts.act_three.enemies.balance import enemy_config_for_spawn
+
+        config = enemy_config_for_spawn(game_state, "mimic", (chest.column, chest.row))
     enemy = EnemyState.from_config(
         enemy_type="mimic",
         column=chest.column,
         row=chest.row,
         name=_next_mimic_name(game_state),
-        config=ENEMY_TYPES["mimic"],
+        config=config,
         belongs_to_boss_group=False,
     )
     enemy.is_aggro = True
     enemy.behavior_state = EnemyBehaviorState.CHASING
+    if act_three:
+        enemy.mimic_awaken_started_at = pygame.time.get_ticks()
+        enemy.skip_next_movement = True
 
     chest.appearance = f"mimic:{enemy.name}"
     game_state.floor.enemies.append(enemy)
@@ -74,7 +83,7 @@ def release_mimic_loot(
     game_state: GameState,
     enemy: EnemyState,
 ) -> bool:
-    if enemy.type != "mimic":
+    if enemy.type != "mimic" or game_state.floor.presentation_act == 3:
         return False
 
     active_appearance = f"mimic:{enemy.name}"
@@ -93,11 +102,6 @@ def release_mimic_loot(
     chest.row = enemy.row
     chest.appearance = "mimic_defeated"
     chest.loot_available = True
-    if game_state.floor.presentation_act == 3:
-        from acts.act_three.items.drops import drop_from_chest
-
-        drop_from_chest(game_state.floor, chest, pygame.time.get_ticks())
-
     add_log_message(
         game_state.combat_log,
         "The Mimic releases the treasure it swallowed.",

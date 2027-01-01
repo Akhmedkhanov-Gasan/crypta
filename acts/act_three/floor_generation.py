@@ -94,7 +94,7 @@ def build_act_three_floor(
     populate_act_three_enemies(floor, config["act_floor"])
     from acts.act_three.chest_generation import populate_act_three_chests
 
-    populate_act_three_chests(floor, config["act_floor"])
+    populate_act_three_chests(floor, config["act_floor"], mimic_count=config.get("mimic_count", 0))
     populate_act_three_crates(floor)
     populate_act_three_ores(floor, config["act_floor"])
     if any(item["name"] == "secret_passage" or item["name"].startswith("secret_passage_") for item in floor.get("connectors", ())):

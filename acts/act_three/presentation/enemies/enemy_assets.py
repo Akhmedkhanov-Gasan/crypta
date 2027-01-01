@@ -10,6 +10,7 @@ from acts.act_three.presentation.enemies.lantern_warden import (
     LANTERN_WARDEN_FRAME_COUNT,
 )
 from acts.act_three.presentation.enemies.lantern_warden.soulfire import SOULFIRE_VARIANT_COUNT
+from acts.act_three.enemies.mimic_settings import MIMIC_TYPE
 
 def _load_directional_animation(
     assets,
@@ -266,6 +267,20 @@ def _load_sentinel_assets(
         )
 
 
+def _load_mimic_assets(assets, enemies_directory, tile_size, image_loader):
+    directory = enemies_directory / MIMIC_TYPE
+    for action in ("idle", "walk", "attack", "hurt", "death"):
+        _load_directional_animation(
+            assets, directory, MIMIC_TYPE, action, DIRECTIONAL_DIRECTIONS,
+            DIRECTIONAL_FRAME_COUNT, tile_size, image_loader,
+        )
+    for index in range(DIRECTIONAL_FRAME_COUNT):
+        assets[f"enemy_mimic_transform_down_{index}"] = image_loader(
+            directory / "transform_down" / f"transform_down_{index + 1:02d}.png",
+            (tile_size, tile_size),
+        )
+
+
 def load_enemy_animation_assets(
     assets,
     act_directory,
@@ -282,6 +297,8 @@ def load_enemy_animation_assets(
     from acts.act_three.presentation.bosses.confessor.assets import load_assets as load_confessor
 
     load_confessor(assets, act_directory, tile_size)
+
+    _load_mimic_assets(assets, enemies_directory, tile_size, image_loader)
 
     _load_archer_assets(
         assets,

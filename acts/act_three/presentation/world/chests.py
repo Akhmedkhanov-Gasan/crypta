@@ -19,6 +19,8 @@ def load_chest_frames(appearance="standard"):
 
 def draw_chests(context, frames, current_time):
     for chest in context.floor.chests:
+        if chest.appearance.startswith("mimic:") or chest.appearance == "mimic_defeated":
+            continue
         chest_frames = frames.get(chest.appearance, frames["standard"])
         cell = chest.column, chest.row
         if cell not in context.floor.explored_cells:

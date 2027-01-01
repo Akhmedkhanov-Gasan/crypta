@@ -99,6 +99,8 @@ def drop_from_chest(floor, chest, current_time):
 
 def drop_from_monster(game_state, enemy):
     floor = game_state.floor
+    if enemy.type == "mimic" and any(chest.appearance == f"mimic:{enemy.name}" for chest in floor.chests):
+        return
     if enemy.type == "lantern_warden":
         from acts.act_three.quests.blacksmith import claim_pickaxe_drop
 
@@ -113,8 +115,10 @@ def drop_from_monster(game_state, enemy):
 
 def advance_monster_loot(game_state, current_time):
     from acts.act_three.enemies.lantern_warden.settings import WARDEN_DEATH_DURATION_MS
+    from acts.act_three.enemies.mimic import advance_mimic_loot
     from acts.act_three.items.special import PICKAXE
 
+    advance_mimic_loot(game_state, current_time)
     pending = game_state.act_three.pending_monster_loot
     for entry in tuple(pending):
         enemy = entry["enemy"]

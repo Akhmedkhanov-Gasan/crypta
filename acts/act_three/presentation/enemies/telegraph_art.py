@@ -8,6 +8,7 @@ _SCALE = 3
 _PALETTES = {
     "goblin": (190, 112, 115),
     "brute": (139, 48, 52),
+    "mimic": (153, 75, 90),
     "archer": (55, 104, 65),
     "sentinel": (100, 104, 109),
     "priest": (151, 186, 145),
@@ -175,6 +176,13 @@ def sigil_marker(size, enemy_type, mode, frame, lane):
     center = (size / 2, size / 2)
     if enemy_type == "goblin":
         _claws(surface, center, radius, color, glow)
+    elif enemy_type == "mimic":
+        arc = 2.65 if mode == "sweeping_bite" else 1.95
+        for angle in (math.pi * 0.5, math.pi * 1.5):
+            _crescent(surface, center, radius, angle, arc, glow, radius * 0.24)
+            _crescent(surface, center, radius, angle, arc, color, radius * 0.1)
+        if mode == "lunging_bite":
+            _disc(surface, color, center, radius * 0.15)
     elif enemy_type == "brute":
         _impact(surface, center, radius, color, glow)
     elif enemy_type == "sentinel":

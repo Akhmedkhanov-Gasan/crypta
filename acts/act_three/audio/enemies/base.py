@@ -39,6 +39,7 @@ class EnemySoundBank:
     enemy_type = ""
     directory = None
     sound_directories = {}
+    sound_patterns = {}
     profiles = {}
     attack_delay_ms = 0
     attack_kinds = ("attack",)
@@ -87,7 +88,7 @@ class EnemySoundBank:
         for kind in cls.profiles:
             variants = []
             directory = cls.sound_directories.get(kind, cls.directory / kind)
-            for path in resources.glob_resources(directory, "*.mp3"):
+            for path in resources.glob_resources(directory, cls.sound_patterns.get(kind, "*.mp3")):
                 try:
                     sound = resources.load_sound(str(path))
                     variants.append((sound, _headroom(sound)))

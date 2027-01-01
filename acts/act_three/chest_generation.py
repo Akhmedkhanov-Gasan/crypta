@@ -21,7 +21,7 @@ CHEST_LOOT = (
 )
 
 
-def populate_act_three_chests(floor, act_floor):
+def populate_act_three_chests(floor, act_floor, *, mimic_count=0):
     if act_floor < 2:
         return
     regions = [region for region in spawn_regions(floor) if region["enabled"]]
@@ -50,6 +50,7 @@ def populate_act_three_chests(floor, act_floor):
                 raise ValueError("A locked Act Three chest requires a reachable key carrier.")
     random.shuffle(regions)
     limit = 4 if act_floor == 2 else 5
+    generated_chests = []
     for region in regions * 2:
         if sum(chest.get("appearance") != "secret_slate" for chest in floor["chests"]) >= limit or not carriers:
             break
@@ -78,10 +79,15 @@ def populate_act_three_chests(floor, act_floor):
             if not _assign_carrier(chest, carriers, floor, remaining, blocked | {cell}, region):
                 continue
             floor["chests"].append(chest)
+            generated_chests.append(chest)
             occupied.add(cell)
             blocked.add(cell)
             reachable = remaining
             break
+
+    from systems.mimic import mark_mimic_chests
+
+    mark_mimic_chests(generated_chests, mimic_count)
 
 
 def _assign_carrier(chest, carriers, floor, reachable, blocked, region=None):

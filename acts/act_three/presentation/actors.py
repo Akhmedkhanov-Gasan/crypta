@@ -30,6 +30,7 @@ from acts.act_three.presentation.animation import (
     _movement_frame,
     _stable_text_seed,
 )
+from acts.act_three.presentation.enemies.mimic import mimic_sprite, mimic_world_position
 from acts.act_three.presentation.enemies import (
     archer_sprite,
     archer_world_position,
@@ -52,6 +53,9 @@ def _enemy_sprite(
     current_time,
     visual_seed,
 ):
+    if enemy.type == "mimic":
+        return mimic_sprite(assets, enemy, current_time, visual_seed)
+
     if enemy.type == "archer":
         return archer_sprite(
             assets,
@@ -204,6 +208,9 @@ def _enemy_world_position(
     current_time,
     tile_size,
 ):
+    if enemy.type == "mimic":
+        return mimic_world_position(enemy, current_time, tile_size)
+
     if enemy.type == "archer":
         return archer_world_position(
             enemy,

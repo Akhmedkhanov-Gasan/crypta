@@ -496,6 +496,11 @@ def resolve_enemy_turn(
                 record_strike(game_state, enemy, attack_mode, attack_targets)
             if enemy.type == "sentinel" and attack_mode == "shield_bash":
                 enemy.sentinel.recovery_turns = 1
+            if game_state.floor.presentation_act == 3 and enemy.type == "mimic":
+                from acts.act_three.enemies.mimic_settings import HEAVY_ATTACKS
+
+                if attack_mode in HEAVY_ATTACKS:
+                    enemy.skip_next_movement = True
             enemy["attack_targets"] = []
             enemy["prepared_attack_mode"] = None
             enemy.attack_windup_turns_remaining = 0
