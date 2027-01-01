@@ -1,6 +1,6 @@
 from acts.act_one.presentation.intro import act_one_intro_active
 from acts.act_three.enemies.confessor.scenes import cinematic_active as confessor_cinematic_active
-from acts.act_three.enemies.penitent_encounter import cinematic_active as penitent_cinematic_active
+from acts.act_three.enemies.penitent_blade.encounter import cinematic_active as penitent_cinematic_active
 from acts.act_three.hidden_passages.runtime import cinematic_active as passage_cinematic_active
 from acts.act_three.dialogue.runtime import dialogue_active as act_three_dialogue_active
 from acts.act_three.enemies.lantern_warden.encounter import cinematic_active as lantern_cinematic_active

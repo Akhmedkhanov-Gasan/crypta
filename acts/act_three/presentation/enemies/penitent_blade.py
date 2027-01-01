@@ -2,7 +2,7 @@ import math
 import pygame
 import resource_store as resources
 
-from acts.act_three.enemies.penitent_encounter import (
+from acts.act_three.enemies.penitent_blade.encounter import (
     CLONE_ATTACKS, DRAW_MS, GET_UP_MS, GRAB_FRAME_MS, GRAB_MS, GRAB_RELEASE_MS, GRAB_RUSH_MS, KNEEL_MS, RISE_MS,
     TURN_MS, throw_elapsed,
 )
@@ -12,7 +12,7 @@ from acts.act_three.presentation.enemies.penitent_effects import (
     WAVE_TINT, draw_blink_afterimages, draw_swing_echoes, wave_opacity,
 )
 from acts.act_three.presentation.enemies.penitent_storm import IMPACT_MS, draw_ash, impact_strength
-from presentation.layout import ACT_THREE_TILE_SIZE, ACT_THREE_VIEW_WIDTH, ACT_THREE_VIEW_X, ACT_THREE_VIEW_Y
+from presentation.layout import ACT_THREE_TILE_SIZE
 
 
 def load_assets(assets, directory, size):
@@ -71,31 +71,6 @@ def camera_shake(floor, now):
         elapsed = throw_elapsed(gate, now) - GRAB_RELEASE_MS
         strength = max(strength, 5 * impact_strength(elapsed))
     return round(math.sin(now * .095) * strength), round(math.cos(now * .12) * strength * .65)
-
-
-def draw_boss_health(screen, floor, font):
-    gate = floor.penitent_gate
-    if not gate or gate.get("phase") not in ("first", "kneel", "vow", "rise", "draw", "second", "throw", "farewell", "dying"):
-        return
-    enemy = next((item for item in floor.enemies if item.type == "the_penitent_blade"), None)
-    if enemy is None:
-        return
-    width, height = min(470, ACT_THREE_VIEW_WIDTH - 100), 13
-    center = ACT_THREE_VIEW_X + ACT_THREE_VIEW_WIDTH // 2
-    top = ACT_THREE_VIEW_Y + 51
-    border = pygame.Rect(center - width // 2, top, width, height)
-    title = font.render(enemy.name, True, (218, 199, 168))
-    screen.blit(title, title.get_rect(midbottom=(center, top - 6)))
-    pygame.draw.rect(screen, (15, 11, 10), border.inflate(6, 6))
-    pygame.draw.rect(screen, (111, 91, 69), border.inflate(4, 4), 1)
-    pygame.draw.rect(screen, (37, 26, 23), border)
-    fill = round(width * max(0, min(1, enemy.health / max(1, enemy.max_health))))
-    if fill:
-        color = (133, 95, 62) if enemy.second_phase_announced or gate.get("phase") == "draw" else (111, 73, 59)
-        if gate.get("enraged"):
-            color = (148, 72, 50)
-        pygame.draw.rect(screen, color, (border.x, border.y, fill, height))
-        pygame.draw.line(screen, (161, 130, 92), border.topleft, (border.x + fill - 1, border.y))
 
 
 def _grab_sprite(assets, gate, direction, elapsed):

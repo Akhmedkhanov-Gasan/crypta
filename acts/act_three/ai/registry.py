@@ -2,9 +2,9 @@ from acts.act_three.enemies.lantern_warden.behavior import (
     take_lantern_warden_turn,
 )
 from acts.act_three.enemies.catalog import LANTERN_WARDEN_TYPE
-from acts.act_three.enemies.penitent_blade import take_penitent_turn
-from acts.act_three.enemies.mimic import take_mimic_turn
-from acts.act_three.enemies.mimic_settings import MIMIC_TYPE
+from acts.act_three.enemies.penitent_blade.behavior import take_penitent_turn
+from acts.act_three.enemies.mimic.behavior import take_mimic_turn
+from acts.act_three.enemies.mimic.settings import MIMIC_TYPE
 
 
 ACT_THREE_ENEMY_TURN_HANDLERS = {

@@ -4,7 +4,7 @@ from acts.act_three.world_geometry import reachable_cells
 
 
 def drop_heart(game_state, enemy, key_cell, now):
-    from acts.act_three.enemies.penitent_encounter import occupied_arena_cells
+    from acts.act_three.enemies.penitent_blade.encounter import occupied_arena_cells
 
     quest = game_state.player.act_three.blacksmith_quest
     if quest.get("heart_dropped"):

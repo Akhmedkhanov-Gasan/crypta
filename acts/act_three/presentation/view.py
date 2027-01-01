@@ -349,7 +349,7 @@ def _get_act_three_visibility(floor):
 
 
 def _penitent_fog_focus(floor):
-    from acts.act_three.enemies.penitent_encounter import TYPE, inside
+    from acts.act_three.enemies.penitent_blade.encounter import TYPE, inside
 
     gate = floor.penitent_gate
     if (not gate or not gate.get("open") or gate.get("phase") not in ("waiting", "turn", "intro")

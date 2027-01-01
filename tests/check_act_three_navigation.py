@@ -395,8 +395,8 @@ class NavigationChecks(unittest.TestCase):
         self.assertEqual((floor.player_column, floor.player_row), (2, 1))
 
     def test_penitent_intro_uses_a_distinct_reply_for_each_subclass(self):
-        from acts.act_three.enemies.penitent_encounter import TURN_MS, advance
-        from acts.act_three.enemies.penitent_settings import CONFIG
+        from acts.act_three.enemies.penitent_blade.encounter import TURN_MS, advance
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG
         from game.state import EnemyState
 
         state = state_at(START)
@@ -419,7 +419,7 @@ class NavigationChecks(unittest.TestCase):
                 replies.add(reply["message"])
 
     def test_penitent_scatter_warning_renders_inside_the_marked_cell(self):
-        from acts.act_three.enemies.penitent_settings import SCATTER_CUT
+        from acts.act_three.enemies.penitent_blade.settings import SCATTER_CUT
         from acts.act_three.presentation.enemies.penitent_effects import draw_telegraphs
         from presentation.layout import ACT_THREE_TILE_SIZE
 
@@ -438,11 +438,11 @@ class NavigationChecks(unittest.TestCase):
         self.assertLessEqual(bounds.right, size)
 
     def test_penitent_first_zero_starts_second_bar_and_only_final_defeat_opens_travel(self):
-        from acts.act_three.enemies.penitent_encounter import (
+        from acts.act_three.enemies.penitent_blade.encounter import (
             DEATH_MS, DRAW_MS, GET_UP_MS, GRAB_FRAME_MS, GRAB_HOLD_MS, GRAB_MS, KNEEL_MS, RISE_MS, TURN_MS,
             advance, intercept_defeat, throw_elapsed,
         )
-        from acts.act_three.enemies.penitent_settings import CONFIG
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG
         from acts.act_three.items.special import PENITENT_KEY
         from game.state import EnemyState
         from logic import can_move_to
@@ -522,7 +522,7 @@ class NavigationChecks(unittest.TestCase):
         self.assertTrue(can_move_to(floor.map, *floor.dropped_consumables[0].destination))
 
     def test_penitent_decoys_do_not_damage_their_marked_cells(self):
-        from acts.act_three.enemies.penitent_blade import real_attack_cells
+        from acts.act_three.enemies.penitent_blade.behavior import real_attack_cells
 
         targets = [(3, 3), (4, 3), (5, 3)]
         floor = SimpleNamespace(penitent_gate={"feint": {"targets": targets, "real": (4, 3)}})
@@ -531,7 +531,7 @@ class NavigationChecks(unittest.TestCase):
 
     def test_penitent_keeps_its_warning_and_repositions_before_the_next_blind_attack(self):
         from acts.act_three.ai.registry import ACT_THREE_ENEMY_TURN_HANDLERS
-        from acts.act_three.enemies.penitent_settings import CONFIG
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG
         from game.events import GameEventType
         from game.state import EnemyBehaviorState, EnemyState
         from systems.enemy_turn import resolve_enemy_turn
@@ -557,7 +557,7 @@ class NavigationChecks(unittest.TestCase):
             previous_cell = boss.column, boss.row
             previous_targets = tuple(boss.attack_targets)
             state.clear_events()
-            with patch("acts.act_three.enemies.penitent_blade.random.choice", side_effect=lambda options: options[0]):
+            with patch("acts.act_three.enemies.penitent_blade.behavior.random.choice", side_effect=lambda options: options[0]):
                 resolve_enemy_turn(state, hero, False, enemy_turn_handlers=ACT_THREE_ENEMY_TURN_HANDLERS,
                                    run_prelude=False, run_postlude=False)
             strikes = [event.positions for event in state.events if event.type is GameEventType.ATTACK]
@@ -570,11 +570,11 @@ class NavigationChecks(unittest.TestCase):
 
     def test_penitent_half_health_arms_successive_waves_of_damaging_clones(self):
         from acts.act_three.ai.registry import ACT_THREE_ENEMY_TURN_HANDLERS
-        from acts.act_three.enemies.penitent_blade import (
+        from acts.act_three.enemies.penitent_blade.behavior import (
             ONSLAUGHT_COOLDOWN, advance_pressure_animation, advance_pressure_turn, real_attack_cells, take_penitent_turn,
         )
-        from acts.act_three.enemies.penitent_encounter import KNEEL_MS, RISE_MS, cinematic_active
-        from acts.act_three.enemies.penitent_settings import CONFIG
+        from acts.act_three.enemies.penitent_blade.encounter import KNEEL_MS, RISE_MS, cinematic_active
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG
         from game.events import GameEvent, GameEventType
         from game.state import EnemyState
         from systems.enemy_turn import resolve_enemy_turn
@@ -593,7 +593,7 @@ class NavigationChecks(unittest.TestCase):
         boss.health = boss.max_health // 2
         floor.enemies = [boss]
 
-        with patch("acts.act_three.enemies.penitent_blade.ONSLAUGHT_WAVES", (2,)):
+        with patch("acts.act_three.enemies.penitent_blade.behavior.ONSLAUGHT_WAVES", (2,)):
             take_penitent_turn(state, boss, {hero}, set(), {})
         self.assertTrue(floor.penitent_gate["enraged"])
         floor.penitent_gate["onslaught_cycle"]["pause_at"] = 2
@@ -702,8 +702,8 @@ class NavigationChecks(unittest.TestCase):
                              ("secret_room_GroundDetails_02", "secret_room_GroundDetails_01"))
 
     def test_penitent_moves_before_telegraphing_even_when_already_in_range(self):
-        from acts.act_three.enemies.penitent_blade import take_penitent_turn
-        from acts.act_three.enemies.penitent_settings import CONFIG
+        from acts.act_three.enemies.penitent_blade.behavior import take_penitent_turn
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG
         from game.state import EnemyState
 
         state = state_at(START)
@@ -725,8 +725,8 @@ class NavigationChecks(unittest.TestCase):
         self.assertIn(boss.prepared_attack_mode, ("penitent_cut", "penitent_lunge"))
 
     def test_penitent_long_thrust_targets_only_distant_cells_in_late_first_phase(self):
-        from acts.act_three.enemies.penitent_blade import take_penitent_turn
-        from acts.act_three.enemies.penitent_settings import CONFIG, LONG_THRUST
+        from acts.act_three.enemies.penitent_blade.behavior import take_penitent_turn
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG, LONG_THRUST
         from game.state import EnemyState
 
         for distance, half_health, second_phase, barrier, occupied_gap, cooldown, expected in (
@@ -766,8 +766,8 @@ class NavigationChecks(unittest.TestCase):
                     self.assertIn(delay, (4, 5, 6))
 
     def test_penitent_sidestep_cut_leaves_the_old_cell_open_for_a_melee_counter(self):
-        from acts.act_three.enemies.penitent_blade import real_attack_cells, take_penitent_turn
-        from acts.act_three.enemies.penitent_settings import CONFIG, SIDESTEP_CUT
+        from acts.act_three.enemies.penitent_blade.behavior import real_attack_cells, take_penitent_turn
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG, SIDESTEP_CUT
         from game.state import EnemyState
         from logic import can_move_between
 
@@ -802,8 +802,8 @@ class NavigationChecks(unittest.TestCase):
                     self.assertIn(delay, (3, 4, 5))
 
     def test_penitent_scatter_cut_varies_in_size_and_keeps_a_dodge_open(self):
-        from acts.act_three.enemies.penitent_blade import real_attack_cells, take_penitent_turn
-        from acts.act_three.enemies.penitent_settings import CONFIG, SCATTER_CUT
+        from acts.act_three.enemies.penitent_blade.behavior import real_attack_cells, take_penitent_turn
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG, SCATTER_CUT
         from game.state import EnemyState
         from logic import can_move_between
 
@@ -821,8 +821,8 @@ class NavigationChecks(unittest.TestCase):
                 floor.enemies = [boss]
                 occupied = {hero, (5, 4)}
 
-                with (patch("acts.act_three.enemies.penitent_blade.random.choice", side_effect=lambda cells: cells[0]),
-                      patch("acts.act_three.enemies.penitent_blade.random.randint",
+                with (patch("acts.act_three.enemies.penitent_blade.behavior.random.choice", side_effect=lambda cells: cells[0]),
+                      patch("acts.act_three.enemies.penitent_blade.behavior.random.randint",
                             side_effect=lambda low, high: high if use_high_roll else low)):
                     take_penitent_turn(state, boss, occupied, set(), {})
 
@@ -838,8 +838,8 @@ class NavigationChecks(unittest.TestCase):
                 self.assertEqual(delay, 7 if use_high_roll else 4)
 
     def test_penitent_legacy_health_scales_once_without_resetting_the_current_bar(self):
-        from acts.act_three.enemies.penitent_encounter import advance
-        from acts.act_three.enemies.penitent_settings import CONFIG, LONG_THRUST, SCATTER_CUT, SIDESTEP_CUT
+        from acts.act_three.enemies.penitent_blade.encounter import advance
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG, LONG_THRUST, SCATTER_CUT, SIDESTEP_CUT
         from game.state import EnemyState
 
         state = state_at(START)
@@ -858,8 +858,8 @@ class NavigationChecks(unittest.TestCase):
             self.assertEqual(boss.damage_by_mode, CONFIG["damage_by_mode"])
 
     def test_penitent_second_phase_starts_with_three_separate_strikes_when_in_range(self):
-        from acts.act_three.enemies.penitent_blade import real_attack_cells, take_penitent_turn
-        from acts.act_three.enemies.penitent_settings import CONFIG
+        from acts.act_three.enemies.penitent_blade.behavior import real_attack_cells, take_penitent_turn
+        from acts.act_three.enemies.penitent_blade.settings import CONFIG
         from game.state import EnemyState
 
         state = state_at(START)
@@ -884,7 +884,7 @@ class NavigationChecks(unittest.TestCase):
         self.assertIn(real[0], boss.attack_targets)
 
     def test_penitent_throw_stops_at_a_sealed_edge(self):
-        from acts.act_three.enemies.penitent_encounter import start_throw
+        from acts.act_three.enemies.penitent_blade.encounter import start_throw
 
         state = state_at(START)
         floor = state.floor

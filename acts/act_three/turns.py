@@ -77,7 +77,7 @@ def resolve_enemy_turn(
     player_position_before_action,
     rogue_ability_activated,
 ):
-    from acts.act_three.enemies.brute_aftershocks import advance_aftershocks
+    from acts.act_three.enemies.brute.aftershocks import advance_aftershocks
     from acts.act_three.enemies.lantern_warden.soulfire import advance_soulfire
 
     advance_aftershocks(game_state)

@@ -16,6 +16,63 @@
       "height": 712
     }
   },
+  "boss_hp": {
+    "rect": {
+      "x": 412,
+      "y": 31,
+      "width": 456,
+      "height": 43
+    },
+    "fill": {
+      "rect": {
+        "x": 415,
+        "y": 57,
+        "width": 448,
+        "height": 13
+      },
+      "asset": "assets/sprites/ui/act_3/boss_hud/boss_hp_fill.png",
+      "fill_direction": "left_to_right"
+    },
+    "frame": {
+      "rect": {
+        "x": 412,
+        "y": 54,
+        "width": 456,
+        "height": 20
+      },
+      "asset": "assets/sprites/ui/act_3/boss_hud/boss_hp_bar.png"
+    },
+    "name": {
+      "rect": {
+        "x": 537,
+        "y": 31,
+        "width": 205,
+        "height": 19
+      },
+      "text": "Name",
+      "font": {
+        "family": "Asul",
+        "style": "Regular",
+        "size": 16
+      },
+      "line_height": {
+        "unit": "AUTO"
+      },
+      "letter_spacing": {
+        "unit": "PERCENT",
+        "value": 0
+      },
+      "horizontal_align": "CENTER",
+      "vertical_align": "CENTER",
+      "text_case": "ORIGINAL",
+      "color": {
+        "r": 167,
+        "g": 167,
+        "b": 167,
+        "a": 255
+      }
+    }
+  },
   "cartography": {
     "asset_directory": "assets/sprites/ui/act_3/map",
     "minimap": {

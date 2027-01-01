@@ -1,7 +1,7 @@
 import resource_store as resources
 
 from acts.act_three.audio.enemies.base import EnemySoundBank
-from acts.act_three.enemies.mimic_settings import ATTACK_IMPACT_MS, MIMIC_TYPE
+from acts.act_three.enemies.mimic.settings import ATTACK_IMPACT_MS, MIMIC_TYPE
 
 
 class MimicSoundBank(EnemySoundBank):

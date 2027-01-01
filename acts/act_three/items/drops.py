@@ -115,7 +115,7 @@ def drop_from_monster(game_state, enemy):
 
 def advance_monster_loot(game_state, current_time):
     from acts.act_three.enemies.lantern_warden.settings import WARDEN_DEATH_DURATION_MS
-    from acts.act_three.enemies.mimic import advance_mimic_loot
+    from acts.act_three.enemies.mimic.behavior import advance_mimic_loot
     from acts.act_three.items.special import PICKAXE
 
     advance_mimic_loot(game_state, current_time)

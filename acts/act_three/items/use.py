@@ -128,7 +128,7 @@ def valid_consumable_target(game_state, item_id, target):
 
 def _damage_enemy(game_state, enemy, amount, item_id):
     if enemy.type == "the_penitent_blade":
-        from acts.act_three.enemies.penitent_encounter import can_fight
+        from acts.act_three.enemies.penitent_blade.encounter import can_fight
 
         if not can_fight(game_state.floor, enemy):
             return
@@ -154,7 +154,7 @@ def _damage_enemy(game_state, enemy, amount, item_id):
     if enemy.health > 0:
         return
     if enemy.type == "the_penitent_blade":
-        from acts.act_three.enemies.penitent_encounter import intercept_defeat
+        from acts.act_three.enemies.penitent_blade.encounter import intercept_defeat
 
         if intercept_defeat(game_state, enemy):
             return

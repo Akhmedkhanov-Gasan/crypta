@@ -1,6 +1,6 @@
 import pygame
 
-from acts.act_three.enemies.mimic_settings import (
+from acts.act_three.enemies.mimic.settings import (
     ATTACK_DURATION_MS,
     ATTACK_IMPACT_MS,
     ATTACK_ORDER,

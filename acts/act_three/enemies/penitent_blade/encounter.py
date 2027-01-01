@@ -1,7 +1,7 @@
 import pygame
 
 from acts.act_three.dialogue.runtime import queue_dialogue
-from acts.act_three.enemies.penitent_settings import CONFIG
+from acts.act_three.enemies.penitent_blade.settings import CONFIG
 from acts.act_three.world_geometry import reachable_cells
 from game.combat_log import add_log_message
 from game.state import EnemyBehaviorState
@@ -218,7 +218,7 @@ def _register_exit(game_state, enemy, now):
     key_cell = _block_body_and_find_key_cell(game_state, enemy)
     if not game_state.player.act_three.penitent_key_found:
         place_ground_drop(floor, PENITENT_KEY, key_cell, now, animate=True, origin=(enemy.column, enemy.row))
-    from acts.act_three.enemies.penitent_rewards import drop_heart
+    from acts.act_three.enemies.penitent_blade.rewards import drop_heart
 
     drop_heart(game_state, enemy, key_cell, now)
     enemy.defeat_rewards_claimed = True
@@ -292,11 +292,11 @@ def advance(game_state, now):
         intercept_defeat(game_state, enemy, now)
         return
     if phase == "second":
-        from acts.act_three.enemies.penitent_blade import advance_pressure_animation
+        from acts.act_three.enemies.penitent_blade.behavior import advance_pressure_animation
 
         advance_pressure_animation(gate, enemy, now)
     if phase == "complete":
-        from acts.act_three.enemies.penitent_rewards import recover_heart_drop
+        from acts.act_three.enemies.penitent_blade.rewards import recover_heart_drop
 
         recover_heart_drop(game_state, enemy, now)
         if hero != (enemy.column, enemy.row) and floor.map[enemy.row][enemy.column] != PENITENT_CORPSE_TILE:

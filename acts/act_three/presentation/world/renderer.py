@@ -1841,7 +1841,4 @@ def _draw_act_three_world(
     )
 
     screen.blit(view_surface, viewport)
-    from acts.act_three.presentation.enemies.penitent_blade import draw_boss_health
-
-    draw_boss_health(screen, floor, fonts["text"])
     return (camera_x, camera_y), player_position

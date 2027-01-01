@@ -4,6 +4,7 @@ from acts.act_three.bloody_altar.effects import critical_multiplier
 
 import pygame
 from presentation.log_feedback import draw_new_log_entry
+from acts.act_three.presentation.hud.boss_health import draw_boss_health
 from presentation.window_transitions import window_transitions
 from acts.act_three.presentation.hud.belt_art import draw_belt_frame, draw_belt_abilities, draw_belt_image
 from acts.act_three.presentation.hud.status_effects import draw_player_statuses
@@ -1187,6 +1188,7 @@ def draw_act_three_hud(
         layout,
         current_time,
     )
+    draw_boss_health(screen, game_state, assets, layout, current_time)
     _draw_combat_log(
         screen,
         game_state,

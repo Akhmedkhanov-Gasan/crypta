@@ -36,6 +36,8 @@ _ART_PATHS = {
 }
 
 _ART_RECTS = {
+    "hud_boss_hp_fill": ("boss_hp", "fill"),
+    "hud_boss_hp_frame": ("boss_hp", "frame"),
     "hud_top_bar_frame": ("top_bar", "frame"),
     "hud_hp_fill": ("top_bar", "hp_fill"),
     "hud_xp_fill": ("top_bar", "xp_fill"),
@@ -131,7 +133,13 @@ def load_act_three_hud_assets():
     assets["hud_belt_images"] = _load_belt_images(layout)
     assets["hud_belt_image_cache"] = {}
 
-    for asset_name, path in _ART_PATHS.items():
+    boss_hp = layout["boss_hp"]
+    art_paths = {
+        **_ART_PATHS,
+        "hud_boss_hp_fill": boss_hp["fill"]["asset"],
+        "hud_boss_hp_frame": boss_hp["frame"]["asset"],
+    }
+    for asset_name, path in art_paths.items():
         assets["hud_source_images"][asset_name] = resources.load_image(
             str(path)
         ).convert_alpha()

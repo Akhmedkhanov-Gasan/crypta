@@ -46,7 +46,7 @@ class ApplicationEventGate:
             return EventGateResult(False, movement_profile)
         from acts.act_three.enemies.lantern_warden.encounter import cinematic_active
         from acts.act_three.hidden_passages.runtime import cinematic_active as passage_cinematic_active
-        from acts.act_three.enemies.penitent_encounter import cinematic_active as penitent_cinematic_active
+        from acts.act_three.enemies.penitent_blade.encounter import cinematic_active as penitent_cinematic_active
 
         if app_runtime.game_started and not app_runtime.menu_open and not self.dev_console.is_open:
             if handle_dialogue_event(game_state, event, pygame.time.get_ticks()):

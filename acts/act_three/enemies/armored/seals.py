@@ -37,7 +37,7 @@ def _leaves_escape(game_state, cells):
     occupied = _occupied(game_state)
     threats = {cell for enemy in floor.enemies if enemy.health > 0
                for cell in enemy.attack_targets if enemy.prepared_attack_mode != "iron_seal"}
-    from acts.act_three.enemies.brute_aftershocks import warning_cells
+    from acts.act_three.enemies.brute.aftershocks import warning_cells
 
     threats.update(warning_cells(floor))
     barriers = floor.barriers | _edges(cells)

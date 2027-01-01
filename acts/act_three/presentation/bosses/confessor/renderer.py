@@ -8,7 +8,6 @@ from acts.act_three.enemies.confessor.settings import (
 from acts.act_three.presentation.bosses.confessor.assets import frame
 from acts.act_three.presentation.bosses.confessor.aura import draw_aura, draw_aura_front
 from acts.act_three.presentation.bosses.confessor.buffers import effect_surface
-from acts.act_three.presentation.bosses.confessor.hud import draw_health
 from acts.act_three.presentation.bosses.confessor.cinematics import draw_screen_effect
 from acts.act_three.presentation.dialogue_panel import draw_dialogue_panel
 from acts.act_three.presentation.enemies.combat_visibility import register_enemy_overlay
@@ -134,17 +133,3 @@ def draw_interface(screen, game_state, fonts, now):
     if scene in LINES and game_state.dialogue.active and game_state.dialogue.track == f"confessor:{scene}":
         draw_dialogue_panel(screen, fonts, "prisoner", speaker_name="THE PRISONER", text=LINES[scene],
                             close_label="SPACE / CLICK - CONTINUE")
-    if encounter["phase"] in ("torment", "warned", "complete") or scene in ("warning", "death"):
-        return
-    left, top, width = draw_health(screen, encounter, fonts["text"], now)
-    if encounter["phase"] == "capture":
-        remaining = encounter["capture_turns"]
-        dealt = encounter["capture_damage"]
-        required = encounter["capture_required"]
-        message = f"BREAK ITS HOLD: {dealt}/{required} DAMAGE  |  {remaining} TURNS"
-        text = fonts["text"].render(message, True, (233, 174, 174))
-        screen.blit(text, text.get_rect(midtop=(left + width // 2, top)))
-        line_y = top + text.get_height() + 6
-        pygame.draw.rect(screen, (42, 25, 44), (left, line_y, width, 4))
-        pygame.draw.rect(screen, (178, 106, 125), (left, line_y,
-                         round(width * remaining / max(1, encounter["capture_total"])), 4))

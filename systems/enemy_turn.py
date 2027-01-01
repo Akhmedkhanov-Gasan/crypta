@@ -141,7 +141,7 @@ def _advance_enemy_bleed(game_state: GameState, enemy) -> bool:
     if enemy.health > 0:
         return False
     if enemy.type == "the_penitent_blade":
-        from acts.act_three.enemies.penitent_encounter import intercept_defeat
+        from acts.act_three.enemies.penitent_blade.encounter import intercept_defeat
 
         if intercept_defeat(game_state, enemy):
             return True
@@ -320,7 +320,7 @@ def resolve_enemy_turn(
                 take_turn(game_state, enemy)
             continue
         if enemy.type == "the_penitent_blade":
-            from acts.act_three.enemies.penitent_encounter import can_fight
+            from acts.act_three.enemies.penitent_blade.encounter import can_fight
 
             if not can_fight(game_state.floor, enemy):
                 continue
@@ -347,7 +347,7 @@ def resolve_enemy_turn(
         if _advance_enemy_bleed(game_state, enemy):
             continue
         if enemy.type == "the_penitent_blade":
-            from acts.act_three.enemies.penitent_blade import advance_pressure_turn
+            from acts.act_three.enemies.penitent_blade.behavior import advance_pressure_turn
 
             if advance_pressure_turn(game_state, enemy):
                 continue
@@ -455,7 +455,7 @@ def resolve_enemy_turn(
                 continue
 
             if game_state.floor.presentation_act == 3:
-                from acts.act_three.enemies.goblin_summoning import advance_goblin_summon
+                from acts.act_three.enemies.goblin.summoning import advance_goblin_summon
 
                 advance_goblin_summon(game_state, enemy, hazard_costs)
                 continue
@@ -490,14 +490,14 @@ def resolve_enemy_turn(
                 enemy.lantern_warden_blast_cooldown = WARDEN_BLAST_COOLDOWN + 1
             damage_targets = attack_targets
             if enemy.type == "the_penitent_blade":
-                from acts.act_three.enemies.penitent_blade import real_attack_cells, record_strike
+                from acts.act_three.enemies.penitent_blade.behavior import real_attack_cells, record_strike
 
                 damage_targets = real_attack_cells(game_state.floor, attack_mode, attack_targets)
                 record_strike(game_state, enemy, attack_mode, attack_targets)
             if enemy.type == "sentinel" and attack_mode == "shield_bash":
                 enemy.sentinel.recovery_turns = 1
             if game_state.floor.presentation_act == 3 and enemy.type == "mimic":
-                from acts.act_three.enemies.mimic_settings import HEAVY_ATTACKS
+                from acts.act_three.enemies.mimic.settings import HEAVY_ATTACKS
 
                 if attack_mode in HEAVY_ATTACKS:
                     enemy.skip_next_movement = True
@@ -519,7 +519,7 @@ def resolve_enemy_turn(
             )
 
             if game_state.floor.presentation_act == 3 and enemy.type == "brute":
-                from acts.act_three.enemies.brute_aftershocks import create_aftershock
+                from acts.act_three.enemies.brute.aftershocks import create_aftershock
 
                 create_aftershock(game_state, enemy, attack_targets, attack_mode)
             if enemy.type == "lantern_warden" and enemy.prepared_attack_target == "hero":
@@ -727,7 +727,7 @@ def resolve_enemy_turn(
                     enemy,
                 )
             elif enemy.type == "the_penitent_blade":
-                from acts.act_three.enemies.penitent_blade import continue_pressure_attack
+                from acts.act_three.enemies.penitent_blade.behavior import continue_pressure_attack
 
                 continue_pressure_attack(game_state, enemy, attack_mode, _attack_blocking_positions(game_state.floor))
 

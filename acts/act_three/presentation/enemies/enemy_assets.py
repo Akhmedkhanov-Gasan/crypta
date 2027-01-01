@@ -10,7 +10,7 @@ from acts.act_three.presentation.enemies.lantern_warden import (
     LANTERN_WARDEN_FRAME_COUNT,
 )
 from acts.act_three.presentation.enemies.lantern_warden.soulfire import SOULFIRE_VARIANT_COUNT
-from acts.act_three.enemies.mimic_settings import MIMIC_TYPE
+from acts.act_three.enemies.mimic.settings import MIMIC_TYPE
 
 def _load_directional_animation(
     assets,
@@ -335,7 +335,7 @@ def load_enemy_animation_assets(
         image_loader,
     )
 
-    warden_directory = enemies_directory / "lantern_warden"
+    warden_directory = act_directory / "bosses" / "lantern_warden"
     assets["lantern_warden_soulfire"] = tuple(
         image_loader(
             warden_directory / "soulfire" / f"soulfire_{index:02d}.png",

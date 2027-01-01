@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from acts.act_three.enemies.brute_aftershocks import ERUPTION_DURATION_MS
+from acts.act_three.enemies.brute.aftershocks import ERUPTION_DURATION_MS
 from acts.act_three.presentation.enemies.telegraph_art import _crescent, _disc, _ribbon
 from acts.act_three.presentation.view import _view_position
 from presentation.layout import ACT_THREE_TILE_SIZE

@@ -3,8 +3,8 @@ import random
 
 import pygame
 
-from acts.act_three.enemies.penitent_encounter import CLONE_ATTACKS, KNEEL_MS, RISE_MS, can_fight, inside, occupied_arena_cells
-from acts.act_three.enemies.penitent_settings import LONG_THRUST, SCATTER_CUT, SIDESTEP_CUT
+from acts.act_three.enemies.penitent_blade.encounter import CLONE_ATTACKS, KNEEL_MS, RISE_MS, can_fight, inside, occupied_arena_cells
+from acts.act_three.enemies.penitent_blade.settings import LONG_THRUST, SCATTER_CUT, SIDESTEP_CUT
 from game.combat_log import add_log_message
 from game.events import GameEvent, GameEventType
 from game.state import EnemyBehaviorState

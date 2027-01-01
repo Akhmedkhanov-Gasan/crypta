@@ -323,7 +323,7 @@ def attack_enemy(
     basic_attack: bool = False,
 ) -> bool:
     if enemy.type == "the_penitent_blade":
-        from acts.act_three.enemies.penitent_encounter import can_fight
+        from acts.act_three.enemies.penitent_blade.encounter import can_fight
 
         if not can_fight(game_state.floor, enemy):
             return False
@@ -675,7 +675,7 @@ def attack_enemy(
 
     if enemy.health <= 0:
         if enemy.type == "the_penitent_blade":
-            from acts.act_three.enemies.penitent_encounter import intercept_defeat
+            from acts.act_three.enemies.penitent_blade.encounter import intercept_defeat
 
             if intercept_defeat(game_state, enemy):
                 return False
@@ -703,7 +703,7 @@ def resolve_enemy_defeat(
     enemy: EnemyState,
 ) -> None:
     if enemy.type == "the_penitent_blade":
-        from acts.act_three.enemies.penitent_encounter import intercept_defeat
+        from acts.act_three.enemies.penitent_blade.encounter import intercept_defeat
 
         if intercept_defeat(game_state, enemy):
             return

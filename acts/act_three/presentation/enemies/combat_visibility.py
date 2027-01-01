@@ -66,12 +66,20 @@ def draw_enemy_silhouettes(context, foreground, current_time):
 
 
 def draw_enemy_health_overlays(context):
+    from acts.act_three.presentation.hud.boss_health import active_lantern_warden
+
     hidden_rooms = tuple(hidden_room_bounds(context.floor))
+    lantern_warden = active_lantern_warden(context.floor)
     occupied = []
     view = context.view_surface.get_rect().inflate(-4, -4)
     for overlay in sorted(context.enemy_overlays, key=lambda item: item.health_rectangle.y):
         enemy = overlay.enemy
-        if enemy.health <= 0 or enemy.type in ("confessor", "the_penitent_blade") or not _known_enemy(context, overlay, hidden_rooms):
+        if (
+            enemy.health <= 0
+            or enemy is lantern_warden
+            or enemy.type in ("confessor", "the_penitent_blade")
+            or not _known_enemy(context, overlay, hidden_rooms)
+        ):
             continue
         rectangle = overlay.health_rectangle.copy()
         if enemy.armor > 0:

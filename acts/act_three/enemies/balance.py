@@ -1,10 +1,10 @@
 from math import ceil
 
-from acts.act_three.enemies.mimic_settings import ATTACK_DAMAGE, BITE, MIMIC_TYPE
+from acts.act_three.enemies.mimic.settings import ATTACK_DAMAGE, BITE, MIMIC_TYPE
 
 ACT_THREE_ENEMY_OVERRIDES = {
     MIMIC_TYPE: {
-        "max_health": 24,
+        "max_health": 30,
         "experience_reward": 8,
         "damage_by_mode": {"melee": ATTACK_DAMAGE[BITE], **ATTACK_DAMAGE},
     },

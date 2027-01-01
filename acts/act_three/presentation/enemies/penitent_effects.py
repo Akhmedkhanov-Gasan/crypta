@@ -2,8 +2,8 @@ import math
 
 import pygame
 
-from acts.act_three.enemies.penitent_encounter import CLONE_ATTACKS, GRAB_RELEASE_MS, TYPE, throw_elapsed
-from acts.act_three.enemies.penitent_settings import LONG_THRUST, SCATTER_CUT, SIDESTEP_CUT
+from acts.act_three.enemies.penitent_blade.encounter import CLONE_ATTACKS, GRAB_RELEASE_MS, TYPE, throw_elapsed
+from acts.act_three.enemies.penitent_blade.settings import LONG_THRUST, SCATTER_CUT, SIDESTEP_CUT
 from acts.act_three.presentation.berserker.effect_brushes import crescent, mist
 from acts.act_three.presentation.enemies.directional import movement_direction
 from acts.act_three.presentation.enemies.penitent_storm import IMPACT_MS, draw_discharge
