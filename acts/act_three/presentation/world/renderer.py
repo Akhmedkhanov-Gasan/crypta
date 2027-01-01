@@ -306,7 +306,7 @@ def _draw_act_three_world(
     )
     draw_world_attack_markers(
         context,
-        game_state,
+        assets,
         current_time,
     )
 

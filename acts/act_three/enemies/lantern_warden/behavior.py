@@ -182,10 +182,11 @@ def take_lantern_warden_turn(
         )
 
     repositioning = enemy.lantern_warden_reposition_pending
-    if enraged and enemy.lantern_warden_blast_cooldown > 0:
-        enemy.lantern_warden_blast_cooldown -= 1
-    elif enraged and not repositioning and random() < WARDEN_BLAST_CHANCE and try_prepare_blast(
-        game_state, enemy, occupied_positions | attack_blocking_positions
+    if (
+        enraged
+        and enemy.lantern_warden_blast_cooldown == 0
+        and (enemy.lantern_warden_blast_count == 0 or random() < WARDEN_BLAST_CHANCE)
+        and try_prepare_blast(game_state, enemy, occupied_positions | attack_blocking_positions)
     ):
         return
 
@@ -235,6 +236,10 @@ def take_lantern_warden_turn(
 
     enemy.lantern_warden_reposition_pending = False
     if enemy.health <= 0:
+        return
+    if enraged and enemy.lantern_warden_blast_count == 0 and try_prepare_blast(
+        game_state, enemy, occupied_positions | attack_blocking_positions
+    ):
         return
 
     enemy.lantern_warden_reposition_pending = _try_prepare_ability(

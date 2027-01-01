@@ -2,12 +2,14 @@ import math
 
 import pygame
 
+from .ground_effects import BRONZE, SULFUR
+
 from acts.act_three.enemies.lantern_warden.encounter import (
     AWAKEN_START_MS, AWAKEN_END_MS, encounter_dialogue,
 )
 from acts.act_three.enemies.lantern_warden.settings import (
     WARDEN_BLAST,
-    WARDEN_BLAST_TURNS,
+    warden_blast_charge_turns,
     warden_blast_turns_left,
     warden_is_charging,
     warden_is_enraged,
@@ -18,7 +20,6 @@ from acts.act_three.presentation.enemies.lantern_warden.lantern_warden_animation
     warden_attack_elapsed,
 )
 from acts.act_three.presentation.enemies.lantern_warden.lantern_warden_effects import (
-    WARDEN_FIREFLY_COLOR,
     _firefly_texture,
     _fog_puff,
 )
@@ -40,8 +41,9 @@ def camera_shake(floor, current_time):
         if enemy.type != "lantern_warden":
             continue
         if warden_is_charging(enemy):
-            stage = WARDEN_BLAST_TURNS - warden_blast_turns_left(enemy)
-            rumble = (1.2 + stage * 0.85) * (0.72 + 0.28 * math.sin(current_time * 0.013))
+            total = warden_blast_charge_turns(enemy)
+            charge = (total - warden_blast_turns_left(enemy)) / max(1, total - 1)
+            rumble = (1.2 + charge * 2.55) * (0.72 + 0.28 * math.sin(current_time * 0.013))
             if rumble > strength:
                 strength, phase, frequency = rumble, current_time, 0.037
         if not enemy.attack_effect_positions:
@@ -119,9 +121,9 @@ def draw_ability_impacts(context, current_time):
             continue
         progress = elapsed / 800
         color = (
-            WARDEN_FIREFLY_COLOR
+            SULFUR
             if warden_is_enraged(enemy) or enemy.attack_effect_mode in ("soul_lance", "soul_procession")
-            else (214, 138, 57)
+            else BRONZE
         )
         for index, (x, y) in enumerate(enemy.attack_effect_positions):
             if (x, y) not in context.floor.visible_cells:

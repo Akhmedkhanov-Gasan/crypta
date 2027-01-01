@@ -225,6 +225,8 @@ class EnemyState(AttributeMapping):
     warden_reposition_target: tuple[int, int] | None = None
     lantern_warden_reposition_pending: bool = False
     lantern_warden_blast_cooldown: int = 0
+    lantern_warden_blast_count: int = 0
+    lantern_warden_blast_charge_turns: int = 0
     lantern_warden_blast_cover: tuple[tuple[int, int], ...] = ()
     defeat_rewards_claimed: bool = False
     treasury_trial_enemy: bool = False

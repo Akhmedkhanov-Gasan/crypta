@@ -4,10 +4,16 @@ WARDEN_BLAST = "lantern_rupture"
 WARDEN_BLAST_TURNS = 4
 WARDEN_BLAST_COVER_DEPTH = 2
 WARDEN_BLAST_CHANCE = 0.32
+WARDEN_BLAST_COOLDOWN = 5
+WARDEN_BLAST_LIMIT = 2
 
 
 def warden_blast_turns_left(enemy):
-    return max(1, min(WARDEN_BLAST_TURNS, enemy.attack_windup_turns_remaining + 1))
+    return max(1, enemy.attack_windup_turns_remaining + 1)
+
+
+def warden_blast_charge_turns(enemy):
+    return enemy.lantern_warden_blast_charge_turns or WARDEN_BLAST_TURNS
 
 
 def warden_is_charging(enemy):

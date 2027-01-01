@@ -163,11 +163,11 @@ def draw_world_targeting(
         )
 
 
-def draw_world_attack_markers(context, game_state, current_time):
+def draw_world_attack_markers(context, assets, current_time):
     from acts.act_three.presentation.enemies.brute_aftershocks import draw_aftershock_warnings
     from acts.act_three.presentation.enemies.lantern_warden.soulfire import draw_soulfire
 
-    draw_soulfire(context, current_time)
+    draw_soulfire(context, assets["lantern_warden_soulfire"], current_time)
     draw_aftershock_warnings(context, current_time)
     draw_enemy_attack_markers(context, current_time)
 

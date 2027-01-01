@@ -11,7 +11,7 @@ from acts.act_three.abilities.archer import (
 from acts.act_three.combat.stun import (
     finish_act_three_enemy_stun,
 )
-from acts.act_three.enemies.lantern_warden.settings import WARDEN_BLAST, warden_is_charging
+from acts.act_three.enemies.lantern_warden.settings import WARDEN_BLAST, WARDEN_BLAST_COOLDOWN, warden_is_charging
 from acts.act_three.abilities.assassin import (
     resolve_assassin_shadow_reflex,
 )
@@ -354,6 +354,8 @@ def resolve_enemy_turn(
         if enemy.possessed_by_summoner:
             continue
         lantern_charging = warden_is_charging(enemy)
+        if enemy.type == "lantern_warden" and enemy.lantern_warden_blast_cooldown > 0:
+            enemy.lantern_warden_blast_cooldown -= 1
         if (
             enemy.type == "sentinel"
             and enemy.sentinel.recovery_turns > 0
@@ -483,6 +485,9 @@ def resolve_enemy_turn(
 
             attack_targets = enemy["attack_targets"]
             attack_mode = enemy["prepared_attack_mode"]
+            if enemy.type == "lantern_warden" and attack_mode == WARDEN_BLAST:
+                enemy.lantern_warden_blast_count += 1
+                enemy.lantern_warden_blast_cooldown = WARDEN_BLAST_COOLDOWN + 1
             damage_targets = attack_targets
             if enemy.type == "the_penitent_blade":
                 from acts.act_three.enemies.penitent_blade import real_attack_cells, record_strike

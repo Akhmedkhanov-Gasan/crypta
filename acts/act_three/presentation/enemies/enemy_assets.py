@@ -9,6 +9,7 @@ from acts.act_three.presentation.enemies.lantern_warden import (
     LANTERN_WARDEN_DIRECTIONS,
     LANTERN_WARDEN_FRAME_COUNT,
 )
+from acts.act_three.presentation.enemies.lantern_warden.soulfire import SOULFIRE_VARIANT_COUNT
 
 def _load_directional_animation(
     assets,
@@ -317,16 +318,25 @@ def load_enemy_animation_assets(
         image_loader,
     )
 
+    warden_directory = enemies_directory / "lantern_warden"
+    assets["lantern_warden_soulfire"] = tuple(
+        image_loader(
+            warden_directory / "soulfire" / f"soulfire_{index:02d}.png",
+            (tile_size, tile_size),
+        )
+        for index in range(1, SOULFIRE_VARIANT_COUNT + 1)
+    )
+
     for frame_index in range(LANTERN_WARDEN_FRAME_COUNT):
         assets[f"enemy_lantern_warden_awaken_{frame_index}"] = image_loader(
-            enemies_directory / "lantern_warden" / "awaken" / f"awaken_down_{frame_index + 1:02d}.png",
+            warden_directory / "awaken" / f"awaken_down_{frame_index + 1:02d}.png",
             (tile_size * 2, tile_size * 2),
         )
 
     for action in ("idle", "walk", "attack", "hurt", "death"):
         _load_directional_animation(
             assets,
-            enemies_directory / "lantern_warden",
+            warden_directory,
             "lantern_warden",
             action,
             LANTERN_WARDEN_DIRECTIONS,
